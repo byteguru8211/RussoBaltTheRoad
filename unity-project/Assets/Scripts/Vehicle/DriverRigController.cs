@@ -214,6 +214,11 @@ public class DriverRigController : MonoBehaviour
         ApplyStaticSeatedPose();
         CacheRestPose();
         handPositionsInitialized = false;
+        float initialSteer = input != null ? input.SteeringVisualAngle : vehicle != null && vehicle.frontLeft != null ? vehicle.frontLeft.steerAngle : 0f;
+        initialSteer = Mathf.Clamp(initialSteer, -maximumSteerAngle, maximumSteerAngle) / Mathf.Max(1f, maximumSteerAngle);
+        if (CanPoseArms && (steeringWheel != null || (leftHandTarget != null && rightHandTarget != null)))
+            ApplyArms(0f, initialSteer, 0f);
+        ApplyGearLever(0f);
     }
 
     private void CacheRestPose()

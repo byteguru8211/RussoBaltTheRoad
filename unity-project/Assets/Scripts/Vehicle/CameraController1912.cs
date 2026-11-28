@@ -52,6 +52,11 @@ public class CameraController1912 : MonoBehaviour
     private float orbitHeightOffset;
     private float originalNearClipPlane = 0.1f;
     private Rigidbody body;
+    private BoxCollider hullCollider;
+    private DriverRigController driverRig;
+    private Transform seatAnchor;
+    private bool seatAnchorSearched;
+    private readonly RaycastHit[] cameraHits = new RaycastHit[32];
     private bool initialized;
     private bool snapRequested;
 
@@ -182,6 +187,10 @@ public class CameraController1912 : MonoBehaviour
             targetCamera = Camera.main;
         if (body == null && vehicle != null)
             body = vehicle.GetComponent<Rigidbody>();
+        if (hullCollider == null && vehicle != null)
+            hullCollider = vehicle.GetComponent<BoxCollider>();
+        if (driverRig == null && vehicle != null)
+            driverRig = vehicle.GetComponentInChildren<DriverRigController>();
     }
 
     private void FixedUpdate()
@@ -306,7 +315,8 @@ public class CameraController1912 : MonoBehaviour
     private void ResolveCockpitOffset()
     {
         if (cockpitOffsetResolved || vehicle == null) return;
-        DriverRigController driver = vehicle.GetComponentInChildren<DriverRigController>();
+        DriverRigController driver = driverRig != null ? driverRig : vehicle.GetComponentInChildren<DriverRigController>();
+        driverRig = driver;
         Transform seat = ResolveSeatAnchor();
         if (driver == null || driver.head == null || seat == null) return;
         Vector3 headLocal = vehicle.transform.InverseTransformPoint(driver.head.position);
@@ -323,15 +333,27 @@ public class CameraController1912 : MonoBehaviour
     {
         if (vehicle == null)
             return null;
-        DriverRigController driver = vehicle.GetComponentInChildren<DriverRigController>();
-        if (driver != null && driver.seatAnchor != null && driver.seatAnchor.IsChildOf(vehicle.transform))
-            return driver.seatAnchor;
+        if (seatAnchor != null)
+            return seatAnchor;
+        if (driverRig == null)
+            driverRig = vehicle.GetComponentInChildren<DriverRigController>();
+        if (driverRig != null && driverRig.seatAnchor != null && driverRig.seatAnchor.IsChildOf(vehicle.transform))
+        {
+            seatAnchor = driverRig.seatAnchor;
+            return seatAnchor;
+        }
+        if (seatAnchorSearched)
+            return null;
+        seatAnchorSearched = true;
         foreach (Transform candidate in vehicle.GetComponentsInChildren<Transform>(true))
         {
             if (string.Equals(candidate.name, "RB_DriverSeat", System.StringComparison.OrdinalIgnoreCase)
                 || string.Equals(candidate.name, "DriverSeat", System.StringComparison.OrdinalIgnoreCase)
                 || string.Equals(candidate.name, "SeatAnchor", System.StringComparison.OrdinalIgnoreCase))
-                return candidate;
+            {
+                seatAnchor = candidate;
+                return seatAnchor;
+            }
         }
         return null;
     }
@@ -339,7 +361,8 @@ public class CameraController1912 : MonoBehaviour
     private Vector3 ResolveRearPosition(Vector3 lookTarget)
     {
         Transform vehicleTransform = vehicle.transform;
-        BoxCollider hull = vehicle.GetComponent<BoxCollider>();
+        BoxCollider hull = hullCollider != null ? hullCollider : vehicle.GetComponent<BoxCollider>();
+        hullCollider = hull;
         float rearSurface = hull != null ? hull.center.z - hull.size.z * 0.5f : -2.4f;
         float hullTop = hull != null ? hull.center.y + hull.size.y * 0.5f + 0.2f : 1.9f;
         float rearHeight = Mathf.Max(1.9f, Mathf.Max(vehicle.cameraChasePosition.y, hullTop));
@@ -350,14 +373,7 @@ public class CameraController1912 : MonoBehaviour
         Vector3 probeOrigin = vehicleTransform.TransformPoint(new Vector3(0f, rearHeight, rearSurface - 0.25f));
         Vector3 direction = (desired - probeOrigin).normalized;
         float maximumDistance = Vector3.Distance(probeOrigin, desired);
-        RaycastHit[] hits = Physics.RaycastAll(probeOrigin, direction, maximumDistance, ~0, QueryTriggerInteraction.Ignore);
-        float nearest = maximumDistance;
-        foreach (RaycastHit hit in hits)
-        {
-            if (hit.collider == null || hit.collider.isTrigger || hit.collider.attachedRigidbody == body)
-                continue;
-            nearest = Mathf.Min(nearest, hit.distance);
-        }
+        float nearest = NearestCameraHit(probeOrigin, direction, maximumDistance, 0f);
         return probeOrigin + direction * Mathf.Clamp(nearest - 0.22f, 0.2f, maximumDistance);
     }
 
@@ -367,20 +383,35 @@ public class CameraController1912 : MonoBehaviour
         float distance = direction.magnitude;
         if (distance < 0.2f) return desired;
         direction /= distance;
-        RaycastHit[] hits = Physics.RaycastAll(lookTarget + direction * 0.6f, direction, Mathf.Max(0.1f, distance - 0.6f), ~0, QueryTriggerInteraction.Ignore);
-        float nearest = distance;
-        foreach (RaycastHit hit in hits)
-        {
-            if (hit.collider == null || hit.collider.isTrigger || hit.collider.attachedRigidbody == body) continue;
-            nearest = Mathf.Min(nearest, hit.distance + 0.6f);
-        }
+        float nearest = NearestCameraHit(lookTarget + direction * 0.6f, direction, Mathf.Max(0.1f, distance - 0.6f), 0.6f);
         return PushOutsideHull(lookTarget + direction * Mathf.Max(1.2f, nearest - 0.22f));
+    }
+
+    private float NearestCameraHit(Vector3 origin, Vector3 direction, float maximumDistance, float originOffset)
+    {
+        int count = Physics.RaycastNonAlloc(origin, direction, cameraHits, maximumDistance, ~0, QueryTriggerInteraction.Ignore);
+        RaycastHit[] hits = cameraHits;
+        if (count == cameraHits.Length)
+        {
+            hits = Physics.RaycastAll(origin, direction, maximumDistance, ~0, QueryTriggerInteraction.Ignore);
+            count = hits.Length;
+        }
+        float nearest = maximumDistance + originOffset;
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit hit = hits[i];
+            if (hit.collider == null || hit.collider.isTrigger || hit.collider.attachedRigidbody == body)
+                continue;
+            nearest = Mathf.Min(nearest, hit.distance + originOffset);
+        }
+        return nearest;
     }
 
     private Vector3 PushOutsideHull(Vector3 position)
     {
         if (vehicle == null) return position;
-        BoxCollider hull = vehicle.GetComponent<BoxCollider>();
+        BoxCollider hull = hullCollider != null ? hullCollider : vehicle.GetComponent<BoxCollider>();
+        hullCollider = hull;
         if (hull == null) return position;
         Vector3 local = hull.transform.InverseTransformPoint(position);
         Vector3 center = hull.center;

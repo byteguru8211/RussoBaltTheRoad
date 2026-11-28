@@ -102,6 +102,34 @@ public class TrackBuilder : MonoBehaviour
         RaceEnvironmentController environment = generatedRoot.AddComponent<RaceEnvironmentController>();
         environment.Configure(profile, this, terrain.Center, terrain.Size * 0.48f);
         RegionalLandmarks.Build(track, this, generatedRoot.transform);
+        BatchStaticScenery();
+    }
+
+    private void BatchStaticScenery()
+    {
+        if (generatedRoot == null)
+            return;
+        MeshRenderer[] renderers = generatedRoot.GetComponentsInChildren<MeshRenderer>(true);
+        List<GameObject> batchObjects = new List<GameObject>(renderers.Length);
+        foreach (MeshRenderer renderer in renderers)
+        {
+            if (renderer == null || !renderer.gameObject.isStatic || renderer.GetComponentInParent<LODGroup>() != null)
+                continue;
+            Material[] materials = renderer.sharedMaterials;
+            bool opaque = true;
+            foreach (Material material in materials)
+            {
+                if (material != null && material.renderQueue >= 3000)
+                {
+                    opaque = false;
+                    break;
+                }
+            }
+            if (opaque)
+                batchObjects.Add(renderer.gameObject);
+        }
+        if (batchObjects.Count > 1)
+            StaticBatchingUtility.Combine(batchObjects.ToArray(), generatedRoot);
     }
 
     public void ApplyWeather(WeatherPreset weather, float wetness)
@@ -689,6 +717,8 @@ public class TrackBuilder : MonoBehaviour
             trigger.isTrigger = true;
             trigger.center = new Vector3(0f, 3f, 0f);
             trigger.size = new Vector3(track.roadWidth + profile.shoulderWidth * 2f + 1.5f, 6f, 3.5f);
+            if (i == 0)
+                continue;
 
             GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
             marker.name = "Marker";
@@ -697,7 +727,7 @@ public class TrackBuilder : MonoBehaviour
             marker.transform.localScale = new Vector3(track.roadWidth + 0.9f, 0.2f, 0.2f);
             marker.GetComponent<MeshRenderer>().sharedMaterial = bannerMaterial;
             marker.layer = CheckpointFrameLayer;
-            marker.GetComponent<Collider>().enabled = true;
+            marker.GetComponent<Collider>().enabled = false;
             marker.isStatic = true;
             for (int side = -1; side <= 1; side += 2)
             {
@@ -708,7 +738,7 @@ public class TrackBuilder : MonoBehaviour
                 post.transform.localScale = new Vector3(0.16f, 4.65f, 0.16f);
                 post.GetComponent<MeshRenderer>().sharedMaterial = metalMaterial;
                 post.layer = CheckpointFrameLayer;
-                post.GetComponent<Collider>().enabled = true;
+                post.GetComponent<Collider>().enabled = false;
                 post.isStatic = true;
             }
         }
@@ -1002,7 +1032,7 @@ public class TrackBuilder : MonoBehaviour
         int column = Mathf.Max(0, slot) % 2;
         float lateral = column == 0 ? -1f : 1f;
         lateral *= Mathf.Clamp(track.roadWidth * 0.24f, 1.65f, track.roadWidth * 0.5f - 1.25f);
-        float distance = Mathf.Repeat(-6.5f - row * 6.8f, TrackLength);
+        float distance = Mathf.Repeat(-6.5f - row * 9f, TrackLength);
         FrameAtDistance(distance, out Vector3 point, out Vector3 tangent, out Vector3 right, out Vector3 normal);
         position = point + right * lateral + normal * RoadHeightOffsetAtDistance(distance);
         rotation = Quaternion.LookRotation(tangent, normal);

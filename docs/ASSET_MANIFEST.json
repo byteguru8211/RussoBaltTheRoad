@@ -4,11 +4,11 @@
   "counts": {
     "fbx": 114,
     "blend": 17,
-    "png": 56,
+    "png": 93,
     "wav": 18,
-    "manifest_files": 279
+    "manifest_files": 367
   },
-  "total_bytes": 297624793,
+  "total_bytes": 396841485,
   "files": [
     {
       "file": "game_assets/characters/asset_metadata.json",
@@ -17,18 +17,18 @@
     },
     {
       "file": "game_assets/characters/Driver_1912.fbx",
-      "bytes": 1971100,
-      "sha256": "5d794d3ce5526568686d8d5dfb9bd6a1a4759afc3b0ce69c7bb4355340f855d8"
+      "bytes": 1843644,
+      "sha256": "c122036b0a739307e9a747d151907358845973915c361d7599edf73bca3b453d"
     },
     {
       "file": "game_assets/characters/Historical_Characters.blend",
-      "bytes": 5550022,
-      "sha256": "d3a3538481c3484df341b9667a7291f9fa366ce7dfe00f272ac1b9b2c4c4dd07"
+      "bytes": 5550410,
+      "sha256": "dfb9f4ddc5218ee511e057dacea17d16467e83d652525ea60f7aaec919d7b434"
     },
     {
       "file": "game_assets/characters/Historical_Characters.blend1",
-      "bytes": 5550016,
-      "sha256": "bc27cfe9bf563d5f5f865e75d16e0f9a236372dffa3a0749fb634afd7b858a0b"
+      "bytes": 5554137,
+      "sha256": "8299a131ca8f455f0e314f9204162b38bfac1f97a5c0150929d59dc73cc25a6a"
     },
     {
       "file": "game_assets/characters/Lady_1912.fbx",
@@ -42,193 +42,198 @@
     },
     {
       "file": "game_assets/environment/release/Building_Log_Cabin_Detailed_01_Detailed.fbx",
-      "bytes": 1319644,
-      "sha256": "972f8d25a24d6d005aba0036d1dbed8c7644cf31911a8a7dd768841bf4840063"
+      "bytes": 1319772,
+      "sha256": "dac7e0db2f83b38c58f52b8323067ffecb619c57dd374272849f90dc4546e183"
     },
     {
       "file": "game_assets/environment/release/Building_Log_Cabin_Detailed_01_LOD0.fbx",
-      "bytes": 725500,
-      "sha256": "7d4e4e4cd280542cea0f4439c4d12d9a5501e9f6d6d2e6199574c9e71af59997"
+      "bytes": 725564,
+      "sha256": "3ceb533089763898f50e72886e679e671b6e34ed1dfa549d0cebfb7340918818"
     },
     {
       "file": "game_assets/environment/release/Building_Townhouse_Detailed_01_Detailed.fbx",
-      "bytes": 709708,
-      "sha256": "15274a744b77f8db0163526fc81dea401046af36c58de3a993a13e4721641703"
+      "bytes": 709724,
+      "sha256": "ce8fdc07b07087d8149abac7ff04eb50315508e3fa884dfb7a1c159125e01716"
     },
     {
       "file": "game_assets/environment/release/Building_Townhouse_Detailed_01_LOD0.fbx",
       "bytes": 224252,
-      "sha256": "83a1a55da1cd7d34ba3b5b558374fa53365c4dea615a644afe971579491d0734"
+      "sha256": "664bd2f0a0244e913c509d7406e7b41c4f5e89b875baaa7dd00c963ffe1efd5a"
     },
     {
       "file": "game_assets/environment/release/Cloud_Cumulus_01_Detailed.fbx",
-      "bytes": 153484,
-      "sha256": "6e5c1c8b9abdb051a5e66dcaf3179df099e2d5d78118ed3e7abaa206d533b03c"
+      "bytes": 153452,
+      "sha256": "7f895d6d79766a2c3db1af82b72800a3944f8b5c9b27b3995aef209a2ec14586"
     },
     {
       "file": "game_assets/environment/release/Cloud_Cumulus_01_LOD0.fbx",
-      "bytes": 123500,
-      "sha256": "6765f05993650007261246c8fb08fb4c34eea3497265c9b7375dc136b4e015c2"
+      "bytes": 123468,
+      "sha256": "9d42946b09a1dd4778ee805b8318e3deb45f6f2f5649aa80ae04ed4a2cd455a2"
     },
     {
       "file": "game_assets/environment/release/Cloud_Cumulus_02_Detailed.fbx",
-      "bytes": 153420,
-      "sha256": "87a6531046cb8883651158e8f1040ecd51caf2d7199cf1d0d72b01809f4a2555"
+      "bytes": 153404,
+      "sha256": "44fa2b2a2bdbb42d909990ebd6a43f36d5a76a79ce3988ed4dd85120fb1ee629"
     },
     {
       "file": "game_assets/environment/release/Cloud_Cumulus_02_LOD0.fbx",
-      "bytes": 123628,
-      "sha256": "d4012b86f99d888623cef5f837f0fb2d640152a301a598b3d585a2f055760ee1"
+      "bytes": 123612,
+      "sha256": "d639b907a896014f43c29e38719e4d19e48c6d3f31e39ebb2256bab5657af79d"
     },
     {
       "file": "game_assets/environment/release/Cloud_Cumulus_03_Detailed.fbx",
-      "bytes": 153388,
-      "sha256": "f0f495b2c2409a2113b8788dc6beb5e04771443f8f360fcea3821997bbed0337"
+      "bytes": 153404,
+      "sha256": "6113d016df98ffb2dbae1e90de530229c64448a75c5d3997e2eade9fcb83a12e"
     },
     {
       "file": "game_assets/environment/release/Cloud_Cumulus_03_LOD0.fbx",
       "bytes": 123356,
-      "sha256": "172a78927047e03780e065fb73a36b5c66389dd879977b32ffca34cbe17a7550"
+      "sha256": "b25f90b07a8da8483f9d9b8a761dd10225f4a35c5bdb56fd83fc06f932e67239"
     },
     {
       "file": "game_assets/environment/release/metadata.json",
-      "bytes": 18196,
-      "sha256": "6a2c44e2d3ff8dded3306b56e958631ab80589fd32cc402037038f9166b4c6f5"
+      "bytes": 43985,
+      "sha256": "2a6dc876dabf00e3e4c8a215600277b994d8956f36a087f6759d43135e26fd14"
     },
     {
       "file": "game_assets/environment/release/Prop_Cart_Detailed_01_Detailed.fbx",
-      "bytes": 317068,
-      "sha256": "2fbab5dbef94049e666988057681dc2509f5970117fd407a9623f3581bdcd2ef"
+      "bytes": 317052,
+      "sha256": "7e4895b36a0b7dc19393414ce4c188a1e908d6d86fb78c7aa15c9b54cde5fdcd"
     },
     {
       "file": "game_assets/environment/release/Prop_Cart_Detailed_01_LOD0.fbx",
-      "bytes": 158444,
-      "sha256": "712334c75d8e026ccbd2838c9b91c39e5b525c26cef974a928e6a8428fda4f4e"
+      "bytes": 158460,
+      "sha256": "707f3a68758d69e7b7d00568c71f33b6de523fbe93723eefd039e94a98bf7aac"
     },
     {
       "file": "game_assets/environment/release/Prop_Fence_10m_01_Detailed.fbx",
       "bytes": 283596,
-      "sha256": "1fc199cb7bc65ca554744a5a3b08d8621f444df9929e3e6521229faf6a07bc39"
+      "sha256": "f83966c10795aa39ff587695a831ee4640f67090f566ccd21b990d2c428c423f"
     },
     {
       "file": "game_assets/environment/release/Prop_Fence_10m_01_LOD0.fbx",
       "bytes": 79116,
-      "sha256": "baf20067d4406f6c8563d983ccccc00a1192f59b8c66a3774260a408fe0693fc"
+      "sha256": "336d1117f4c368041b5d416f4f990797022f3b89ffe44a86d77b25c0b36e6abf"
     },
     {
       "file": "game_assets/environment/release/Prop_Haystack_01_Detailed.fbx",
       "bytes": 53724,
-      "sha256": "3494ca853ca4ca185d9e5d6cbe2d90e971dacdab3bb615a4a9bd40375196b295"
+      "sha256": "07af86af9e48066ce097cd18aa665ce2dec52c1dc7edf64d4227d721284ec767"
     },
     {
       "file": "game_assets/environment/release/Prop_Haystack_01_LOD0.fbx",
       "bytes": 45612,
-      "sha256": "cd8cc0f6b8e137c1befa87b1ab95024c6e384e0d77f1a4732bd058c00cb16176"
+      "sha256": "01aef3a9f29cd9b804ea3638d44fa5236b1c0ef2d9d577b1dd5f2fbbe964e703"
     },
     {
       "file": "game_assets/environment/release/Prop_Milestone_01_Detailed.fbx",
-      "bytes": 189052,
-      "sha256": "604f3a1ebe42a5980413eff674699201257088041d60251e19bdae53a35453e6"
+      "bytes": 189020,
+      "sha256": "ead33ce1ec1fc1e9e371077444710bad8265599275e2a2fe945ef44f9e280372"
     },
     {
       "file": "game_assets/environment/release/Prop_Milestone_01_LOD0.fbx",
       "bytes": 180956,
-      "sha256": "1881de94ea6b5079d496a29dc4588165e55d64cac9b56684c09e9a27b7b64bfe"
+      "sha256": "ea44609e1be49f9dec7700fcc5548af535a6436f747375bb07f8a62d32cdac52"
     },
     {
       "file": "game_assets/environment/release/Prop_Rock_Cluster_01_Detailed.fbx",
       "bytes": 87884,
-      "sha256": "f8cdc4747c460d1838360e8ff95237d529369cb27dce4f1034db3d7166dbf5c7"
+      "sha256": "d2ad88c106ba479a3538d122d29ddc2aafd7474207d55061c48cfbabb984f03c"
     },
     {
       "file": "game_assets/environment/release/Prop_Rock_Cluster_01_LOD0.fbx",
-      "bytes": 70828,
-      "sha256": "f73a2b1e42206022884582ecdadb90479b08437af40b69b1b3266151fbfd8312"
+      "bytes": 70812,
+      "sha256": "220b6b017c8b5a78e31ddeb7fc74cc7fcaf68ce0fcbaa0178d7257fa855f26f4"
     },
     {
       "file": "game_assets/environment/release/Prop_Start_Arch_1912_Detailed.fbx",
       "bytes": 1321884,
-      "sha256": "190e1064d84fc7d0ccb9d7a21daccec6205fb0de8dd0fdc76b4118bf6c5bb1b8"
+      "sha256": "2a2d97aa308c073c3fc883c75e4956c1771eb98c53e657961f6508e632f65d2d"
     },
     {
       "file": "game_assets/environment/release/Prop_Start_Arch_1912_LOD0.fbx",
-      "bytes": 1263836,
-      "sha256": "299298d814c7ebd7e16dc76d17ad0a1b1ed68ce74078b2e09a4816d57570edb6"
+      "bytes": 1263852,
+      "sha256": "b370601d16605ae70353d15e47a89981484f6f2315b78b3e8d285a7a77346991"
     },
     {
       "file": "game_assets/environment/release/Prop_Telegraph_Pole_01_Detailed.fbx",
-      "bytes": 232988,
-      "sha256": "a2184565e60a09494a5f996f4825e5645c64a8a9f5eece79f282e82f44c14d01"
+      "bytes": 232972,
+      "sha256": "3faee83226fc022ac2f9af9e039366e8b09dd6596935cda640ad4e1320aae3ca"
     },
     {
       "file": "game_assets/environment/release/Prop_Telegraph_Pole_01_LOD0.fbx",
-      "bytes": 121676,
-      "sha256": "1788cca0f2ccfba4667d854632a6c876f5085332d7c3543a71c2d1c0a1eec28e"
+      "bytes": 121644,
+      "sha256": "4572c0b26bea2a2b02a77db05ec7b8c1d951d5e24c60ef4ccabb63f784f65245"
     },
     {
       "file": "game_assets/environment/release/Track_Scenery_Detailed.blend",
-      "bytes": 12601022,
-      "sha256": "a95e89eea0cf7a2d0ca8c2854ce45d4e2dca4719ba60d8fef95b642b9324c84f"
+      "bytes": 18279321,
+      "sha256": "36b99a3844548d0282698fa5e6a0bef2f12e2b3c45fed7bc06ed5ebd6a213cd7"
+    },
+    {
+      "file": "game_assets/environment/release/Track_Scenery_Detailed.blend1",
+      "bytes": 18278806,
+      "sha256": "59910bf827099384e1954b3d02d3fd1e04f817f92d85213e73f19d0af2884b3e"
     },
     {
       "file": "game_assets/environment/release/Tree_Birch_Detailed_01_Detailed.fbx",
-      "bytes": 405708,
-      "sha256": "14231ac3d615c33d02d1e580c007fb1ddc95df7c9d27b2f9f1ca20b2b751ca6d"
+      "bytes": 405852,
+      "sha256": "89096d3c3916d4cfd0ea9fa28cc909afd7ba5dd004a0efde348d79bd1725291a"
     },
     {
       "file": "game_assets/environment/release/Tree_Birch_Detailed_01_LOD0.fbx",
-      "bytes": 242380,
-      "sha256": "e068cf5be0bd6c1df39bf831822ed722313d5a79fbe74a9e4b59c806a70cf84c"
+      "bytes": 242444,
+      "sha256": "085c812c3dfd098ba3ceb1ea2d4cec5f30d10972048fd10087c7c6a9d4ae2a58"
     },
     {
       "file": "game_assets/environment/release/Tree_Conifer_Detailed_01_Detailed.fbx",
-      "bytes": 162332,
-      "sha256": "26d08338eae6e9172060714d46b27f78e360236a2b1525ab99770c95b7493971"
+      "bytes": 162348,
+      "sha256": "c35e5f0c054ec6e45e4212c80bc671cebe2b2ed4e63a950b537c809afda30723"
     },
     {
       "file": "game_assets/environment/release/Tree_Conifer_Detailed_01_LOD0.fbx",
-      "bytes": 92780,
-      "sha256": "58392a12efedd35f1023422abc91dbb9533cc6bb2a7f1d1fb3040626832156cd"
+      "bytes": 92796,
+      "sha256": "7f459cfefa1fc36a4f7118d20f376d8e8ff114c7dd3e2bf0e3d9b6c49b6ce5bc"
     },
     {
       "file": "game_assets/environment/release/Tree_Oak_Detailed_01_Detailed.fbx",
-      "bytes": 484988,
-      "sha256": "5f365bb960f39de027636ca5994c6543571b25b4b14384ef984bc6d8e671aeaf"
+      "bytes": 484908,
+      "sha256": "c7c5031f5fd4d8861e7c36d49ac00084ab74185c4626c11ac84703646bfdeb08"
     },
     {
       "file": "game_assets/environment/release/Tree_Oak_Detailed_01_LOD0.fbx",
-      "bytes": 305132,
-      "sha256": "fca85a9af54aac4a609ea28f5a15088a9a235d6ec18b5b6e370db5a5e66672ed"
+      "bytes": 305180,
+      "sha256": "a7cf5b2b6979d22d2aaa821fbd5fb4d5bfae346dfeee059d7cb3772850e571eb"
     },
     {
       "file": "game_assets/environment/release/Welcome_Byteguru_Emblem_Detailed.fbx",
       "bytes": 173036,
-      "sha256": "af4b3394a8497c1aa2148cd04c3aaf861280b4e3798971c97d18edd3db0a50f1"
+      "sha256": "ca516af77864e8cf0e0d0af64226d7d001fadbc289ce4f98f9b97dcb5eede9b5"
     },
     {
       "file": "game_assets/environment/release/Welcome_Byteguru_Emblem_LOD0.fbx",
       "bytes": 93724,
-      "sha256": "5affaf38ed6d1d1f3cf2c03cbd6c8433bbe3d789cbc402ec8400aa7f465494cd"
+      "sha256": "c7744bbef626bc7f3d118bd0580d3944919f54e1641f16a63c8747e233714f49"
     },
     {
       "file": "game_assets/environment/release/Welcome_Heckercat_Emblem_Detailed.fbx",
-      "bytes": 205244,
-      "sha256": "8f4f851239ed322e790c9a37f0d9c396fa2b280ee998e39754d37f47c743ca85"
+      "bytes": 205212,
+      "sha256": "26fe090c8aece2ffe37e4bd617ce43f0d27b6c2a5db3b80446208fe07d764f58"
     },
     {
       "file": "game_assets/environment/release/Welcome_Heckercat_Emblem_LOD0.fbx",
       "bytes": 129916,
-      "sha256": "767773af74df04dc8a359442b388852d54e234edc7ab354ac299693fd81ab67c"
+      "sha256": "2fa55cd86a280f133daaf1f2799ea3d3d471351c664c2a6d804b63f3c5b4ed04"
     },
     {
       "file": "game_assets/environment/release/Welcome_Workshop_Stage_Detailed.fbx",
       "bytes": 2707676,
-      "sha256": "3a50e54b95c61e404d194f79ce98c1a415671448dc2d14728d036112b4f372d5"
+      "sha256": "3f507b1d514d22fd2e304c50bb68517e31121a46301d41dd8ed78d807de68340"
     },
     {
       "file": "game_assets/environment/release/Welcome_Workshop_Stage_LOD0.fbx",
-      "bytes": 2415084,
-      "sha256": "57ee7a36f14fc6a946c3cb1a5df7acb57c9aaf9419e59305fc57d2a636cca222"
+      "bytes": 2415052,
+      "sha256": "8e3fba33f9d0e74ca9e6dde67657dc52def415f3267414a5790eebdb170b3cdf"
     },
     {
       "file": "game_assets/environment/Russia_1912/asset_metadata.json",
@@ -604,6 +609,11 @@
       "file": "game_assets/textures/shared/particle_dust.png",
       "bytes": 147488,
       "sha256": "e7d28f5f3af8b90be9f62fec92507037e670466c6b1eb576d779913801e5856d"
+    },
+    {
+      "file": "game_assets/textures/shared/particle_smoke.png",
+      "bytes": 4701,
+      "sha256": "9ba1c815809fcf8d2ca3ff44dc1dd69e607b42f04407aeb198898b5488e61b2d"
     },
     {
       "file": "game_assets/textures/shared/plaster_ochre_basecolor.png",
@@ -1111,6 +1121,401 @@
       "sha256": "10134197a8925fb3d7d69d5d7e04f9d97e10717b0eae51ab53dc57cd631f3fa7"
     },
     {
+      "file": "previews/QA_v080_Baseline_MainMenu.png",
+      "bytes": 373639,
+      "sha256": "6e7a2cc41efcfd566cd9235ad91eb65feb21ee662985d511c52a46cc2dc55aef"
+    },
+    {
+      "file": "previews/QA_v080_Baseline_MainMenu_Scene.png",
+      "bytes": 328804,
+      "sha256": "f628acd5c0fa9ece007b2799a6fc8d40d0954a1bf529cb19bff889f53a5ded27"
+    },
+    {
+      "file": "previews/QA_v080_Baseline_Race_Winter.png",
+      "bytes": 2651671,
+      "sha256": "29f6e1d034f80da68f8e3822cb3afb76f235b226b4020bde0753dff18cdf9e2a"
+    },
+    {
+      "file": "previews/QA_v081_Baseline_Cockpit.png",
+      "bytes": 682798,
+      "sha256": "c9c404882b89e987a5b802ffe68a84e07f3921ea690537d5a81de9a2eb9ae75c"
+    },
+    {
+      "file": "previews/QA_v081_FrameTimings.json",
+      "bytes": 137,
+      "sha256": "e2faeb0042634cd29b1d1e1163a91b96a58357801285eaf124380536b17b1b80"
+    },
+    {
+      "file": "previews/QA_v081_FrameTimings_BeforeHUD.json",
+      "bytes": 137,
+      "sha256": "0a327bec94688652b84111ed7357953a7a47d93f1e6fcbbf6a7254c9a5258e7a"
+    },
+    {
+      "file": "previews/QA_v081_Standalone/standalone_20261128T114147_016741Z_d128c5ab/01_main_menu.png",
+      "bytes": 1117055,
+      "sha256": "1248ca3b307989b9ad9f5a322d6d09bc6a58fc5377c8a97a8c708d23ae89d5ec"
+    },
+    {
+      "file": "previews/QA_v081_Standalone/standalone_20261128T114147_016741Z_d128c5ab/02_settings_camera.png",
+      "bytes": 503752,
+      "sha256": "0004b52b7d384869b778a360b0ce7f8014b6c496692db7229e0cac23bf1e3ac8"
+    },
+    {
+      "file": "previews/QA_v081_Standalone/standalone_20261128T114147_016741Z_d128c5ab/03_race_selection.png",
+      "bytes": 348828,
+      "sha256": "546662ea8be101b58bc4f9f1a0699beaee9c6dbaa5b43127da92273f49443210"
+    },
+    {
+      "file": "previews/QA_v081_Standalone/standalone_20261128T114147_016741Z_d128c5ab/04_race_selection_configured.png",
+      "bytes": 348827,
+      "sha256": "031c1ed6a0bbe1de68326aa6fd45e1fe83a52730266edad489f26d82ff79b95d"
+    },
+    {
+      "file": "previews/QA_v081_Standalone/standalone_20261128T114147_016741Z_d128c5ab/05_pre_race.png",
+      "bytes": 348178,
+      "sha256": "96b76032354851cf9f8365f78c4a6da40d4406da6a6545c184f4e92c5f30e275"
+    },
+    {
+      "file": "previews/QA_v081_Standalone/standalone_20261128T114147_016741Z_d128c5ab/06_pre_race_controls_before.png",
+      "bytes": 348353,
+      "sha256": "453c4467ce61ace41c34cecc15c412725fde0af4298a0ab729ecfac67672977e"
+    },
+    {
+      "file": "previews/QA_v081_Standalone/standalone_20261128T114147_016741Z_d128c5ab/07_pre_race_laps_adjusted.png",
+      "bytes": 348603,
+      "sha256": "fbe48fe17693747b431b896c713d348accdddd09390304c5e7f798fcce6806d1"
+    },
+    {
+      "file": "previews/QA_v081_Standalone/standalone_20261128T114147_016741Z_d128c5ab/08_pre_race_adjusted.png",
+      "bytes": 349480,
+      "sha256": "3715ced5493111de7b26ab94f660c660102390ce8f98d1b4832507b4442e4e34"
+    },
+    {
+      "file": "previews/QA_v081_Standalone/standalone_20261128T114147_016741Z_d128c5ab/09_story.png",
+      "bytes": 1503513,
+      "sha256": "66f12ca66f599d11e0aeefd426851f493593e1a6af7ecfb126dc24b25c58a09e"
+    },
+    {
+      "file": "previews/QA_v081_Standalone/standalone_20261128T114147_016741Z_d128c5ab/10_countdown.png",
+      "bytes": 1118860,
+      "sha256": "fcb2cd63d37335a7397d18b8c61294cd7cbc0f2be7c5a49ac9c12860a1a3c372"
+    },
+    {
+      "file": "previews/QA_v081_Standalone/standalone_20261128T114147_016741Z_d128c5ab/11_racing_chase.png",
+      "bytes": 1118819,
+      "sha256": "3558d108d134d442d8b9c4beea0bd77071d8ec4f24178fa61a124d426ef0170e"
+    },
+    {
+      "file": "previews/QA_v081_Standalone/standalone_20261128T114147_016741Z_d128c5ab/12_racing_boost.png",
+      "bytes": 1106220,
+      "sha256": "d5487b26b4c58cdf4b41013b8b9e30754371c8085bde91d8f61801ac8b353795"
+    },
+    {
+      "file": "previews/QA_v081_Standalone/standalone_20261128T114147_016741Z_d128c5ab/13_racing_cockpit.png",
+      "bytes": 789784,
+      "sha256": "8c97b23329cd39fd4287375e583dd257fdde1ff93422a4b804baac5a5aad3f15"
+    },
+    {
+      "file": "previews/QA_v081_Standalone/standalone_20261128T114147_016741Z_d128c5ab/14_racing_chase_final.png",
+      "bytes": 1088390,
+      "sha256": "f326c5e67f6f500244fc504638c6554d571b015a3e811d9a4fb7d8e39b640737"
+    },
+    {
+      "file": "previews/QA_v081_Standalone/standalone_20261128T114147_016741Z_d128c5ab/qa_report.json",
+      "bytes": 15772,
+      "sha256": "824c08eebb781d8cc077bcda82ad98c28af4585256f7bc017bde5426447995cf"
+    },
+    {
+      "file": "previews/QA_v081_Track_Alps.png",
+      "bytes": 1949020,
+      "sha256": "6fc7ff0d068efe1a37914318606cc83100ce02c571ef52c1dda3cb4c49f2fe69"
+    },
+    {
+      "file": "previews/QA_v081_Track_Crimea.png",
+      "bytes": 2483782,
+      "sha256": "055cca9403968913f4ae0b2b54eeabe1ca47481983b5cd8da6f633fc4368837a"
+    },
+    {
+      "file": "previews/QA_v081_Track_Finland.png",
+      "bytes": 1679734,
+      "sha256": "bf40fc9426db253da276ec34d5c4e51beb9be56801e125f94bab042c68e019d1"
+    },
+    {
+      "file": "previews/QA_v081_Track_Monaco.png",
+      "bytes": 1337080,
+      "sha256": "0a27d4032e5681aa5ac10b3f1a2c5f91396004f49656b18113a4928fb78d5f12"
+    },
+    {
+      "file": "previews/QA_v081_Track_Moscow.png",
+      "bytes": 1164011,
+      "sha256": "fbb76036b0a0390bbd6f159c0dfb51f53a39cebfdc0768d0efc16a082a8f8f95"
+    },
+    {
+      "file": "previews/QA_v081_Track_Riga.png",
+      "bytes": 2498962,
+      "sha256": "85a461f85c39c18fb614d0b639f83f239eb2cff17ef3421168e2f85a96488654"
+    },
+    {
+      "file": "previews/QA_v081_Track_Tver_Rain.png",
+      "bytes": 1928568,
+      "sha256": "b854d48aaec205fbdb718191d1868164bbfef474dc2e929dc3114c9edf8a42d7"
+    },
+    {
+      "file": "previews/QA_v081_Track_Tver_Rain_Drive.png",
+      "bytes": 2863330,
+      "sha256": "2f1d2b8e5a4bf39fb84d43db6d874b8a0e1480e4cbb9dc7afd8a0fba3c5c46eb"
+    },
+    {
+      "file": "previews/QA_v081_Unity_Chase_Driver.png",
+      "bytes": 1045671,
+      "sha256": "b846222a5a8bdeea56fb4acac1645e58e3142b312f5c863827191c84e09fe1b4"
+    },
+    {
+      "file": "previews/QA_v081_Unity_Cinematic_Driver.png",
+      "bytes": 1478837,
+      "sha256": "3b139a7af747a0a29a435af2c124ef2c561f99d937af23e5ccdc6bc748e9c0f3"
+    },
+    {
+      "file": "previews/QA_v081_Unity_Cockpit_Hands.png",
+      "bytes": 715800,
+      "sha256": "8b2dbc8531a61f6fa83259dc1329172976534c6d6e6547f92c08751a94b821c5"
+    },
+    {
+      "file": "previews/QA_v081_Unity_Exhaust_Dust.png",
+      "bytes": 1021978,
+      "sha256": "926e255a76609c6f931664a049b0262b27787abf23104c8bdb2535a9f9d6adc0"
+    },
+    {
+      "file": "previews/QA_v081_Unity_MainMenu.png",
+      "bytes": 2132735,
+      "sha256": "3fbe70db08d320444f84d147b2609a84842dabeade2020956fec8846d2718e8f"
+    },
+    {
+      "file": "previews/QA_v081_Unity_Nitro_HUD.png",
+      "bytes": 1045153,
+      "sha256": "9efd9df2a967aa36990cfcee01fa513c37ca7972f36b9f78ac6a2f80e5356cb2"
+    },
+    {
+      "file": "previews/QA_v081_Unity_Performance_Run.png",
+      "bytes": 1029685,
+      "sha256": "c233a8b85b9dff12bec151282bee620bf08ae51eb3506624fb8ec9185a2fdd6a"
+    },
+    {
+      "file": "previews/QA_v081_Unity_PreRace.png",
+      "bytes": 645798,
+      "sha256": "97d3eb27527e9727d6cf5a419888b79f5fbf39b2bfd31963303685db8d25d825"
+    },
+    {
+      "file": "previews/QA_v081_Unity_PreRace_Adjusted.png",
+      "bytes": 655686,
+      "sha256": "9339998a0d7c9ff030e83ec280a214714b8f21a533d2075f0b3e64489d8de53f"
+    },
+    {
+      "file": "previews/QA_v081_Unity_RaceSelection.png",
+      "bytes": 686016,
+      "sha256": "2a0c8b584a4212966ae569edeeb6fe91f8b123311da1b0df4995767b38a753e9"
+    },
+    {
+      "file": "previews/QA_v081_Unity_Results_Stop.png",
+      "bytes": 649164,
+      "sha256": "cda6fc01d4c1ca2aad3a5aa01e6df449111f69a38c300051b7f9bfc0a69d3906"
+    },
+    {
+      "file": "previews/QA_v082_AI_Monitor.csv",
+      "bytes": 9536,
+      "sha256": "c4c54634ca8a85971e5bff48482d90234f5161f078ee7f81ad903dbd48703bc6"
+    },
+    {
+      "file": "previews/QA_v082_AI_Monitor_Final.csv",
+      "bytes": 18115,
+      "sha256": "e67f18590fab85179f8cefdab41393e156c549ea6954f5894470ad7a5997f0f0"
+    },
+    {
+      "file": "previews/QA_v082_AI_Monitor_Final2.csv",
+      "bytes": 19421,
+      "sha256": "6e0c4ecc84f3c809c60dfd4523596478ca53612f724ec2c56fd2761aee98ce2a"
+    },
+    {
+      "file": "previews/QA_v082_AI_Monitor_Final3.csv",
+      "bytes": 18418,
+      "sha256": "3eafcdd810179bf34e0f3491efd8d28bb278c3cd2cccdd7186698c0aa5556eaa"
+    },
+    {
+      "file": "previews/QA_v082_AI_Monitor_Final4.csv",
+      "bytes": 18291,
+      "sha256": "f493bbe6506c2026def89e4532d2e9658ff0d149d1876fab413a2e53a262b80e"
+    },
+    {
+      "file": "previews/QA_v082_AI_Racing.png",
+      "bytes": 1149781,
+      "sha256": "db538ddf2a82d1b612e99c16f3eaeef63cb8e5eaaaab29de7493fa7039c69ab8"
+    },
+    {
+      "file": "previews/QA_v082_Baseline_Countdown.png",
+      "bytes": 1694182,
+      "sha256": "efbafeeeb22e2c8571dadccc513fbac98ba5b901a62f5e30da3c3d98ab82bbe6"
+    },
+    {
+      "file": "previews/QA_v082_Baseline_Race_Winter.png",
+      "bytes": 2789087,
+      "sha256": "78b595e5e9e6e802357b736e637c64ec3dde7aa679c523408b25bc6534ab2938"
+    },
+    {
+      "file": "previews/QA_v082_Blender_Scenery_Baseline.png",
+      "bytes": 429723,
+      "sha256": "d1f838f31e4767b3cdf951f8fd229221ad303b3d38d4943a2d4b1d26fcd687f7"
+    },
+    {
+      "file": "previews/QA_v082_Effects_Drive.json",
+      "bytes": 196,
+      "sha256": "63c17fb3e77cd6def5f293a35de9dff9bf3c5acf652b47f403cb78de7ad7e5d2"
+    },
+    {
+      "file": "previews/QA_v082_Effects_Drive.png",
+      "bytes": 1659119,
+      "sha256": "68df4c1071c29b25f3b9c364d8318e713f0133f0a4186469f03bfe50ef2c3ef8"
+    },
+    {
+      "file": "previews/QA_v082_Finish_Crossing.png",
+      "bytes": 1977887,
+      "sha256": "24d1ee029d4e80031459b7fd080931707e3d14efac201ae2a5c7c39d66e399b9"
+    },
+    {
+      "file": "previews/QA_v082_Finish_Result.json",
+      "bytes": 90,
+      "sha256": "5cd99498c5b581eca48b42afc37511f4027e8a348348736fcf8ac33fba7348d6"
+    },
+    {
+      "file": "previews/QA_v082_Finish_Results.png",
+      "bytes": 761408,
+      "sha256": "2aaa4d789f99856ddd5c9bfadaab2c568f660097f02451947b1fd11de603bf8b"
+    },
+    {
+      "file": "previews/QA_v082_FrameTimings_Baseline.json",
+      "bytes": 137,
+      "sha256": "af0d40922f6e99a1b0e966f368b2a002170406231425d8f6ac8644c530b3a376"
+    },
+    {
+      "file": "previews/QA_v082_FrameTimings_Final.csv",
+      "bytes": 139450,
+      "sha256": "ea8cfa7c507be5172d38ef5947f1e83703c9a19e03b4f130a2454561815e195b"
+    },
+    {
+      "file": "previews/QA_v082_FrameTimings_Final.json",
+      "bytes": 191,
+      "sha256": "2591b45f857db15db6d39d4ddf73131a6644b13412839ad85224d3acd2000602"
+    },
+    {
+      "file": "previews/QA_v082_Headlights_Cinematic.png",
+      "bytes": 1434451,
+      "sha256": "a63b25e1dde5a410489bff8524137c6766ccabb7b3de9aeaba2d92e52cc3a483"
+    },
+    {
+      "file": "previews/QA_v082_Headlights_Front.png",
+      "bytes": 1378602,
+      "sha256": "2ead1a939bffaab529e69a6fee495a4b8575b2c3048eabe7ad1fefc6dac22d6f"
+    },
+    {
+      "file": "previews/QA_v082_Night_Fog_Headlights.png",
+      "bytes": 782212,
+      "sha256": "296f4b21dfe8077b669de7689909452b175f20b64389d3fd5646a1b7ad6ed873"
+    },
+    {
+      "file": "previews/QA_v082_Racing_HUD.png",
+      "bytes": 1696512,
+      "sha256": "debddc634da2283fb72441936acba724e73af51ec915949c620026135dce7eaa"
+    },
+    {
+      "file": "previews/QA_v082_Standalone/standalone_20261128T180521_030974Z_8745e21d/01_main_menu.png",
+      "bytes": 1120496,
+      "sha256": "9f4038c6f94a5cde0fe94dfc70be45490958babaa10414e56e5a8f0893e7c7b1"
+    },
+    {
+      "file": "previews/QA_v082_Standalone/standalone_20261128T180521_030974Z_8745e21d/02_settings_camera.png",
+      "bytes": 503071,
+      "sha256": "fafdc8ceb9b9d480abbc75c96a2f68e3629003065dcf04455867ceaf92106580"
+    },
+    {
+      "file": "previews/QA_v082_Standalone/standalone_20261128T180521_030974Z_8745e21d/03_race_selection.png",
+      "bytes": 348699,
+      "sha256": "30ef4da2fe7f7ff704a497e61ed5b0a431e0e55094806dd1b2be511671871c2e"
+    },
+    {
+      "file": "previews/QA_v082_Standalone/standalone_20261128T180521_030974Z_8745e21d/04_race_selection_configured.png",
+      "bytes": 348700,
+      "sha256": "ea86734f2a34e67b59d3b275a0b2819b7ec702b3f00106c0432a79ae9c86fe3c"
+    },
+    {
+      "file": "previews/QA_v082_Standalone/standalone_20261128T180521_030974Z_8745e21d/05_pre_race.png",
+      "bytes": 347664,
+      "sha256": "4a9aa184870c07347b61043d1fdbdbb9d2b83efa2bd3da199f20405efc4084fd"
+    },
+    {
+      "file": "previews/QA_v082_Standalone/standalone_20261128T180521_030974Z_8745e21d/06_pre_race_controls_before.png",
+      "bytes": 346901,
+      "sha256": "3b1dedfc99b6f76f11ead86d8e97761dadb91d1ebfcaec064963b2bfa615f856"
+    },
+    {
+      "file": "previews/QA_v082_Standalone/standalone_20261128T180521_030974Z_8745e21d/07_pre_race_laps_adjusted.png",
+      "bytes": 347606,
+      "sha256": "3ed226bdc85693dd94ccf036111be3fb0215b54da84f888255c54d96289a001a"
+    },
+    {
+      "file": "previews/QA_v082_Standalone/standalone_20261128T180521_030974Z_8745e21d/08_pre_race_adjusted.png",
+      "bytes": 347809,
+      "sha256": "c360f4b0d4d2a3ce17353dd810b7a4c1379e0d09ba3d6f72315e187df6f4df4a"
+    },
+    {
+      "file": "previews/QA_v082_Standalone/standalone_20261128T180521_030974Z_8745e21d/09_story.png",
+      "bytes": 1500626,
+      "sha256": "a21e60f4dcf218c0168261c7acfcfdf42e7408e687e069439a5f59a509d9d774"
+    },
+    {
+      "file": "previews/QA_v082_Standalone/standalone_20261128T180521_030974Z_8745e21d/10_countdown.png",
+      "bytes": 1105906,
+      "sha256": "550a7a6d07c06936ba117dfde2f84e37270da87437a2e734df7d87ca20594a0d"
+    },
+    {
+      "file": "previews/QA_v082_Standalone/standalone_20261128T180521_030974Z_8745e21d/11_racing_chase.png",
+      "bytes": 1106069,
+      "sha256": "4e39823822cc45fb92cacb7646cddbd93f1b32dfb5cd00832f9804f7f6b9b770"
+    },
+    {
+      "file": "previews/QA_v082_Standalone/standalone_20261128T180521_030974Z_8745e21d/12_racing_boost.png",
+      "bytes": 1088429,
+      "sha256": "523be2a8e2848e83237e372354e41480e78ca9b3a24ef13e892f1c3b5c782c44"
+    },
+    {
+      "file": "previews/QA_v082_Standalone/standalone_20261128T180521_030974Z_8745e21d/13_racing_cockpit.png",
+      "bytes": 777013,
+      "sha256": "060ed72d76d64a622005598fd49d7221d63c0493526921173c197516cfc822c7"
+    },
+    {
+      "file": "previews/QA_v082_Standalone/standalone_20261128T180521_030974Z_8745e21d/14_racing_chase_final.png",
+      "bytes": 1079173,
+      "sha256": "d2d27a65104b151d1c580be10ee6d1fb6c38d2f9c80a5610cd0be3278c955aa1"
+    },
+    {
+      "file": "previews/QA_v082_Standalone/standalone_20261128T180521_030974Z_8745e21d/qa_report.json",
+      "bytes": 15798,
+      "sha256": "4f1edc641c665613e495ae18e4b9b92b5392ed5f1e0ef6d050a0041ec02e1f19"
+    },
+    {
+      "file": "previews/QA_v082_Standalone_ContactSheet.png",
+      "bytes": 1195467,
+      "sha256": "c0501a4b72b349158b0bdb39c1d2e81b8ee32861411a54a9337502a8eea070fb"
+    },
+    {
+      "file": "previews/QA_v082_Transmission_Climb.csv",
+      "bytes": 728,
+      "sha256": "f52c719e58876d4e122617e9658b47ed7553e1c1ad575c65275ab3fc09dd0742"
+    },
+    {
+      "file": "previews/QA_v082_Transmission_Climb.png",
+      "bytes": 1638632,
+      "sha256": "a7a5c79f540dc665d3568cc7ee1fc4239285495b903b6427db6b5a48f5c7dcac"
+    },
+    {
       "file": "previews/Release_Alpine_Chalet.png",
       "bytes": 236014,
       "sha256": "448c42f0d95344f8a8103497c17bbb3731e40bcc4612a5a0213d3dfca3fa0f79"
@@ -1331,6 +1736,36 @@
       "sha256": "de630d8acccc558b5cb7410cef4996dc5799fb881228b33a3ddde8149a1a3190"
     },
     {
+      "file": "previews/v0.8.0/12-release-main-menu.png",
+      "bytes": 971991,
+      "sha256": "651c2cc55b647fd93c4c4831f42228d9ca7fc3ee36b5505ff088b9d95e6f3c6c"
+    },
+    {
+      "file": "previews/v0.8.0/13-release-race-selection.png",
+      "bytes": 286761,
+      "sha256": "6b856702ab32ae24c95290ff3f4a472dec03cc949b3bb2ef90cc5b496c1d07c6"
+    },
+    {
+      "file": "previews/v0.8.0/14-release-prerace.png",
+      "bytes": 312899,
+      "sha256": "485429a70af1a2c3436fc859cd671e2f28ed25c61ef94201ce010932d6eb91a7"
+    },
+    {
+      "file": "previews/v0.8.0/15-release-race-story.png",
+      "bytes": 1153798,
+      "sha256": "bdf8dc97e4da758f96944441a47238b67bd4e41b010c8f877f006164966be9a2"
+    },
+    {
+      "file": "previews/v0.8.0/16-release-race-countdown.png",
+      "bytes": 863580,
+      "sha256": "99c94deafff9a03d4ed8fa90761bbe37593b1805416c37bcb5766f44fc65b41a"
+    },
+    {
+      "file": "previews/v0.8.0/17-release-driving-boost.png",
+      "bytes": 1037991,
+      "sha256": "e96f82abc28181c36d1e28891cb8dc6dde5bf3d0ba6a64b91d9419bf0b3e25c3"
+    },
+    {
       "file": "previews/v0.8.0/track-layout-contact-sheet.png",
       "bytes": 346611,
       "sha256": "a00cba6caf903430e3b3d3e37a0c1a287ac24365a88b8e2c9c423c664ba56b36"
@@ -1347,8 +1782,8 @@
     },
     {
       "file": "docs/FBX_VALIDATION.json",
-      "bytes": 78752,
-      "sha256": "abae22e0b9dda6895b31392ffaaca078f8005c4eb2fb362bf923aab28aa50045"
+      "bytes": 103366,
+      "sha256": "d05c402f8aba0720edddc02d01f5714f27ad5da20c3ae0b3a144a8e1017909f9"
     },
     {
       "file": "docs/GAME_PRODUCTION_PLAN.md",
@@ -1364,6 +1799,11 @@
       "file": "docs/LAN_MULTIPLAYER.md",
       "bytes": 1889,
       "sha256": "9a65d693567f410f241cc36c195c3ae42923c4ca867952b4cf7a430b9aa3d955"
+    },
+    {
+      "file": "docs/TRACK_BLEND_VALIDATION.json",
+      "bytes": 1992,
+      "sha256": "6e682cfcc4ccfa71c05fff3edc34eeb0284292d452ab7c27b394ca9493843671"
     },
     {
       "file": "docs/UNITY_ASSET_PIPELINE.md",

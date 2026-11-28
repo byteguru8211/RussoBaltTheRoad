@@ -14,7 +14,7 @@ import importlib
 importlib.reload(blender_assetlib)
 from blender_assetlib import (
     ROOT, box, collection, cone, cylinder, cylinder_between, descendants, empty,
-    ensure_uvs, export_fbx, export_fbx_clean_nodes, material, mesh, optimize_hierarchy,
+    ensure_uvs, export_fbx, export_fbx_clean_nodes, duplicate_lod, material, mesh, optimize_hierarchy,
     palette, save_blend, sphere, text_mesh, torus, asset_stats,
 )
 
@@ -461,6 +461,28 @@ def workshop_stage():
     return root
 
 
+def evaluated_asset_stats(root):
+    stats = dict(asset_stats(root))
+    bpy.context.view_layer.update()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    vertices = 0
+    polygons = 0
+    triangles = 0
+    for obj in descendants(root):
+        if obj.type != "MESH":
+            continue
+        evaluated = obj.evaluated_get(depsgraph)
+        mesh = evaluated.to_mesh()
+        vertices += len(mesh.vertices)
+        polygons += len(mesh.polygons)
+        triangles += sum(max(0, len(poly.vertices) - 2) for poly in mesh.polygons)
+        evaluated.to_mesh_clear()
+    stats["vertices"] = vertices
+    stats["polygons"] = polygons
+    stats["triangles"] = triangles
+    return stats
+
+
 def export_asset(root, name, major=False):
     ensure_uvs(root)
     detailed = asset_stats(root)
@@ -472,11 +494,21 @@ def export_asset(root, name, major=False):
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ASSET_DIR / f"{name}_LOD0.fbx", target)
     stats = asset_stats(optimized)
-    EXPORTS.append({"id": name, "runtime": target.relative_to(ROOT).as_posix(), "source": (ASSET_DIR / f"{name}_Detailed.fbx").relative_to(ROOT).as_posix(), "stats": stats, "detailed": detailed})
+    lod_stats = []
+    for suffix, ratio in (("_LOD1", 0.55), ("_LOD2", 0.22)):
+        lod = duplicate_lod(optimized, suffix, ratio)
+        ensure_uvs(lod)
+        lod_path = UNITY_DIR / f"{name}{suffix}.fbx"
+        export_fbx_clean_nodes(lod, lod_path, ("_OPT", suffix))
+        lod_stats.append({"level": suffix[1:], "ratio": ratio, "stats": evaluated_asset_stats(lod), "runtime": lod_path.relative_to(ROOT).as_posix()})
+        for obj in descendants(lod):
+            obj.hide_render = True
+            obj.hide_viewport = True
+    EXPORTS.append({"id": name, "runtime": target.relative_to(ROOT).as_posix(), "source": (ASSET_DIR / f"{name}_Detailed.fbx").relative_to(ROOT).as_posix(), "stats": stats, "detailed": detailed, "lods": lod_stats})
     for obj in descendants(optimized):
         obj.hide_render = True
         obj.hide_viewport = True
-    print("EXPORTED", name, stats["meshes"], stats["triangles"], stats["dimensions_m"])
+    print("EXPORTED", name, stats["meshes"], stats["triangles"], stats["dimensions_m"], "LOD1/LOD2")
 
 
 def build():

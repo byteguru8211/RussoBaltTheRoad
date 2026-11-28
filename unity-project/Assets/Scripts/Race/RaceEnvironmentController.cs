@@ -254,11 +254,11 @@ public class RaceEnvironmentController : MonoBehaviour
         }
         sprayMaterial = RaceMaterialFactory.CreateParticle("RaceWheelSpray", new Color(0.62f, 0.7f, 0.74f, 0.3f), texture);
         transientAssets.Add(sprayMaterial);
-        leftWheelSpray = CreateWheelSprayEmitter("WheelSpray_Left");
-        rightWheelSpray = CreateWheelSprayEmitter("WheelSpray_Right");
+        leftWheelSpray = CreateWheelSprayEmitter("WheelSpray_Left", -1f);
+        rightWheelSpray = CreateWheelSprayEmitter("WheelSpray_Right", 1f);
     }
 
-    private ParticleSystem CreateWheelSprayEmitter(string name)
+    private ParticleSystem CreateWheelSprayEmitter(string name, float side)
     {
         GameObject systemObject = new GameObject(name);
         systemObject.transform.SetParent(transform, false);
@@ -268,18 +268,22 @@ public class RaceEnvironmentController : MonoBehaviour
         main.loop = true;
         main.playOnAwake = false;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = 50;
+        main.maxParticles = 24;
         main.startLifetime = new ParticleSystem.MinMaxCurve(0.22f, 0.48f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(1.1f, 2.8f);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.035f, 0.085f);
-        main.startColor = new Color(0.62f, 0.7f, 0.74f, 0.2f);
-        main.gravityModifier = 1.4f;
+        main.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 3f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.025f, 0.065f);
+        main.startColor = new Color(0.62f, 0.7f, 0.74f, 0.18f);
+        main.gravityModifier = 1.2f;
         ParticleSystem.ShapeModule shape = system.shape;
         shape.shapeType = ParticleSystemShapeType.Cone;
         shape.rotation = new Vector3(-90f, 0f, 0f);
-        shape.radius = 0.075f;
-        shape.angle = 10f;
-        shape.length = 0.05f;
+        shape.radius = 0.06f;
+        shape.angle = 20f;
+        shape.length = 0.04f;
+        ParticleSystem.VelocityOverLifetimeModule velocity = system.velocityOverLifetime;
+        velocity.enabled = true;
+        velocity.space = ParticleSystemSimulationSpace.Local;
+        velocity.x = side < 0f ? new ParticleSystem.MinMaxCurve(-1.2f, -0.6f) : new ParticleSystem.MinMaxCurve(0.6f, 1.2f);
         ParticleSystem.EmissionModule emission = system.emission;
         emission.rateOverTime = 0f;
         ParticleSystem.CollisionModule collision = system.collision;
@@ -295,7 +299,7 @@ public class RaceEnvironmentController : MonoBehaviour
         renderer.renderMode = ParticleSystemRenderMode.Billboard;
         renderer.shadowCastingMode = ShadowCastingMode.Off;
         renderer.receiveShadows = false;
-        renderer.maxParticleSize = 0.22f;
+        renderer.maxParticleSize = 0.12f;
         system.Play();
         return system;
     }
@@ -386,18 +390,18 @@ public class RaceEnvironmentController : MonoBehaviour
                 exposure += 0.08f;
                 break;
             case TimeOfDayPreset.Night:
-                fog = Color.Lerp(fog, new Color(0.035f, 0.055f, 0.09f), 0.88f);
+                fog = Color.Lerp(fog, new Color(0.14f, 0.18f, 0.24f), 0.88f);
                 sky = Color.Lerp(sky, new Color(0.025f, 0.04f, 0.08f), 0.92f);
                 ground = Color.Lerp(ground, new Color(0.02f, 0.03f, 0.05f), 0.9f);
                 sunColor = new Color(0.42f, 0.58f, 0.82f);
                 sunIntensity = 0.16f;
-                exposure -= 0.18f;
+                exposure -= 0.08f;
                 sunRotation = new Vector3(58f, 142f, 0f);
                 break;
         }
         float fogFactor = Weather switch
         {
-            WeatherPreset.Fog => 4.2f,
+            WeatherPreset.Fog => 1.6f,
             WeatherPreset.Rain => 1.7f,
             WeatherPreset.Snow => 1.5f,
             WeatherPreset.Cloudy => 0.85f,
@@ -405,14 +409,15 @@ public class RaceEnvironmentController : MonoBehaviour
         };
         RenderSettings.fog = fogFactor > 0.01f;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogDensity = Mathf.Clamp(profile.fogDensity * fogFactor, 0.0015f, 0.024f);
+        RenderSettings.fogDensity = Mathf.Clamp(profile.fogDensity * fogFactor, 0.0015f, 0.0115f);
         RenderSettings.fogColor = fog;
         RenderSettings.ambientMode = AmbientMode.Flat;
-        RenderSettings.ambientSkyColor = Color.Lerp(sky, Color.white, 0.12f) * (TimeOfDay == TimeOfDayPreset.Night ? 0.35f : 1f);
+        RenderSettings.ambientSkyColor = Color.Lerp(sky, Color.white, 0.12f) * (TimeOfDay == TimeOfDayPreset.Night ? 0.55f : 1f);
         RenderSettings.ambientEquatorColor = fog * 0.72f;
         RenderSettings.ambientGroundColor = ground * 0.5f;
         if (skybox != null)
         {
+            if (RenderSettings.fog) sky = Color.Lerp(sky, fog, 0.18f);
             skybox.SetColor("_SkyTint", sky);
             skybox.SetColor("_GroundColor", ground);
             skybox.SetFloat("_AtmosphereThickness", profile.atmosphereThickness);
@@ -457,15 +462,17 @@ public class RaceEnvironmentController : MonoBehaviour
         if (Weather == WeatherPreset.Rain) grip *= 0.82f;
         if (Weather == WeatherPreset.Snow) grip *= 0.86f;
         grip = Mathf.Clamp(grip, 0.15f, 1.5f);
-        float headlampIntensity = TimeOfDay == TimeOfDayPreset.Night ? 4.2f : 3.2f;
+        bool isNight = TimeOfDay == TimeOfDayPreset.Night;
         foreach (VehicleController1912 vehicle in vehicles)
         {
             if (vehicle == null) continue;
             if (!Mathf.Approximately(vehicle.surfaceGrip, grip)) vehicle.SetSurfaceGrip(grip);
             VehicleEffects1912 effects = vehicle.GetComponent<VehicleEffects1912>();
             if (effects == null) continue;
-            if (!effects.automaticHeadlamps) effects.automaticHeadlamps = true;
-            if (!Mathf.Approximately(effects.headlampIntensity, headlampIntensity)) effects.headlampIntensity = headlampIntensity;
+            effects.automaticHeadlamps = isNight;
+            if (!Mathf.Approximately(effects.headlampIntensity, 2.4f)) effects.headlampIntensity = 2.4f;
+            effects.headlampRange = 28f;
+            effects.headlampEmissionColor = new Color(1.8f, 0.65f, 0.12f);
         }
     }
 
@@ -567,7 +574,7 @@ public class RaceEnvironmentController : MonoBehaviour
         if (player != null)
         {
             float speed = Mathf.Abs(player.SpeedKmh);
-            totalRate = Weather == WeatherPreset.Rain && speed > 8f ? Mathf.Clamp(10f + speed * 0.5f, 0f, 65f) : 0f;
+            totalRate = Weather == WeatherPreset.Rain && speed > 8f ? Mathf.Clamp(10f + speed * 0.5f, 0f, 32f) : 0f;
             Camera camera = Camera.main;
             if (camera != null)
             {
@@ -593,14 +600,14 @@ public class RaceEnvironmentController : MonoBehaviour
         {
             if (wheel.isGrounded && wheel.GetGroundHit(out WheelHit hit))
             {
-                position = hit.point - forward * 0.04f + Vector3.up * 0.04f;
+                position = hit.point - forward * 0.04f + Vector3.up * 0.09f;
                 return true;
             }
-            position = wheel.transform.position - Vector3.up * Mathf.Max(0.05f, wheel.radius) - forward * 0.04f;
+            position = wheel.transform.position - Vector3.up * Mathf.Max(0.05f, wheel.radius) - forward * 0.04f + Vector3.up * 0.09f;
             return wheel.isGrounded;
         }
         position = player.transform.TransformPoint(new Vector3(side * 0.75f, -0.32f, -1.25f));
-        position.y = Mathf.Min(position.y, roadHeight + 0.07f);
+        position.y = Mathf.Min(position.y, roadHeight + 0.09f);
         return Mathf.Abs(player.transform.position.y - roadHeight) < 1.8f;
     }
 

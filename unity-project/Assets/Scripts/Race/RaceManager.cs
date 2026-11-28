@@ -43,6 +43,14 @@ public class RaceManager : MonoBehaviour
     private int nextNetworkFinishOrder = 1;
     private readonly List<NetworkPlayerCar> networkCars = new List<NetworkPlayerCar>();
     private readonly HashSet<NetworkPlayerCar> releasedNetworkCars = new HashSet<NetworkPlayerCar>();
+    private const float FinishBrakeDelay = 0.65f;
+    private const float FinishBrakeRamp = 1.6f;
+    private const float FinishSettleTimeout = 8f;
+    private bool finishPending;
+    private bool finishResult;
+    private float finishSettleTimer;
+    private float finishStoppedTimer;
+    private Vector3 lastPlayerTrackPosition;
 
     private void Awake()
     {
@@ -216,6 +224,10 @@ public class RaceManager : MonoBehaviour
         networkStartTime = 0d;
         nextNetworkFinishOrder = 1;
         releasedNetworkCars.Clear();
+        finishPending = false;
+        finishResult = false;
+        finishSettleTimer = 0f;
+        finishStoppedTimer = 0f;
         SetupCamera();
         if (!networkMode || NetworkManager.Singleton.IsClient)
             HUD = RaceHUD.Create(this);
@@ -429,7 +441,7 @@ public class RaceManager : MonoBehaviour
 
     private void EnablePlayerInput()
     {
-        if (FindAnyObjectByType<PauseMenuUI>() != null)
+        if (finishPending || State == RaceState.Finished || FindAnyObjectByType<PauseMenuUI>() != null)
             return;
         VehicleInput1912 playerInput = Player != null ? Player.GetComponent<VehicleInput1912>() : null;
         if (playerInput != null) playerInput.enabled = true;
@@ -449,12 +461,18 @@ public class RaceManager : MonoBehaviour
         }
         if (State != RaceState.Racing)
             return;
+        if (finishPending && !networkMode)
+        {
+            UpdateLocalFinishSettle();
+            return;
+        }
         if (networkMode)
         {
             PruneNetworkCars();
             if (LobbyManager.Instance == null || NetworkManager.Singleton == null)
                 return;
-            Elapsed = Mathf.Max(0f, (float)(NetworkManager.Singleton.ServerTime.Time - LobbyManager.Instance.RaceStartServerTime.Value));
+            if (!finishPending)
+                Elapsed = Mathf.Max(0f, (float)(NetworkManager.Singleton.ServerTime.Time - LobbyManager.Instance.RaceStartServerTime.Value));
             UpdateNetworkGridRelease();
             NetworkPlayerCar localCar = networkCars.Find(car => car.IsOwner);
             if (localCar != null)
@@ -464,8 +482,9 @@ public class RaceManager : MonoBehaviour
                 playerContinuousProgress = localCar.RaceProgress.Value;
                 UpdateNetworkPlayerInput();
                 if (localCar.FinishOrder.Value > 0 && !PlayerFinished)
+                    BeginFinishSettle(true);
+                if (finishPending && localCar.FinishSettled.Value)
                 {
-                    UpdatePosition();
                     FinishRace(true);
                     return;
                 }
@@ -481,6 +500,36 @@ public class RaceManager : MonoBehaviour
         UpdateRoadbook();
         if (Player != null && Elapsed >= GameManager.Instance.GetRaceTimeLimit(TrackData) && !PlayerFinished)
             FinishRace(false);
+    }
+
+    private void BeginFinishSettle(bool finished)
+    {
+        if (finishPending || State != RaceState.Racing || Player == null)
+            return;
+        finishPending = true;
+        finishResult = finished;
+        finishSettleTimer = 0f;
+        finishStoppedTimer = 0f;
+        PlayerFinished = finished;
+        Player.SetInput(default);
+        VehicleInput1912 playerInput = Player.GetComponent<VehicleInput1912>();
+        if (playerInput != null) playerInput.enabled = false;
+        UpdatePosition();
+        HUD?.SetMessage("Финиш · плавное торможение", 2.5f);
+    }
+
+    private void UpdateLocalFinishSettle()
+    {
+        finishSettleTimer += Time.deltaTime;
+        float brake = Mathf.SmoothStep(0f, 1f, (finishSettleTimer - FinishBrakeDelay) / FinishBrakeRamp);
+        Player.SetInput(new VehicleController1912.VehicleInput { brake = brake });
+        if (finishSettleTimer > 1.4f && Player.PlanarSpeedMps < 0.12f)
+            finishStoppedTimer += Time.deltaTime;
+        else
+            finishStoppedTimer = 0f;
+        UpdatePosition();
+        if ((finishStoppedTimer >= 0.35f && finishSettleTimer >= 1.6f) || finishSettleTimer >= FinishSettleTimeout)
+            FinishRace(finishResult);
     }
 
     private void UpdatePosition()
@@ -553,6 +602,8 @@ public class RaceManager : MonoBehaviour
         float nearest = NearestTrackProgress(Player.transform.position);
         playerContinuousProgress = SignedTrackProgress(nearest);
         lastPlayerTrackProgress = nearest;
+        Rigidbody body = Player.GetComponent<Rigidbody>();
+        lastPlayerTrackPosition = body != null ? body.position : Player.transform.position;
     }
 
     private void UpdatePlayerContinuousProgress()
@@ -570,6 +621,8 @@ public class RaceManager : MonoBehaviour
         if (Mathf.Abs(delta) < 0.035f && forwardAlignment > 0.15f)
             playerContinuousProgress += Mathf.Max(0f, delta);
         lastPlayerTrackProgress = nearest;
+        Rigidbody body = Player.GetComponent<Rigidbody>();
+        lastPlayerTrackPosition = body != null ? body.position : Player.transform.position;
     }
 
     private static float NearestTrackProgress(Vector3 position)
@@ -625,8 +678,11 @@ public class RaceManager : MonoBehaviour
             return;
         if (index == 0)
         {
-            // Checkpoint 0 is valid only after all intermediate checkpoints (1..N-1).
-            if (CheckpointIndex != TrackBuilder.checkpointCount)
+            // Checkpoint 0 is valid only after all intermediate checkpoints and a swept crossing of its plane.
+            Vector3 currentPosition = vehicle != null ? vehicle.transform.position : Player.transform.position;
+            Rigidbody body = vehicle != null ? vehicle.GetComponent<Rigidbody>() : null;
+            if (body != null) currentPosition = body.position;
+            if (CheckpointIndex != TrackBuilder.checkpointCount || !CrossedFinishPlane(currentPosition))
                 return;
             CompletedLaps++;
             CheckpointIndex = 1;
@@ -634,8 +690,7 @@ public class RaceManager : MonoBehaviour
             if (CompletedLaps >= raceLaps)
             {
                 playerContinuousProgress = CompletedLaps;
-                UpdatePosition();
-                FinishRace(true);
+                BeginFinishSettle(true);
             }
             else
             {
@@ -645,6 +700,26 @@ public class RaceManager : MonoBehaviour
         }
         CheckpointIndex = index + 1;
         HUD?.SetMessage($"Контроль {CheckpointIndex}/{TrackBuilder.checkpointCount}", 1.2f);
+    }
+
+    private bool CrossedFinishPlane(Vector3 currentPosition)
+    {
+        Vector3 planePoint = TrackBuilder.PointAt(0f);
+        Vector3 planeTangent = TrackBuilder.TangentAt(0f);
+        if (planeTangent.sqrMagnitude < 0.0001f)
+            return false;
+        planeTangent.Normalize();
+        float previousSide = Vector3.Dot(lastPlayerTrackPosition - planePoint, planeTangent);
+        float currentSide = Vector3.Dot(currentPosition - planePoint, planeTangent);
+        if (!(previousSide <= 0f && currentSide > 0f) || Vector3.Dot(Player.transform.forward, planeTangent) <= 0.1f)
+            return false;
+        float denominator = currentSide - previousSide;
+        float t = denominator > 0.00001f ? Mathf.Clamp01(-previousSide / denominator) : 1f;
+        Vector3 crossing = Vector3.Lerp(lastPlayerTrackPosition, currentPosition, t);
+        Vector3 offset = crossing - planePoint;
+        float lateral = Vector3.Dot(offset, TrackBuilder.RightAt(0f));
+        float height = Vector3.Dot(offset, Vector3.Cross(planeTangent, TrackBuilder.RightAt(0f)).normalized);
+        return Mathf.Abs(lateral) <= TrackData.roadWidth * 0.5f + 0.75f && Mathf.Abs(height) <= 3f;
     }
 
     public void PlayerRepair()

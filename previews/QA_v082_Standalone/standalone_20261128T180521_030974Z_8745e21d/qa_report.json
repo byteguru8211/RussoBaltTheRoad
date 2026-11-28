@@ -1,0 +1,677 @@
+{
+  "schema_version": 1,
+  "started_at_utc": "2026-11-28T18:05:21.030974+00:00",
+  "finished_at_utc": "2026-11-28T18:05:54.637679+00:00",
+  "duration_seconds": 33.609,
+  "command": {
+    "exe": "D:\\programming\\RussoBaltTheRoad\\Builds\\RussoBaltTheRoad.exe",
+    "output": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_v082_Standalone",
+    "timeout": 420.0
+  },
+  "run_directory": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_v082_Standalone\\standalone_20261128T180521_030974Z_8745e21d",
+  "dependencies": {
+    "pillow": {
+      "available": true,
+      "version": "13.0.0",
+      "usage": "PNG encoding"
+    },
+    "dpi_aware": true
+  },
+  "process": {
+    "launched": true,
+    "pid": 14952,
+    "terminated_by_qa": true,
+    "command": [
+      "D:\\programming\\RussoBaltTheRoad\\Builds\\RussoBaltTheRoad.exe",
+      "-skipIntro"
+    ],
+    "exit_code": 1,
+    "termination_scope": "Only the Popen process launched by this QA run"
+  },
+  "window": {
+    "hwnd": 2426152,
+    "pid": 14952,
+    "title": "RussoBalt The Road",
+    "class_name": "UnityWndClass",
+    "window_rect": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "client_rect": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "client_size": [
+      1920,
+      1080
+    ],
+    "monitor_rect": [
+      0,
+      0,
+      1920,
+      1080
+    ],
+    "monitor_size": [
+      1920,
+      1080
+    ],
+    "monitor_device": "\\\\.\\DISPLAY1",
+    "primary_screen_size": [
+      1920,
+      1080
+    ],
+    "dpi": 120,
+    "style": 2483027968,
+    "borderless": true,
+    "maximized": false,
+    "minimized": false,
+    "foreground": true,
+    "native_sized": true,
+    "fullscreen": true
+  },
+  "fullscreen": {
+    "verified": true,
+    "foreground": true,
+    "native_sized": true,
+    "borderless": true,
+    "client_size": [
+      1920,
+      1080
+    ],
+    "monitor_size": [
+      1920,
+      1080
+    ]
+  },
+  "timings": {
+    "launched": 0.032,
+    "window_ready": 6.063,
+    "fullscreen_initial": 6.063,
+    "main_menu": 9.766,
+    "settings_open": 11.157,
+    "main_menu_restored": 12.844,
+    "race_selection": 13.766,
+    "pre_race": 16.657,
+    "story": 22.625,
+    "countdown": 26.235,
+    "racing": 28.0,
+    "fullscreen_final": 28.204,
+    "fullscreen_complete": 33.391,
+    "qa_complete": 33.391
+  },
+  "completed_stages": [
+    "launched",
+    "window_ready",
+    "fullscreen_initial",
+    "main_menu",
+    "settings_open",
+    "main_menu_restored",
+    "race_selection",
+    "pre_race",
+    "story",
+    "countdown",
+    "racing",
+    "fullscreen_final",
+    "fullscreen_complete",
+    "qa_complete"
+  ],
+  "screenshots": [
+    {
+      "stage": "01_main_menu",
+      "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_v082_Standalone\\standalone_20261128T180521_030974Z_8745e21d\\01_main_menu.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1120496,
+      "sha256": "9f4038c6f94a5cde0fe94dfc70be45490958babaa10414e56e5a8f0893e7c7b1",
+      "at_seconds": 10.235
+    },
+    {
+      "stage": "02_settings_camera",
+      "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_v082_Standalone\\standalone_20261128T180521_030974Z_8745e21d\\02_settings_camera.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 503071,
+      "sha256": "fafdc8ceb9b9d480abbc75c96a2f68e3629003065dcf04455867ceaf92106580",
+      "at_seconds": 11.282
+    },
+    {
+      "stage": "03_race_selection",
+      "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_v082_Standalone\\standalone_20261128T180521_030974Z_8745e21d\\03_race_selection.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 348699,
+      "sha256": "30ef4da2fe7f7ff704a497e61ed5b0a431e0e55094806dd1b2be511671871c2e",
+      "at_seconds": 13.875
+    },
+    {
+      "stage": "04_race_selection_configured",
+      "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_v082_Standalone\\standalone_20261128T180521_030974Z_8745e21d\\04_race_selection_configured.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 348700,
+      "sha256": "ea86734f2a34e67b59d3b275a0b2819b7ec702b3f00106c0432a79ae9c86fe3c",
+      "at_seconds": 15.704
+    },
+    {
+      "stage": "05_pre_race",
+      "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_v082_Standalone\\standalone_20261128T180521_030974Z_8745e21d\\05_pre_race.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 347664,
+      "sha256": "4a9aa184870c07347b61043d1fdbdbb9d2b83efa2bd3da199f20405efc4084fd",
+      "at_seconds": 16.766
+    },
+    {
+      "stage": "06_pre_race_controls_before",
+      "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_v082_Standalone\\standalone_20261128T180521_030974Z_8745e21d\\06_pre_race_controls_before.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 346901,
+      "sha256": "3b1dedfc99b6f76f11ead86d8e97761dadb91d1ebfcaec064963b2bfa615f856",
+      "at_seconds": 16.86
+    },
+    {
+      "stage": "07_pre_race_laps_adjusted",
+      "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_v082_Standalone\\standalone_20261128T180521_030974Z_8745e21d\\07_pre_race_laps_adjusted.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 347606,
+      "sha256": "3ed226bdc85693dd94ccf036111be3fb0215b54da84f888255c54d96289a001a",
+      "at_seconds": 17.625
+    },
+    {
+      "stage": "08_pre_race_adjusted",
+      "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_v082_Standalone\\standalone_20261128T180521_030974Z_8745e21d\\08_pre_race_adjusted.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 347809,
+      "sha256": "c360f4b0d4d2a3ce17353dd810b7a4c1379e0d09ba3d6f72315e187df6f4df4a",
+      "at_seconds": 18.407
+    },
+    {
+      "stage": "09_story",
+      "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_v082_Standalone\\standalone_20261128T180521_030974Z_8745e21d\\09_story.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1500626,
+      "sha256": "a21e60f4dcf218c0168261c7acfcfdf42e7408e687e069439a5f59a509d9d774",
+      "at_seconds": 22.891
+    },
+    {
+      "stage": "10_countdown",
+      "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_v082_Standalone\\standalone_20261128T180521_030974Z_8745e21d\\10_countdown.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1105906,
+      "sha256": "550a7a6d07c06936ba117dfde2f84e37270da87437a2e734df7d87ca20594a0d",
+      "at_seconds": 26.391
+    },
+    {
+      "stage": "11_racing_chase",
+      "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_v082_Standalone\\standalone_20261128T180521_030974Z_8745e21d\\11_racing_chase.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1106069,
+      "sha256": "4e39823822cc45fb92cacb7646cddbd93f1b32dfb5cd00832f9804f7f6b9b770",
+      "at_seconds": 28.204
+    },
+    {
+      "stage": "12_racing_boost",
+      "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_v082_Standalone\\standalone_20261128T180521_030974Z_8745e21d\\12_racing_boost.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1088429,
+      "sha256": "523be2a8e2848e83237e372354e41480e78ca9b3a24ef13e892f1c3b5c782c44",
+      "at_seconds": 29.61
+    },
+    {
+      "stage": "13_racing_cockpit",
+      "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_v082_Standalone\\standalone_20261128T180521_030974Z_8745e21d\\13_racing_cockpit.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 777013,
+      "sha256": "060ed72d76d64a622005598fd49d7221d63c0493526921173c197516cfc822c7",
+      "at_seconds": 31.297
+    },
+    {
+      "stage": "14_racing_chase_final",
+      "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_v082_Standalone\\standalone_20261128T180521_030974Z_8745e21d\\14_racing_chase_final.png",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1079173,
+      "sha256": "d2d27a65104b151d1c580be10ee6d1fb6c38d2f9c80a5610cd0be3278c955aa1",
+      "at_seconds": 33.375
+    }
+  ],
+  "inputs": [
+    {
+      "type": "mouse_move",
+      "normalized": [
+        0.515,
+        0.475
+      ],
+      "screen": [
+        989,
+        567
+      ],
+      "at_seconds": 10.235
+    },
+    {
+      "type": "mouse_click",
+      "label": "MainMenu Settings",
+      "normalized": [
+        0.515,
+        0.475
+      ],
+      "at_seconds": 10.422
+    },
+    {
+      "type": "mouse_move",
+      "normalized": [
+        0.30064,
+        0.43475
+      ],
+      "screen": [
+        577,
+        610
+      ],
+      "at_seconds": 11.297
+    },
+    {
+      "type": "mouse_click",
+      "label": "Settings chase camera",
+      "normalized": [
+        0.30064,
+        0.43475
+      ],
+      "at_seconds": 11.485
+    },
+    {
+      "type": "mouse_move",
+      "normalized": [
+        0.5,
+        0.104
+      ],
+      "screen": [
+        960,
+        968
+      ],
+      "at_seconds": 11.954
+    },
+    {
+      "type": "mouse_click",
+      "label": "Settings save",
+      "normalized": [
+        0.5,
+        0.104
+      ],
+      "at_seconds": 12.141
+    },
+    {
+      "type": "mouse_move",
+      "normalized": [
+        0.215,
+        0.475
+      ],
+      "screen": [
+        413,
+        567
+      ],
+      "at_seconds": 12.844
+    },
+    {
+      "type": "mouse_click",
+      "label": "MainMenu Expedition",
+      "normalized": [
+        0.215,
+        0.475
+      ],
+      "at_seconds": 13.032
+    },
+    {
+      "type": "mouse_move",
+      "normalized": [
+        0.1075,
+        0.714
+      ],
+      "screen": [
+        206,
+        309
+      ],
+      "at_seconds": 13.875
+    },
+    {
+      "type": "mouse_click",
+      "label": "RaceSelection winter_departure",
+      "normalized": [
+        0.1075,
+        0.714
+      ],
+      "at_seconds": 14.063
+    },
+    {
+      "type": "mouse_move",
+      "normalized": [
+        0.1375,
+        0.26
+      ],
+      "screen": [
+        264,
+        799
+      ],
+      "at_seconds": 14.516
+    },
+    {
+      "type": "mouse_click",
+      "label": "RaceSelection Circuit",
+      "normalized": [
+        0.1375,
+        0.26
+      ],
+      "at_seconds": 14.704
+    },
+    {
+      "type": "mouse_move",
+      "normalized": [
+        0.82,
+        0.28
+      ],
+      "screen": [
+        1574,
+        778
+      ],
+      "at_seconds": 15.704
+    },
+    {
+      "type": "mouse_click",
+      "label": "RaceSelection Start",
+      "normalized": [
+        0.82,
+        0.28
+      ],
+      "at_seconds": 15.891
+    },
+    {
+      "type": "mouse_move",
+      "normalized": [
+        0.95,
+        0.02
+      ],
+      "screen": [
+        1824,
+        1058
+      ],
+      "at_seconds": 16.766
+    },
+    {
+      "type": "mouse_move",
+      "normalized": [
+        0.61,
+        0.206
+      ],
+      "screen": [
+        1171,
+        858
+      ],
+      "at_seconds": 16.86
+    },
+    {
+      "type": "mouse_click",
+      "label": "PreRace laps",
+      "normalized": [
+        0.61,
+        0.206
+      ],
+      "at_seconds": 17.063
+    },
+    {
+      "type": "mouse_move",
+      "normalized": [
+        0.95,
+        0.02
+      ],
+      "screen": [
+        1824,
+        1058
+      ],
+      "at_seconds": 17.516
+    },
+    {
+      "type": "mouse_move",
+      "normalized": [
+        0.84,
+        0.206
+      ],
+      "screen": [
+        1613,
+        858
+      ],
+      "at_seconds": 17.657
+    },
+    {
+      "type": "mouse_click",
+      "label": "PreRace difficulty",
+      "normalized": [
+        0.84,
+        0.206
+      ],
+      "at_seconds": 17.844
+    },
+    {
+      "type": "mouse_move",
+      "normalized": [
+        0.95,
+        0.02
+      ],
+      "screen": [
+        1824,
+        1058
+      ],
+      "at_seconds": 18.297
+    },
+    {
+      "type": "mouse_move",
+      "normalized": [
+        0.3075,
+        0.1
+      ],
+      "screen": [
+        590,
+        972
+      ],
+      "at_seconds": 18.407
+    },
+    {
+      "type": "mouse_click",
+      "label": "PreRace Start",
+      "normalized": [
+        0.3075,
+        0.1
+      ],
+      "at_seconds": 18.594
+    },
+    {
+      "type": "mouse_move",
+      "normalized": [
+        0.155,
+        0.1
+      ],
+      "screen": [
+        298,
+        972
+      ],
+      "at_seconds": 22.891
+    },
+    {
+      "type": "mouse_click",
+      "label": "Story Skip",
+      "normalized": [
+        0.155,
+        0.1
+      ],
+      "at_seconds": 23.079
+    },
+    {
+      "type": "key_down",
+      "key": "W",
+      "at_seconds": 28.219
+    },
+    {
+      "type": "key_down",
+      "key": "N",
+      "at_seconds": 28.219
+    },
+    {
+      "type": "key_up",
+      "key": "N",
+      "at_seconds": 29.61
+    },
+    {
+      "type": "key_up",
+      "key": "W",
+      "at_seconds": 29.61
+    },
+    {
+      "type": "key_down",
+      "key": "C",
+      "at_seconds": 29.641
+    },
+    {
+      "type": "key_up",
+      "key": "C",
+      "at_seconds": 29.735
+    },
+    {
+      "type": "key_down",
+      "key": "C",
+      "at_seconds": 29.985
+    },
+    {
+      "type": "key_up",
+      "key": "C",
+      "at_seconds": 30.079
+    },
+    {
+      "type": "key_down",
+      "key": "C",
+      "at_seconds": 31.313
+    },
+    {
+      "type": "key_up",
+      "key": "C",
+      "at_seconds": 31.407
+    },
+    {
+      "type": "key_down",
+      "key": "C",
+      "at_seconds": 31.672
+    },
+    {
+      "type": "key_up",
+      "key": "C",
+      "at_seconds": 31.766
+    },
+    {
+      "type": "key_down",
+      "key": "C",
+      "at_seconds": 32.016
+    },
+    {
+      "type": "key_up",
+      "key": "C",
+      "at_seconds": 32.11
+    }
+  ],
+  "checks": [
+    {
+      "name": "fullscreen_native_fullscreen_initial",
+      "passed": true,
+      "client_size": [
+        1920,
+        1080
+      ],
+      "monitor_size": [
+        1920,
+        1080
+      ],
+      "borderless": true
+    },
+    {
+      "name": "camera_reset_to_chase",
+      "passed": true
+    },
+    {
+      "name": "fullscreen_native_fullscreen_final",
+      "passed": true,
+      "client_size": [
+        1920,
+        1080
+      ],
+      "monitor_size": [
+        1920,
+        1080
+      ],
+      "borderless": true
+    },
+    {
+      "name": "drive_w",
+      "passed": true,
+      "visual_difference": 2.7461
+    },
+    {
+      "name": "cockpit_camera",
+      "passed": true,
+      "expected_mode": "Chase + 2 camera cycles",
+      "visual_difference": 83.2725,
+      "center_contrast": 68.1
+    },
+    {
+      "name": "chase_camera",
+      "passed": true,
+      "expected_mode": "Cockpit + 3 camera cycles",
+      "visual_difference": 85.4417
+    },
+    {
+      "name": "fullscreen_native_fullscreen_complete",
+      "passed": true,
+      "client_size": [
+        1920,
+        1080
+      ],
+      "monitor_size": [
+        1920,
+        1080
+      ],
+      "borderless": true
+    }
+  ],
+  "adjustments": {
+    "laps": {
+      "clicked": true,
+      "visual_difference": 7.9104
+    },
+    "difficulty": {
+      "clicked": true,
+      "visual_difference": 10.5854
+    }
+  },
+  "driving": {
+    "throttle_key": "W",
+    "boost_key": "N",
+    "gauge_visual_difference": 2.7461,
+    "scenery_visual_difference": 37.2575,
+    "boost_visual_evidence": true,
+    "boost_bar_mean_rgb": [
+      85.1,
+      74.2,
+      52.9
+    ]
+  },
+  "errors": [],
+  "warnings": [],
+  "success": true
+}

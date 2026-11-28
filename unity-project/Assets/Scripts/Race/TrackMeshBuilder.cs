@@ -42,7 +42,12 @@ public static class TrackMeshBuilder
         uvs.Add(new Vector2(u, v + height));
         uvs.Add(new Vector2(u + width, v + height));
         uvs.Add(new Vector2(u + width, v));
-        triangles.AddRange(new[] { index, index + 1, index + 2, index, index + 2, index + 3 });
+        triangles.Add(index);
+        triangles.Add(index + 1);
+        triangles.Add(index + 2);
+        triangles.Add(index);
+        triangles.Add(index + 2);
+        triangles.Add(index + 3);
     }
 
     public static void AddTriangle(List<Vector3> vertices, List<Vector2> uvs, List<int> triangles, Vector3 a, Vector3 b, Vector3 c, float u = 0f, float v = 0f, float width = 1f, float height = 1f)
@@ -54,7 +59,9 @@ public static class TrackMeshBuilder
         uvs.Add(new Vector2(u, v));
         uvs.Add(new Vector2(u, v + height));
         uvs.Add(new Vector2(u + width, v + height));
-        triangles.AddRange(new[] { index, index + 1, index + 2 });
+        triangles.Add(index);
+        triangles.Add(index + 1);
+        triangles.Add(index + 2);
     }
 
     public static void AddBox(List<Vector3> vertices, List<Vector2> uvs, List<int> triangles, Vector3 center, Quaternion rotation, Vector3 size, float uvScale = 0.25f)

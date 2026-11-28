@@ -508,7 +508,7 @@ public static class GameBuilderEditor
     {
         PlayerSettings.companyName = "RussoBalt The Road";
         PlayerSettings.productName = "RussoBalt The Road";
-        PlayerSettings.bundleVersion = "0.8.1";
+        PlayerSettings.bundleVersion = "0.8.2";
         PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone, "com.russobalt.theroad");
         List<EditorBuildSettingsScene> scenes = EditorBuildSettings.scenes != null ? EditorBuildSettings.scenes.ToList() : new List<EditorBuildSettingsScene>();
         HashSet<string> existingPaths = new HashSet<string>(scenes.Where(s => s.enabled).Select(s => s.path));

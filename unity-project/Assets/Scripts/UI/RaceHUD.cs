@@ -133,14 +133,14 @@ public class RaceHUD : MonoBehaviour
 
     private void BuildInstruments()
     {
-        UIUtils.Card(canvas.transform, "Instruments", UITheme.HudDark, new Vector2(0.67f, 0.055f), new Vector2(0.985f, 0.42f), Vector2.zero, Vector2.zero);
-        UIUtils.Text(canvas.transform, "SpeedLabel", "СКОРОСТЬ", 12, UITheme.Brass, TextAnchor.MiddleCenter, new Vector2(0.72f, 0.375f), new Vector2(0.94f, 0.405f), Vector2.zero, Vector2.zero);
-        RectTransform speedRect = UIUtils.Rect(canvas.transform, "SpeedGauge", new Vector2(0.70f, 0.17f), new Vector2(0.97f, 0.39f), Vector2.zero, Vector2.zero);
+        UIUtils.Card(canvas.transform, "Instruments", UITheme.HudDark, new Vector2(0.67f, 0.055f), new Vector2(0.985f, 0.445f), Vector2.zero, Vector2.zero);
+        UIUtils.Text(canvas.transform, "SpeedLabel", "СКОРОСТЬ", 12, UITheme.Brass, TextAnchor.MiddleCenter, new Vector2(0.72f, 0.355f), new Vector2(0.94f, 0.385f), Vector2.zero, Vector2.zero);
+        RectTransform speedRect = UIUtils.Rect(canvas.transform, "SpeedGauge", new Vector2(0.70f, 0.16f), new Vector2(0.97f, 0.35f), Vector2.zero, Vector2.zero);
         speedGauge = speedRect.gameObject.AddComponent<HUDGaugeUI>();
         speedGauge.SetRange(0f, 180f);
-        speedText = UIUtils.Text(canvas.transform, "Speed", "0", 64, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.74f, 0.265f), new Vector2(0.93f, 0.35f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
-        UIUtils.Text(canvas.transform, "SpeedUnit", "КМ/Ч", 14, UITheme.Muted, TextAnchor.MiddleCenter, new Vector2(0.74f, 0.225f), new Vector2(0.93f, 0.265f), Vector2.zero, Vector2.zero);
-        Image boostPanel = UIUtils.Card(canvas.transform, "BoostPanel", UITheme.HudDark, new Vector2(0.70f, 0.432f), new Vector2(0.97f, 0.465f), Vector2.zero, Vector2.zero);
+        speedText = UIUtils.Text(canvas.transform, "Speed", "0", 64, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.74f, 0.255f), new Vector2(0.93f, 0.335f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
+        UIUtils.Text(canvas.transform, "SpeedUnit", "КМ/Ч", 14, UITheme.Muted, TextAnchor.MiddleCenter, new Vector2(0.74f, 0.215f), new Vector2(0.93f, 0.255f), Vector2.zero, Vector2.zero);
+        Image boostPanel = UIUtils.Card(canvas.transform, "BoostPanel", UITheme.HudDark, new Vector2(0.70f, 0.395f), new Vector2(0.97f, 0.43f), Vector2.zero, Vector2.zero);
         boostPanel.raycastTarget = false;
         boostText = UIUtils.Text(boostPanel.transform, "Boost", "УСИЛЕНИЕ · N 100%", 11, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.025f, 0.50f), new Vector2(0.975f, 0.95f), Vector2.zero, Vector2.zero);
         boostBar = Bar(boostPanel.transform, "BoostBar", new Vector2(0.025f, 0.12f), new Vector2(0.975f, 0.28f), UITheme.Success);

@@ -4,11 +4,11 @@
   "counts": {
     "fbx": 114,
     "blend": 17,
-    "png": 56,
+    "png": 93,
     "wav": 18,
-    "manifest_files": 279
+    "manifest_files": 367
   },
-  "total_bytes": 297624793,
+  "total_bytes": 396841485,
   "errors": [],
   "warnings": [],
   "wav_stats": {
@@ -1214,6 +1214,10 @@
     },
     {
       "ok": true,
+      "message": "PNG resolution: game_assets\\textures\\shared\\particle_smoke.png 128x128"
+    },
+    {
+      "ok": true,
       "message": "PNG resolution: game_assets\\textures\\shared\\plaster_ochre_basecolor.png 512x512"
     },
     {
@@ -1319,6 +1323,150 @@
     {
       "ok": true,
       "message": "PNG resolution: previews\\PreRace_Blender.png 1050x675"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v080_Baseline_MainMenu.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v080_Baseline_MainMenu_Scene.png 1920x1080"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v080_Baseline_Race_Winter.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Baseline_Cockpit.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Track_Alps.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Track_Crimea.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Track_Finland.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Track_Monaco.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Track_Moscow.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Track_Riga.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Track_Tver_Rain.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Track_Tver_Rain_Drive.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Unity_Chase_Driver.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Unity_Cinematic_Driver.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Unity_Cockpit_Hands.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Unity_Exhaust_Dust.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Unity_MainMenu.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Unity_Nitro_HUD.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Unity_Performance_Run.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Unity_PreRace.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Unity_PreRace_Adjusted.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Unity_RaceSelection.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v081_Unity_Results_Stop.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v082_AI_Racing.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v082_Baseline_Countdown.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v082_Baseline_Race_Winter.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v082_Blender_Scenery_Baseline.png 1280x699"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v082_Effects_Drive.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v082_Finish_Crossing.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v082_Finish_Results.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v082_Headlights_Cinematic.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v082_Headlights_Front.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v082_Night_Fog_Headlights.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v082_Racing_HUD.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v082_Standalone_ContactSheet.png 1440x1350"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v082_Transmission_Climb.png 2560x1440"
     },
     {
       "ok": true,

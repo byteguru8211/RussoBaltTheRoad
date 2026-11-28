@@ -16,7 +16,8 @@ REPORT_PATH = ROOT / "docs" / "FBX_VALIDATION.json"
 def validate():
     records = []
     errors = []
-    files = sorted((ROOT / "game_assets").rglob("*.fbx"))
+    lod_files = [path for path in (ROOT / "unity-project" / "Assets" / "Resources" / "Environment" / "ReleaseKit").glob("*_LOD*.fbx")]
+    files = sorted(list((ROOT / "game_assets").rglob("*.fbx")) + lod_files)
     for path in files:
         before_objects = set(bpy.data.objects)
         before_actions = set(bpy.data.actions)

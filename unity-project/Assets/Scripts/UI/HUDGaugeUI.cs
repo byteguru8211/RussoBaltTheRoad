@@ -35,7 +35,8 @@ public class HUDGaugeUI : Graphic
 
     public void SetValue(float nextValue)
     {
-        float clamped = Mathf.Clamp(nextValue, minimum, maximum);
+        float normalized = Mathf.InverseLerp(minimum, maximum, nextValue);
+        float clamped = Mathf.Lerp(minimum, maximum, Mathf.Round(Mathf.Clamp01(normalized) * 200f) / 200f);
         if (Mathf.Approximately(clamped, value)) return;
         value = clamped;
         SetVerticesDirty();
@@ -45,7 +46,7 @@ public class HUDGaugeUI : Graphic
     {
         helper.Clear();
         RectTransform rect = rectTransform;
-        float radius = Mathf.Min(rect.rect.width, rect.rect.height) * 0.46f;
+        float radius = Mathf.Min(rect.rect.width, rect.rect.height) * 0.42f;
         if (radius <= 1f) return;
         Vector2 origin = Vector2.zero;
         Color track = new Color(0.15f, 0.19f, 0.15f, 0.95f);

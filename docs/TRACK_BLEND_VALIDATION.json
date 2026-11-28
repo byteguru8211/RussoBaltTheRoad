@@ -1,0 +1,81 @@
+{
+  "validated": "2026-11-28",
+  "blender": "5.2.1 LTS",
+  "status": "passed",
+  "track_count": 8,
+  "errors": [],
+  "records": [
+    {
+      "file": "game_assets/tracks/alps_pass/alps_pass_layout.blend",
+      "objects": 219,
+      "meshes": 188,
+      "materials": 15,
+      "vertices": 39299,
+      "faces": 25683,
+      "invalid": []
+    },
+    {
+      "file": "game_assets/tracks/crimean_coast/crimean_coast_layout.blend",
+      "objects": 131,
+      "meshes": 99,
+      "materials": 12,
+      "vertices": 41890,
+      "faces": 27390,
+      "invalid": []
+    },
+    {
+      "file": "game_assets/tracks/finland_coast/finland_coast_layout.blend",
+      "objects": 121,
+      "meshes": 88,
+      "materials": 12,
+      "vertices": 45541,
+      "faces": 29067,
+      "invalid": []
+    },
+    {
+      "file": "game_assets/tracks/monaco_finish/monaco_finish_layout.blend",
+      "objects": 152,
+      "meshes": 117,
+      "materials": 14,
+      "vertices": 29632,
+      "faces": 18258,
+      "invalid": []
+    },
+    {
+      "file": "game_assets/tracks/moscow_highway/moscow_highway_layout.blend",
+      "objects": 195,
+      "meshes": 164,
+      "materials": 13,
+      "vertices": 37895,
+      "faces": 24001,
+      "invalid": []
+    },
+    {
+      "file": "game_assets/tracks/riga_speedway/riga_speedway_layout.blend",
+      "objects": 210,
+      "meshes": 176,
+      "materials": 13,
+      "vertices": 45873,
+      "faces": 29070,
+      "invalid": []
+    },
+    {
+      "file": "game_assets/tracks/tver_forest/tver_forest_layout.blend",
+      "objects": 193,
+      "meshes": 163,
+      "materials": 13,
+      "vertices": 34972,
+      "faces": 22147,
+      "invalid": []
+    },
+    {
+      "file": "game_assets/tracks/winter_departure/winter_departure_layout.blend",
+      "objects": 213,
+      "meshes": 184,
+      "materials": 14,
+      "vertices": 29117,
+      "faces": 18398,
+      "invalid": []
+    }
+  ]
+}

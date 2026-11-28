@@ -14,6 +14,7 @@ public static class TrackSceneryBuilder
     }
 
     private static readonly List<CullableTree> cullableTrees = new List<CullableTree>();
+    private static readonly Dictionary<string, GameObject[]> lodSourceCache = new Dictionary<string, GameObject[]>();
 
     public static void Build(Transform parent, TrackEnvironmentProfile profile, TrackBuilder builder, TrackTerrainBuilder terrain, System.Random random, Material snowMaterial, Material rockMaterial, Material stoneMaterial, Material warmStoneMaterial, Material roofMaterial, Material glassMaterial, Material woodMaterial, Material foliageMaterial, Material sailMaterial, Material metalMaterial, Material lampMaterial, Material seaMaterial, Material groundMaterial)
     {
@@ -844,7 +845,47 @@ public static class TrackSceneryBuilder
 
     public static GameObject InstantiateAsset(GameObject prefab, Vector3 position, Quaternion rotation, Transform parent)
     {
-        return prefab == null ? null : Object.Instantiate(prefab, position, rotation * prefab.transform.rotation, parent);
+        if (prefab == null)
+            return null;
+        GameObject instance = Object.Instantiate(prefab, position, rotation * prefab.transform.rotation, parent);
+        ConfigureRuntimeLODs(instance, prefab.name);
+        return instance;
+    }
+
+    private static void ConfigureRuntimeLODs(GameObject instance, string assetName)
+    {
+        if (!lodSourceCache.TryGetValue(assetName, out GameObject[] sources))
+        {
+            sources = new[]
+            {
+                Resources.Load<GameObject>($"Environment/ReleaseKit/{assetName}_LOD1"),
+                Resources.Load<GameObject>($"Environment/ReleaseKit/{assetName}_LOD2")
+            };
+            lodSourceCache[assetName] = sources;
+        }
+        GameObject lod1Source = sources[0];
+        GameObject lod2Source = sources[1];
+        if (lod1Source == null && lod2Source == null)
+            return;
+        List<LOD> lods = new List<LOD>
+        {
+            new LOD(0.35f, instance.GetComponentsInChildren<MeshRenderer>(true))
+        };
+        if (lod1Source != null)
+        {
+            GameObject lod1 = Object.Instantiate(lod1Source, instance.transform.position, instance.transform.rotation, instance.transform);
+            lod1.name = assetName + "_LOD1";
+            lods.Add(new LOD(0.12f, lod1.GetComponentsInChildren<MeshRenderer>(true)));
+        }
+        if (lod2Source != null)
+        {
+            GameObject lod2 = Object.Instantiate(lod2Source, instance.transform.position, instance.transform.rotation, instance.transform);
+            lod2.name = assetName + "_LOD2";
+            lods.Add(new LOD(0.035f, lod2.GetComponentsInChildren<MeshRenderer>(true)));
+        }
+        LODGroup group = instance.AddComponent<LODGroup>();
+        group.SetLODs(lods.ToArray());
+        group.fadeMode = LODFadeMode.CrossFade;
     }
 
     public static void SetStatic(GameObject instance, bool addCollider = true)

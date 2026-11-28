@@ -29,6 +29,7 @@ public class AIDriver1912 : MonoBehaviour
     private readonly Collider[] nearby = new Collider[256];
     private readonly RaycastHit[] recoveryHits = new RaycastHit[32];
     private readonly Dictionary<VehicleController1912, Collider[]> colliderCache = new Dictionary<VehicleController1912, Collider[]>();
+    private readonly Dictionary<VehicleController1912, LocalBounds> boundsCache = new Dictionary<VehicleController1912, LocalBounds>();
     private readonly HashSet<VehicleController1912> perceivedVehicles = new HashSet<VehicleController1912>();
     private readonly List<PerceivedVehicle> perceived = new List<PerceivedVehicle>();
     private readonly Vector3[] satAxes = new Vector3[15];
@@ -65,6 +66,12 @@ public class AIDriver1912 : MonoBehaviour
         public int side;
     }
 
+    private struct LocalBounds
+    {
+        public Vector3 center;
+        public Vector3 extents;
+    }
+
     private TrackRoute route;
     private Rigidbody body;
     private float continuousProgress;
@@ -77,6 +84,11 @@ public class AIDriver1912 : MonoBehaviour
     private float stuckTimer;
     private float reverseTimer;
     private float reverseSteer;
+    private int reverseAttempts;
+    private float forwardRecoveryTimer;
+    private float recoveryStartProgress;
+    private float commandedSpeedKmh;
+    private float wrongWayTimer;
     private Vector3 reverseStartPosition;
     private float recoveryCooldown;
     private float lastValidProgress;
@@ -140,18 +152,41 @@ public class AIDriver1912 : MonoBehaviour
             vehicle.SetInput(default);
             return;
         }
+        float dt = Time.fixedDeltaTime;
         if (settling)
         {
-            UpdateSettle(Time.fixedDeltaTime);
+            UpdateSettle(dt);
+            return;
+        }
+        if (forwardRecoveryTimer > 0f)
+        {
+            UpdateForwardRecovery(dt);
             return;
         }
 
-        float dt = Time.fixedDeltaTime;
         recoveryCooldown = Mathf.Max(0f, recoveryCooldown - dt);
         UpdateTrackProgress();
-        speed = Mathf.Abs(vehicle.ForwardSpeedMps) * 3.6f;
+        speed = vehicle.PlanarSpeedMps * 3.6f;
         Vector3 forward = Horizontal(track.TangentAt(progress));
         Vector3 right = track.RightAt(progress);
+        float forwardAlignment = Vector3.Dot(body.transform.forward, forward);
+        if (forwardAlignment < -0.25f && vehicle.PlanarSpeedMps > 0.2f)
+        {
+            wrongWayTimer += dt;
+            if (wrongWayTimer > 0.45f)
+            {
+                vehicle.SetInput(new VehicleController1912.VehicleInput
+                {
+                    brake = vehicle.PlanarSpeedMps > 1.5f ? 0.55f : 0.15f,
+                    steer = Mathf.Abs(laneOffset) > 0.1f ? -Mathf.Sign(laneOffset) * 0.65f : 0.65f
+                });
+                return;
+            }
+        }
+        else
+        {
+            wrongWayTimer = 0f;
+        }
         TrafficInfo traffic = EvaluateTraffic(forward, right);
         CheckpointFrameInfo checkpointFrame = EvaluateCheckpointFrameAvoidance(forward, right, laneOffset);
         float chassisGroundDistance = FindChassisGroundDistance();
@@ -160,9 +195,10 @@ public class AIDriver1912 : MonoBehaviour
         bool stableRollover = body.transform.up.y < 0.15f && chassisNearGround && planarSpeed < 1.2f;
         rolloverTimer = stableRollover ? rolloverTimer + dt : Mathf.Max(0f, rolloverTimer - dt * 2f);
 
+        bool waitingForTraffic = traffic.obstacle != null && traffic.obstacle.PlanarSpeedMps > 0.4f && nearestDistance < track.track.roadWidth * 0.72f;
         bool offRoadStuck = nearestDistance > track.track.roadWidth * 0.72f && chassisNearGround && planarSpeed < 0.9f;
-        bool blockedStuck = progressStallTimer > 6f && traffic.blocked && chassisNearGround && planarSpeed < 0.7f;
-        bool stalledStuck = !IsStartProtected() && progressStallTimer > 8f && chassisNearGround && planarSpeed < 0.7f;
+        bool blockedStuck = !waitingForTraffic && progressStallTimer > 1.8f && traffic.blocked && chassisNearGround && planarSpeed < 0.7f;
+        bool stalledStuck = !waitingForTraffic && !IsStartProtected() && progressStallTimer > 2.8f && chassisNearGround && planarSpeed < 0.7f;
         bool genuinelyStuck = offRoadStuck || blockedStuck || stalledStuck;
         stuckTimer = genuinelyStuck ? stuckTimer + dt : Mathf.Max(0f, stuckTimer - dt * 2f);
 
@@ -184,20 +220,33 @@ public class AIDriver1912 : MonoBehaviour
             vehicle.SetInput(new VehicleController1912.VehicleInput { throttle = 0.58f, steer = reverseSteer });
             if (reverseTimer <= 0f)
             {
-                bool reversedClear = Vector3.Distance(body.position, reverseStartPosition) > 2f;
+                float reversedDistance = Vector3.Distance(body.position, reverseStartPosition);
+                if (reversedDistance < 0.8f && reverseAttempts < 1)
+                {
+                    reverseAttempts++;
+                    reverseSteer = -reverseSteer;
+                    reverseStartPosition = body.position;
+                    reverseTimer = 1.1f;
+                    return;
+                }
+                bool reversedClear = reversedDistance > 1.2f;
                 bool stillStuck = vehicle.PlanarSpeedMps < 1.2f &&
-                    (nearestDistance > track.track.roadWidth * 0.72f || progressStallTimer > 5.5f);
-                if (!reversedClear && stillStuck && TryRecoverToTrack())
+                    (nearestDistance > track.track.roadWidth * 0.72f || progressStallTimer > 3.5f);
+                if (!reversedClear && stillStuck && recoveryCount < 2 && TryRecoverToTrack())
                     return;
                 recoveryPending = false;
+                forwardRecoveryTimer = 3f;
+                recoveryStartProgress = continuousProgress;
+                vehicle.ShiftTo(1);
             }
             return;
         }
 
-        if (genuinelyStuck && stuckTimer > 4f && recoveryCooldown <= 0f)
+        if (genuinelyStuck && stuckTimer > 0.8f && recoveryCooldown <= 0f)
         {
             recoveryPending = true;
-            reverseTimer = 1.35f;
+            reverseAttempts = 0;
+            reverseTimer = 1.4f;
             reverseStartPosition = body.position;
             reverseSteer = traffic.side != 0 ? -traffic.side * 0.65f : (laneOffset >= 0f ? 0.7f : -0.7f);
             stuckTimer = 0f;
@@ -244,6 +293,38 @@ public class AIDriver1912 : MonoBehaviour
             BeginFinished();
     }
 
+    private void UpdateForwardRecovery(float dt)
+    {
+        forwardRecoveryTimer -= dt;
+        UpdateTrackProgress();
+        speed = vehicle.PlanarSpeedMps * 3.6f;
+        Vector3 forward = Horizontal(track.TangentAt(progress));
+        Vector3 right = track.RightAt(progress);
+        float targetProgress = continuousProgress + 5f / Mathf.Max(1f, route.Length);
+        float recoveryLane = Mathf.Clamp(laneTarget, -RoadLaneLimit(), RoadLaneLimit());
+        Vector3 target = route.PointAt(targetProgress) + right * recoveryLane;
+        float steer = ComputePurePursuitSteer(target);
+        float targetSpeed = Mathf.Lerp(8f, 18f, 1f - Mathf.Clamp01(forwardRecoveryTimer / 3f));
+        if (vehicle.gear != 1)
+            vehicle.ShiftTo(1);
+        ApplySpeedTarget(steer, targetSpeed, 0.65f, 0f, float.PositiveInfinity);
+        if (continuousProgress - recoveryStartProgress > 4f / Mathf.Max(1f, route.Length))
+        {
+            forwardRecoveryTimer = 0f;
+            progressStallTimer = 0f;
+            stuckTimer = 0f;
+            recoveryCooldown = 2f;
+        }
+        else if (forwardRecoveryTimer <= 0f)
+        {
+            forwardRecoveryTimer = 0f;
+            progressStallTimer = 0f;
+            if (recoveryCount < 2 && TryRecoverToTrack())
+                return;
+            recoveryCooldown = 3f;
+        }
+    }
+
     private void UpdateTrackProgress()
     {
         float nearest = route.NearestProgress(body.position, out _, out nearestDistance);
@@ -271,7 +352,7 @@ public class AIDriver1912 : MonoBehaviour
     private TrafficInfo EvaluateTraffic(Vector3 forward, Vector3 right)
     {
         TrafficInfo result = new TrafficInfo { safeSpeedMps = float.PositiveInfinity };
-        float perceptionRange = Mathf.Clamp(16f + speed * 0.45f, 18f, 30f);
+        float perceptionRange = Mathf.Clamp(Mathf.Lerp(14f, 22f, skill) + speed * 0.45f, 16f, 32f);
         Collider[] overlapResults = nearby;
         int count = Physics.OverlapSphereNonAlloc(
             body.position + forward * perceptionRange * 0.45f + Vector3.up * 0.6f,
@@ -329,7 +410,10 @@ public class AIDriver1912 : MonoBehaviour
             found = true;
         }
         if (!found)
+        {
+            EvaluateStaticObstacle(forward, right, ownHalfLength, ownHalfWidth, perceptionRange, ref result);
             return result;
+        }
 
         result.obstacle = primary.vehicle;
         // Perception starts with center-to-center distance; following decisions use bumper-to-bumper clearance.
@@ -340,12 +424,12 @@ public class AIDriver1912 : MonoBehaviour
         result.timeToCollision = primary.closingSpeed > 0.1f && bumperGap > 0f
             ? bumperGap / primary.closingSpeed
             : float.PositiveInfinity;
-        float headway = 1.1f + skill * 0.35f;
+        float headway = Mathf.Lerp(1.8f, 0.9f, skill);
         float desiredGap = MinimumFollowingGap + Mathf.Max(0f, primary.forwardSpeed) * headway;
         if (bumperGap < desiredGap)
             result.safeSpeedMps = Mathf.Max(0f, primary.forwardSpeed + (bumperGap - MinimumFollowingGap) / headway);
 
-        float comfortableTtc = 1.6f + skill * 0.7f;
+        float comfortableTtc = Mathf.Lerp(2.2f, 1f, skill);
         if (result.timeToCollision < comfortableTtc)
         {
             float ttcSpeed = Mathf.Max(0f, primary.forwardSpeed + (bumperGap - MinimumFollowingGap) / comfortableTtc);
@@ -389,6 +473,31 @@ public class AIDriver1912 : MonoBehaviour
         result.blocked = bumperGap < MinimumFollowingGap + 1.5f ||
             (result.safeSpeedMps < vehicle.PlanarSpeedMps - 0.5f && bumperGap < 6f);
         return result;
+    }
+
+    private void EvaluateStaticObstacle(Vector3 forward, Vector3 right, float ownHalfLength, float ownHalfWidth,
+        float perceptionRange, ref TrafficInfo result)
+    {
+        float castRadius = Mathf.Clamp(ownHalfWidth * 0.55f, 0.45f, 0.75f);
+        Vector3 origin = body.position + forward * (ownHalfLength + 0.6f) + Vector3.up * 0.65f;
+        if (!Physics.SphereCast(origin, castRadius, forward, out RaycastHit hit, perceptionRange,
+                vehiclePerceptionMask, QueryTriggerInteraction.Ignore))
+            return;
+        if (hit.collider == null || hit.collider.isTrigger || hit.collider.GetComponentInParent<VehicleController1912>() != null)
+            return;
+        if (hit.collider.GetComponent<TrackSurface1912>() != null)
+            return;
+        if ((checkpointFrameMask.value & (1 << hit.collider.gameObject.layer)) != 0)
+            return;
+        float gap = Mathf.Max(0f, hit.distance - ownHalfLength - 0.6f);
+        result.gap = gap;
+        result.lateral = Vector3.Dot(hit.point - body.position, right);
+        result.closingSpeed = Mathf.Max(0f, Vector3.Dot(body.linearVelocity, forward));
+        result.timeToCollision = result.closingSpeed > 0.1f ? gap / result.closingSpeed : float.PositiveInfinity;
+        result.safeSpeedMps = Mathf.Sqrt(2f * EstimateBrakeDeceleration() * Mathf.Max(0f, gap - 1f));
+        if (gap < 4f)
+            result.brake = Mathf.Lerp(0.9f, 0.15f, Mathf.Clamp01(gap / 4f));
+        result.blocked = gap < 3.5f;
     }
 
     private CheckpointFrameInfo EvaluateCheckpointFrameAvoidance(Vector3 forward, Vector3 right, float baseLane)
@@ -574,7 +683,7 @@ public class AIDriver1912 : MonoBehaviour
                 cornerSpeed = Mathf.Min(cornerSpeed, Mathf.Sqrt(lateralAcceleration / Mathf.Max(0.00005f, actualCurvatureCapacity)));
             }
 
-            float reactionDistance = speedMps * 0.3f;
+            float reactionDistance = speedMps * Mathf.Lerp(0.65f, 0.22f, skill);
             float allowedSpeed = Mathf.Sqrt(cornerSpeed * cornerSpeed + 2f * brakingDeceleration * Mathf.Max(0f, distance - reactionDistance));
             targetSpeedMps = Mathf.Min(targetSpeedMps, allowedSpeed);
         }
@@ -592,20 +701,25 @@ public class AIDriver1912 : MonoBehaviour
     private void ApplySpeedTarget(float steer, float targetSpeedKmh, float throttleCap, float trafficBrake, float safeSpeedMps)
     {
         targetSpeedKmh = Mathf.Min(targetSpeedKmh, safeSpeedMps * 3.6f);
+        commandedSpeedKmh = targetSpeedKmh >= commandedSpeedKmh
+            ? Mathf.MoveTowards(commandedSpeedKmh, targetSpeedKmh, Time.fixedDeltaTime * 9f)
+            : targetSpeedKmh;
         float throttle;
         float brake = Mathf.Max(0f, trafficBrake);
-        if (speed < targetSpeedKmh - 1.5f)
+        if (speed < commandedSpeedKmh - 1.5f)
         {
-            throttle = Mathf.Clamp01(0.25f + (targetSpeedKmh - speed) / 8f) * throttleCap;
+            throttle = Mathf.Clamp01(0.25f + (commandedSpeedKmh - speed) / 8f) * throttleCap;
         }
-        else if (speed > targetSpeedKmh + 1f)
+        else if (speed > commandedSpeedKmh + 1f)
         {
             throttle = 0f;
-            brake = Mathf.Max(brake, Mathf.Clamp((speed - targetSpeedKmh) / 9f, 0.08f, 1f));
+            brake = Mathf.Max(brake, Mathf.Clamp((speed - commandedSpeedKmh) / 9f, 0.08f, 1f));
         }
         else
         {
-            throttle = 0.18f * throttleCap;
+            throttle = commandedSpeedKmh > 0.5f ? 0.18f * throttleCap : 0f;
+            if (commandedSpeedKmh <= 0.5f)
+                brake = Mathf.Max(brake, 0.2f);
         }
         if (brake > 0.02f)
             throttle = 0f;
@@ -640,7 +754,7 @@ public class AIDriver1912 : MonoBehaviour
     {
         finishTimer += dt;
         UpdateTrackProgress();
-        speed = Mathf.Abs(vehicle.ForwardSpeedMps) * 3.6f;
+        speed = vehicle.PlanarSpeedMps * 3.6f;
         Vector3 forward = Horizontal(track.TangentAt(progress));
         Vector3 right = track.RightAt(progress);
         float currentLane = Vector3.Dot(body.position - track.PointAt(progress), right);
@@ -918,6 +1032,12 @@ public class AIDriver1912 : MonoBehaviour
 
     private void GetLocalColliderBounds(VehicleController1912 target, out Vector3 center, out Vector3 extents)
     {
+        if (boundsCache.TryGetValue(target, out LocalBounds cached))
+        {
+            center = cached.center;
+            extents = cached.extents;
+            return;
+        }
         Vector3 minimum = Vector3.positiveInfinity;
         Vector3 maximum = Vector3.negativeInfinity;
         bool found = false;
@@ -925,13 +1045,24 @@ public class AIDriver1912 : MonoBehaviour
         {
             if (collider == null || !collider.enabled || collider.isTrigger)
                 continue;
+            BoxCollider box = collider as BoxCollider;
             Bounds bounds = collider.bounds;
             for (int corner = 0; corner < 8; corner++)
             {
-                Vector3 world = new Vector3(
-                    (corner & 1) == 0 ? bounds.min.x : bounds.max.x,
-                    (corner & 2) == 0 ? bounds.min.y : bounds.max.y,
-                    (corner & 4) == 0 ? bounds.min.z : bounds.max.z);
+                Vector3 world;
+                if (box != null)
+                {
+                    Vector3 signs = new Vector3((corner & 1) == 0 ? -0.5f : 0.5f,
+                        (corner & 2) == 0 ? -0.5f : 0.5f, (corner & 4) == 0 ? -0.5f : 0.5f);
+                    world = collider.transform.TransformPoint(box.center + Vector3.Scale(box.size, signs));
+                }
+                else
+                {
+                    world = new Vector3(
+                        (corner & 1) == 0 ? bounds.min.x : bounds.max.x,
+                        (corner & 2) == 0 ? bounds.min.y : bounds.max.y,
+                        (corner & 4) == 0 ? bounds.min.z : bounds.max.z);
+                }
                 Vector3 local = target.transform.InverseTransformPoint(world);
                 minimum = Vector3.Min(minimum, local);
                 maximum = Vector3.Max(maximum, local);
@@ -942,10 +1073,13 @@ public class AIDriver1912 : MonoBehaviour
         {
             center = new Vector3(0f, 0.6f, 0f);
             extents = new Vector3(0.9f, 0.7f, 2f);
-            return;
         }
-        center = (minimum + maximum) * 0.5f;
-        extents = (maximum - minimum) * 0.5f;
+        else
+        {
+            center = (minimum + maximum) * 0.5f;
+            extents = (maximum - minimum) * 0.5f;
+        }
+        boundsCache[target] = new LocalBounds { center = center, extents = extents };
     }
 
     private float LowestBoundsProjection(Vector3 position, Quaternion rotation, Vector3 center, Vector3 extents, Vector3 normal)
@@ -972,30 +1106,18 @@ public class AIDriver1912 : MonoBehaviour
 
     private float EstimateHalfWidth(VehicleController1912 target, Vector3 right)
     {
-        float halfWidth = 0.75f;
-        foreach (Collider collider in GetColliders(target))
-        {
-            if (collider == null || !collider.enabled || collider.isTrigger)
-                continue;
-            Vector3 extents = collider.bounds.extents;
-            float projected = Mathf.Abs(right.x) * extents.x + Mathf.Abs(right.y) * extents.y + Mathf.Abs(right.z) * extents.z;
-            halfWidth = Mathf.Max(halfWidth, projected);
-        }
-        return halfWidth;
+        GetLocalColliderBounds(target, out Vector3 center, out Vector3 extents);
+        Vector3 axis = target.transform.InverseTransformDirection(right).normalized;
+        float support = Mathf.Abs(axis.x) * extents.x + Mathf.Abs(axis.y) * extents.y + Mathf.Abs(axis.z) * extents.z;
+        return Mathf.Max(0.75f, Mathf.Abs(Vector3.Dot(axis, center)) + support);
     }
 
     private float EstimateHalfLength(VehicleController1912 target, Vector3 forward)
     {
-        float halfLength = 2f;
-        foreach (Collider collider in GetColliders(target))
-        {
-            if (collider == null || !collider.enabled || collider.isTrigger)
-                continue;
-            Vector3 extents = collider.bounds.extents;
-            float projected = Mathf.Abs(forward.x) * extents.x + Mathf.Abs(forward.y) * extents.y + Mathf.Abs(forward.z) * extents.z;
-            halfLength = Mathf.Max(halfLength, projected);
-        }
-        return halfLength;
+        GetLocalColliderBounds(target, out Vector3 center, out Vector3 extents);
+        Vector3 axis = target.transform.InverseTransformDirection(forward).normalized;
+        float support = Mathf.Abs(axis.x) * extents.x + Mathf.Abs(axis.y) * extents.y + Mathf.Abs(axis.z) * extents.z;
+        return Mathf.Max(2f, Mathf.Abs(Vector3.Dot(axis, center)) + support);
     }
 
     private float EstimateWheelbase()

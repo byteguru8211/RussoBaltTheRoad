@@ -99,6 +99,7 @@ public class VehicleController1912 : MonoBehaviour
     private Vector3 lastPosition;
     private float repairCooldown;
     private float shiftCooldown;
+    private float shiftClutchFloor;
     private bool simulationEnabled = true;
     private int requestedGear = 1;
     private float boostCharge = 1f;
@@ -393,15 +394,17 @@ public class VehicleController1912 : MonoBehaviour
         ShiftGear(nextGear);
     }
 
-    private void ShiftGear(int nextGear)
+    private void ShiftGear(int nextGear, bool automaticShift = false)
     {
         requestedGear = nextGear;
         if (nextGear == gear)
             return;
+        bool downshift = nextGear < gear;
         gear = nextGear;
         GetComponent<EngineAudio1912>()?.PlayGearShift();
-        clutchEngagement = 0f;
-        shiftCooldown = 0.65f;
+        shiftClutchFloor = automaticShift ? downshift ? 0.7f : 0.45f : 0.25f;
+        clutchEngagement = Mathf.Max(clutchEngagement, shiftClutchFloor);
+        shiftCooldown = automaticShift ? downshift ? 0.25f : 0.45f : 0.65f;
         rpm = Mathf.Max(rpm, idleRpm);
     }
 
@@ -495,7 +498,8 @@ public class VehicleController1912 : MonoBehaviour
             frontRight.steerAngle = Mathf.Lerp(frontRight.steerAngle, steerTarget, dt * 6f);
         steeringVisualAngle = Mathf.Lerp(steeringVisualAngle, steerTarget, dt * 6f);
 
-        UpdateAutomaticTransmission(forwardSpeed);
+        float roadGrade = GetRoadGrade();
+        UpdateAutomaticTransmission(forwardSpeed, roadGrade);
         float ratio = GearRatio(gear);
 
         bool automaticClutch = GameManager.Instance != null && GameManager.Instance.Settings.automaticClutch;
@@ -505,17 +509,17 @@ public class VehicleController1912 : MonoBehaviour
         if (automaticClutch && Mathf.Abs(forwardSpeed) < 1f && input.brake > 0.5f)
             targetClutch = 0.15f;
         if (shiftCooldown > 0f)
-            targetClutch = Mathf.Min(targetClutch, 0.25f);
+            targetClutch = Mathf.Min(targetClutch, shiftClutchFloor);
         clutchEngagement = Mathf.MoveTowards(clutchEngagement, targetClutch, dt * 2.4f);
 
         float wheelRpm = forwardSpeed / Mathf.Max(0.1f, wheelRadius) * 60f / (2f * Mathf.PI);
         float targetRpm = idleRpm + Mathf.Abs(wheelRpm * ratio * finalDrive);
         if (input.clutch > 0.7f && engineRunning)
             targetRpm = idleRpm + input.throttle * (rpmLimiter - idleRpm) * 0.78f;
-        bool launchAssist = gear == 1 && Mathf.Abs(forwardSpeed) < LaunchAssistMaxSpeedMps
+        bool lowSpeedAssist = gear > 0 && Mathf.Abs(forwardSpeed) < LaunchAssistMaxSpeedMps
             && input.throttle > 0.05f && input.brake <= 0.05f && input.handbrake <= 0.05f && shiftCooldown <= 0f;
-        if (launchAssist)
-            targetRpm = Mathf.Max(targetRpm, launchRpm);
+        if (lowSpeedAssist)
+            targetRpm = Mathf.Max(targetRpm, launchRpm + Mathf.Max(0f, roadGrade) * 700f);
         targetRpm = Mathf.Clamp(targetRpm, idleRpm, rpmLimiter);
         rpm = Mathf.Lerp(rpm, targetRpm, dt * 6f);
 
@@ -594,19 +598,19 @@ public class VehicleController1912 : MonoBehaviour
         }
     }
 
-    private void UpdateAutomaticTransmission(float forwardSpeed)
+    private void UpdateAutomaticTransmission(float forwardSpeed, float roadGrade)
     {
         if (!automaticTransmission)
             return;
         if (gear == 0 && input.throttle > 0.05f)
         {
-            ShiftGear(1);
+            ShiftGear(1, true);
             return;
         }
         if (gear < 0)
         {
             if (forwardSpeed > 2f)
-                ShiftGear(1);
+                ShiftGear(1, true);
             return;
         }
         if (gear <= 0)
@@ -628,13 +632,51 @@ public class VehicleController1912 : MonoBehaviour
                     break;
                 }
             }
-            ShiftGear(targetGear);
+            ShiftGear(targetGear, true);
             return;
         }
         if (shiftCooldown > 0f)
             return;
         if (coupledRpm >= shiftUpRpm && gear < 4 && input.throttle > 0.05f)
-            ShiftGear(gear + 1);
+        {
+            float nextGearRpm = idleRpm + wheelRpm * GearRatio(gear + 1) * finalDrive;
+            float hillShiftFloor = idleRpm + 350f + Mathf.Max(0f, roadGrade) * 1800f;
+            if (nextGearRpm >= hillShiftFloor)
+                ShiftGear(gear + 1, true);
+        }
+    }
+
+    private float GetRoadGrade()
+    {
+        Vector3 normal = Vector3.up;
+        int count = 0;
+        if (frontLeft != null && frontLeft.GetGroundHit(out WheelHit frontLeftHit))
+        {
+            normal += frontLeftHit.normal;
+            count++;
+        }
+        if (frontRight != null && frontRight.GetGroundHit(out WheelHit frontRightHit))
+        {
+            normal += frontRightHit.normal;
+            count++;
+        }
+        if (rearLeft != null && rearLeft.GetGroundHit(out WheelHit rearLeftHit))
+        {
+            normal += rearLeftHit.normal;
+            count++;
+        }
+        if (rearRight != null && rearRight.GetGroundHit(out WheelHit rearRightHit))
+        {
+            normal += rearRightHit.normal;
+            count++;
+        }
+        if (count == 0)
+            return 0f;
+        normal.Normalize();
+        Vector3 forward = transform.forward;
+        Vector3 groundForward = forward - normal * Vector3.Dot(forward, normal);
+        float horizontal = Mathf.Sqrt(groundForward.x * groundForward.x + groundForward.z * groundForward.z);
+        return horizontal > 0.001f ? Mathf.Clamp(groundForward.y / horizontal, -0.35f, 0.35f) : 0f;
     }
 
     private static float GearRatio(int selectedGear)

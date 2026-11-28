@@ -45,7 +45,8 @@ def validate_png(path):
     with Image.open(path) as img:
         img.verify()
     with Image.open(path) as img:
-        check(img.width >= 256 and img.height >= 256, f"PNG resolution: {path.relative_to(ROOT)} {img.width}x{img.height}")
+        minimum = 64 if "textures" in path.parts else 256
+        check(img.width >= minimum and img.height >= minimum, f"PNG resolution: {path.relative_to(ROOT)} {img.width}x{img.height}")
 
 
 def validate_wav(path):

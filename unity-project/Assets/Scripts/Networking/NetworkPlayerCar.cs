@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
 using Unity.Netcode.Components;
@@ -87,6 +88,7 @@ public class NetworkPlayerCar : NetworkBehaviour
     public NetworkVariable<bool> Finished = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     // Zero means unfinished; positive values are unique, server-assigned finish places.
     public NetworkVariable<int> FinishOrder = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+    public NetworkVariable<bool> FinishSettled = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<VehicleNetworkState> State = new NetworkVariable<VehicleNetworkState>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<FixedString32Bytes> DisplayName = new NetworkVariable<FixedString32Bytes>(new FixedString32Bytes("Гонщик"), NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
@@ -103,6 +105,9 @@ public class NetworkPlayerCar : NetworkBehaviour
     private float continuousProgress;
     private float lastTrackProgress = -1f;
     private Vector3 lastTrackPosition;
+    private int nearestTrackSegmentHint = -1;
+    private float finishSettleTimer;
+    private float finishStoppedTimer;
 
     private void Awake()
     {
@@ -218,8 +223,20 @@ public class NetworkPlayerCar : NetworkBehaviour
             }
 
             bool raceRunning = IsServerRaceRunning();
-            if (!raceRunning || Finished.Value)
-                serverInput = new NetworkDriveInput { RequestedGear = vehicle.gear, Brake = Finished.Value ? 0.35f : 0f };
+            if (Finished.Value)
+            {
+                finishSettleTimer += Time.fixedDeltaTime;
+                float brake = Mathf.SmoothStep(0f, 1f, (finishSettleTimer - 0.65f) / 1.6f);
+                serverInput = new NetworkDriveInput { RequestedGear = vehicle.gear, Brake = brake };
+                bool stopped = finishSettleTimer > 1.4f && vehicle.PlanarSpeedMps < 0.12f;
+                finishStoppedTimer = stopped ? finishStoppedTimer + Time.fixedDeltaTime : 0f;
+                if ((finishStoppedTimer >= 0.35f && finishSettleTimer >= 1.6f) || finishSettleTimer >= 8f)
+                    StopAtFinish();
+            }
+            else if (!raceRunning)
+            {
+                serverInput = new NetworkDriveInput { RequestedGear = vehicle.gear };
+            }
             vehicle.SetInput(ToVehicleInput(serverInput));
             if (raceRunning && !Finished.Value)
                 UpdateServerProgress();
@@ -383,6 +400,9 @@ public class NetworkPlayerCar : NetworkBehaviour
         CompletedLaps.Value = 0;
         Finished.Value = false;
         FinishOrder.Value = 0;
+        FinishSettled.Value = false;
+        finishSettleTimer = 0f;
+        finishStoppedTimer = 0f;
     }
 
     private void InitializeTrackProgress()
@@ -391,12 +411,13 @@ public class NetworkPlayerCar : NetworkBehaviour
         continuousProgress = RaceManager.SignedTrackProgress(nearest);
         lastTrackProgress = nearest;
         lastTrackPosition = body.position;
+        nearestTrackSegmentHint = -1;
         RaceProgress.Value = continuousProgress;
     }
 
     public void StopAtFinish()
     {
-        if (!IsServer || vehicle == null) return;
+        if (!IsServer || vehicle == null || FinishSettled.Value) return;
         serverInput = default;
         vehicle.SetInput(default);
         vehicle.SetSimulationEnabled(false);
@@ -404,6 +425,7 @@ public class NetworkPlayerCar : NetworkBehaviour
         body.angularVelocity = Vector3.zero;
         networkRigidbody.SetIsKinematic(true);
         body.isKinematic = true;
+        FinishSettled.Value = true;
     }
 
     public void SetGridPhase(bool locked)
@@ -488,9 +510,10 @@ public class NetworkPlayerCar : NetworkBehaviour
                 int finishOrder = race.RegisterNetworkFinish(this);
                 if (finishOrder > 0)
                 {
-                    // Publish the order before Finished so clients never rank a finished car with order zero.
+                    // Publish the order first; the server brakes the car through the arch before final fixation.
                     Finished.Value = true;
-                    StopAtFinish();
+                    finishSettleTimer = 0f;
+                    finishStoppedTimer = 0f;
                 }
             }
         }
@@ -544,23 +567,40 @@ public class NetworkPlayerCar : NetworkBehaviour
 
     private float NearestTrackProgress(Vector3 position)
     {
-        float bestDistance = float.PositiveInfinity;
+        List<Vector3> samples = RaceManager.Instance.TrackBuilder.Samples;
+        int count = samples.Count;
+        float bestSquared = float.PositiveInfinity;
         float bestProgress = 0f;
-        for (int i = 0; i < RaceManager.Instance.TrackBuilder.Samples.Count; i++)
+        if (nearestTrackSegmentHint >= 0)
         {
-            Vector3 a = RaceManager.Instance.TrackBuilder.Samples[i];
-            Vector3 b = RaceManager.Instance.TrackBuilder.Samples[(i + 1) % RaceManager.Instance.TrackBuilder.Samples.Count];
-            Vector3 segment = b - a;
-            float lengthSquared = segment.sqrMagnitude;
-            float t = lengthSquared > 0.0001f ? Mathf.Clamp01(Vector3.Dot(position - a, segment) / lengthSquared) : 0f;
-            float candidateDistance = Vector3.SqrMagnitude(position - (a + segment * t));
-            if (candidateDistance < bestDistance)
-            {
-                bestDistance = candidateDistance;
-                bestProgress = (i + t) / RaceManager.Instance.TrackBuilder.Samples.Count;
-            }
+            for (int offset = -12; offset <= 12; offset++)
+                EvaluateTrackSegment((nearestTrackSegmentHint + offset + count) % count, position, samples,
+                    ref bestSquared, ref bestProgress);
+        }
+        if (nearestTrackSegmentHint < 0 || bestSquared > 400f)
+        {
+            nearestTrackSegmentHint = -1;
+            bestSquared = float.PositiveInfinity;
+            for (int i = 0; i < count; i++)
+                EvaluateTrackSegment(i, position, samples, ref bestSquared, ref bestProgress);
         }
         return bestProgress;
+    }
+
+    private void EvaluateTrackSegment(int index, Vector3 position, List<Vector3> samples,
+        ref float bestSquared, ref float bestProgress)
+    {
+        Vector3 a = samples[index];
+        Vector3 b = samples[(index + 1) % samples.Count];
+        Vector3 segment = b - a;
+        float lengthSquared = segment.sqrMagnitude;
+        float t = lengthSquared > 0.0001f ? Mathf.Clamp01(Vector3.Dot(position - a, segment) / lengthSquared) : 0f;
+        float candidateSquared = Vector3.SqrMagnitude(position - (a + segment * t));
+        if (candidateSquared >= bestSquared)
+            return;
+        bestSquared = candidateSquared;
+        bestProgress = (index + t) / samples.Count;
+        nearestTrackSegmentHint = index;
     }
 
     private void PublishState()
