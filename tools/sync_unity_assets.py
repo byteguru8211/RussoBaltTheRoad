@@ -42,7 +42,7 @@ def main():
             shutil.copy2(path, resources_audio / path.name)
     resources_textures = UNITY / "Resources" / "Textures"
     resources_textures.mkdir(parents=True, exist_ok=True)
-    for name in ("road_dirt_basecolor.png", "road_dirt_normal.png", "road_dirt_roughness.png", "road_snow_basecolor.png", "road_snow_normal.png", "road_snow_roughness.png", "road_cobblestone_basecolor.png", "road_cobblestone_normal.png", "road_cobblestone_roughness.png", "particle_dust.png"):
+    for name in ("road_dirt_basecolor.png", "road_dirt_normal.png", "road_dirt_roughness.png", "road_snow_basecolor.png", "road_snow_normal.png", "road_snow_roughness.png", "road_cobblestone_basecolor.png", "road_cobblestone_normal.png", "road_cobblestone_roughness.png", "particle_dust.png", "particle_smoke.png"):
         source = ROOT / "game_assets" / "textures" / "shared" / name
         if source.exists():
             shutil.copy2(source, resources_textures / name)

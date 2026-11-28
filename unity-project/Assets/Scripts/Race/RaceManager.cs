@@ -36,20 +36,12 @@ public class RaceManager : MonoBehaviour
     public float PlayerLaneOffset { get; private set; }
     public int PlayerGridSlot { get; private set; } = -1;
 
-    private struct GridEntry
-    {
-        public VehicleController1912 vehicle;
-        public int slot;
-        public bool released;
-    }
-
     private bool networkMode;
     private float playerContinuousProgress;
     private float lastPlayerTrackProgress = -1f;
     private double networkStartTime;
     private int nextNetworkFinishOrder = 1;
     private readonly List<NetworkPlayerCar> networkCars = new List<NetworkPlayerCar>();
-    private readonly List<GridEntry> localGrid = new List<GridEntry>();
     private readonly HashSet<NetworkPlayerCar> releasedNetworkCars = new HashSet<NetworkPlayerCar>();
 
     private void Awake()
@@ -60,6 +52,7 @@ public class RaceManager : MonoBehaviour
         {
             GameManager.Instance.SelectedTrackId = LobbyManager.Instance.TrackId.Value.ToString();
             GameManager.Instance.SelectedRaceType = (RaceType)LobbyManager.Instance.RaceType.Value;
+            GameManager.Instance.NetworkRaceLaps = LobbyManager.Instance.RaceLaps.Value;
         }
         else
         {
@@ -145,7 +138,7 @@ public class RaceManager : MonoBehaviour
             ai.race = this;
             ai.gridSlot = i;
             ai.laneOffset = LaneOffsetFromGridPose(i, position);
-            ai.skill = Mathf.Clamp(0.68f + i * 0.045f, 0.68f, 0.94f);
+            ai.skill = GameManager.Instance.GetAISkill(i, aiCount);
             AI.Add(ai);
         }
     }
@@ -166,8 +159,7 @@ public class RaceManager : MonoBehaviour
 
     public static float GridReleaseDelay(int slot)
     {
-        // Local AI rows may release together; the player and every LAN car use the shared start time.
-        return Mathf.Max(0, slot) / 2 * 0.7f;
+        return 0f;
     }
 
     private float LaneOffsetFromGridPose(int slot, Vector3 position)
@@ -223,7 +215,6 @@ public class RaceManager : MonoBehaviour
         InitializePlayerProgress();
         networkStartTime = 0d;
         nextNetworkFinishOrder = 1;
-        localGrid.Clear();
         releasedNetworkCars.Clear();
         SetupCamera();
         if (!networkMode || NetworkManager.Singleton.IsClient)
@@ -356,7 +347,6 @@ public class RaceManager : MonoBehaviour
 
     private void ReleaseGrid()
     {
-        localGrid.Clear();
         releasedNetworkCars.Clear();
         if (networkMode)
         {
@@ -377,7 +367,7 @@ public class RaceManager : MonoBehaviour
             return;
         }
 
-        // Keep the player's actual grid transform and slot, but release it without its row delay.
+        // Release the player and every rival in the same physics frame as the start signal.
         if (Player != null)
         {
             ReleaseLocalVehicle(Player);
@@ -386,20 +376,7 @@ public class RaceManager : MonoBehaviour
         foreach (AIDriver1912 ai in AI)
         {
             if (ai != null && ai.vehicle != null)
-                localGrid.Add(new GridEntry { vehicle = ai.vehicle, slot = ai.gridSlot });
-        }
-    }
-
-    private void UpdateLocalGridRelease()
-    {
-        for (int i = 0; i < localGrid.Count; i++)
-        {
-            GridEntry entry = localGrid[i];
-            if (entry.released || entry.vehicle == null || Elapsed + 0.0001f < GridReleaseDelay(entry.slot))
-                continue;
-            ReleaseLocalVehicle(entry.vehicle);
-            entry.released = true;
-            localGrid[i] = entry;
+                ReleaseLocalVehicle(ai.vehicle);
         }
     }
 
@@ -497,13 +474,12 @@ public class RaceManager : MonoBehaviour
         else
         {
             Elapsed += Time.deltaTime;
-            UpdateLocalGridRelease();
             if (Player != null)
                 UpdatePlayerContinuousProgress();
         }
         UpdatePosition();
         UpdateRoadbook();
-        if (Player != null && Elapsed >= TrackData.timeLimit && !PlayerFinished)
+        if (Player != null && Elapsed >= GameManager.Instance.GetRaceTimeLimit(TrackData) && !PlayerFinished)
             FinishRace(false);
     }
 
@@ -543,6 +519,22 @@ public class RaceManager : MonoBehaviour
                     position++;
         }
         CurrentPosition = position;
+    }
+
+    public void CollectVehicles(List<VehicleController1912> destination)
+    {
+        destination.Clear();
+        if (Player != null) destination.Add(Player);
+        if (networkMode)
+        {
+            foreach (NetworkPlayerCar car in networkCars)
+                if (car != null && car.vehicle != null && car.vehicle != Player) destination.Add(car.vehicle);
+        }
+        else
+        {
+            foreach (AIDriver1912 ai in AI)
+                if (ai != null && ai.vehicle != null) destination.Add(ai.vehicle);
+        }
     }
 
     internal static float SignedTrackProgress(float nearest)
@@ -723,6 +715,22 @@ public class RaceManager : MonoBehaviour
         Player.SetInput(new VehicleController1912.VehicleInput());
         VehicleInput1912 playerInput = Player.GetComponent<VehicleInput1912>();
         if (playerInput != null) playerInput.enabled = false;
+        if (networkMode)
+        {
+            NetworkPlayerCar localCar = networkCars.Find(car => car != null && car.IsOwner);
+            if (localCar != null) localCar.StopAtFinish();
+        }
+        else
+        {
+            Player.SetSimulationEnabled(false);
+            Rigidbody body = Player.GetComponent<Rigidbody>();
+            if (body != null)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+                body.isKinematic = true;
+            }
+        }
         StartCoroutine(ShowResults());
     }
 

@@ -146,6 +146,40 @@ public class TrackTerrainBuilder
         return b * (1f - tz) + c * (1f - tx) + d * (tx + tz - 1f);
     }
 
+    public bool TrySampleHeight(Vector3 worldPosition, out float height, out Vector3 normal)
+    {
+        height = 0f;
+        normal = Vector3.zero;
+        if (heights == null || Resolution < 2 || Size <= 0f) return false;
+        float relativeX = worldPosition.x - Origin.x;
+        float relativeZ = worldPosition.z - Origin.z;
+        if (float.IsNaN(relativeX) || float.IsInfinity(relativeX) || float.IsNaN(relativeZ) || float.IsInfinity(relativeZ)
+            || relativeX < 0f || relativeX > Size || relativeZ < 0f || relativeZ > Size) return false;
+
+        float step = Size / (Resolution - 1);
+        float fx = Mathf.Clamp(relativeX / step, 0f, Resolution - 1);
+        float fz = Mathf.Clamp(relativeZ / step, 0f, Resolution - 1);
+        int x = Mathf.Min(Mathf.FloorToInt(fx), Resolution - 2);
+        int z = Mathf.Min(Mathf.FloorToInt(fz), Resolution - 2);
+        float tx = fx - x;
+        float tz = fz - z;
+        float a = heights[z, x];
+        float b = heights[z, x + 1];
+        float c = heights[z + 1, x];
+        float d = heights[z + 1, x + 1];
+        if (tx + tz <= 1f)
+        {
+            height = a + (b - a) * tx + (c - a) * tz;
+            normal = new Vector3(-(b - a) / step, 1f, -(c - a) / step).normalized;
+        }
+        else
+        {
+            height = b * (1f - tz) + c * (1f - tx) + d * (tx + tz - 1f);
+            normal = new Vector3(-(d - c) / step, 1f, -(d - b) / step).normalized;
+        }
+        return true;
+    }
+
     public bool IsSnowAt(Vector3 worldPosition)
     {
         if (profile.snowCoveredGround || heights == null) return profile.snowCoveredGround;

@@ -15,6 +15,7 @@ public class TrackBuilder : MonoBehaviour
     public List<Vector3> Tangents { get; private set; } = new List<Vector3>();
     public TrackData.TrackSection[] EffectiveSections { get; private set; } = new TrackData.TrackSection[0];
     public float TrackLength { get; private set; }
+    public TrackTerrainBuilder Terrain => terrain;
     public Vector3 StartPoint => Samples.Count > 0 ? Samples[0] : Vector3.zero;
     public Vector3 StartTangent => Tangents.Count > 0 ? Tangents[0] : Vector3.forward;
     public const float RoadSurfaceOffset = 0.045f;
@@ -773,7 +774,7 @@ public class TrackBuilder : MonoBehaviour
                     position.y = terrain.SampleHeight(position);
                     Quaternion rotation = Quaternion.LookRotation(-Tangents[i], Vector3.up);
                     GameObject instance = TrackSceneryBuilder.InstantiateAsset(sign, position, rotation, generatedRoot.transform);
-                    TrackSceneryBuilder.GroundInstance(instance, position.y);
+                    TrackSceneryBuilder.GroundInstance(instance, terrain);
                     instance.name = "RoadSign";
                     TrackSceneryBuilder.SetStatic(instance);
                     DestroyIfUnsafe(instance, false);
@@ -788,7 +789,7 @@ public class TrackBuilder : MonoBehaviour
                     Vector3 position = Samples[i] + rights[i] * side * (track.roadWidth * 0.5f + 4.5f);
                     position.y = terrain.SampleHeight(position);
                     GameObject instance = TrackSceneryBuilder.InstantiateAsset(cart, position, Quaternion.LookRotation(Tangents[i], Vector3.up), generatedRoot.transform);
-                    TrackSceneryBuilder.GroundInstance(instance, position.y);
+                    TrackSceneryBuilder.GroundInstance(instance, terrain);
                     instance.name = "HorseCart";
                     TrackSceneryBuilder.SetStatic(instance);
                     DestroyIfUnsafe(instance, false);
@@ -861,7 +862,7 @@ public class TrackBuilder : MonoBehaviour
         position.y = terrain.SampleHeight(position);
         GameObject instance = TrackSceneryBuilder.InstantiateAsset(prefab, position, rotation, generatedRoot.transform);
         instance.name = name;
-        TrackSceneryBuilder.GroundInstance(instance, position.y);
+        TrackSceneryBuilder.GroundInstance(instance, terrain);
         TrackSceneryBuilder.SetStatic(instance);
         DestroyIfUnsafe(instance, false);
     }
@@ -963,6 +964,17 @@ public class TrackBuilder : MonoBehaviour
         Vector3 right = Vector3.Cross(Vector3.up, tangent).normalized;
         Vector3 normal = Vector3.Cross(tangent, right).normalized;
         return point.y + normal.y * RoadHeightOffsetAtDistance(along);
+    }
+
+    public bool TrySampleTerrainHeight(Vector3 worldPosition, out float height, out Vector3 normal)
+    {
+        if (terrain == null)
+        {
+            height = 0f;
+            normal = Vector3.up;
+            return false;
+        }
+        return terrain.TrySampleHeight(worldPosition, out height, out normal);
     }
 
     public bool HasRoadClearance(Vector3 position, float radius)

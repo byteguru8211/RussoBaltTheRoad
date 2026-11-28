@@ -393,10 +393,10 @@ def animate_rig(rig):
     clips.append(action("Walk", walk))
     drive = {
         "Spine": (0.10, 0, 0),
-        "UpperArm.L": (-1.02, 0, -0.10),
-        "UpperArm.R": (-1.02, 0, 0.10),
-        "Forearm.L": (-0.42, 0, 0),
-        "Forearm.R": (-0.42, 0, 0),
+        "UpperArm.L": (-0.82, 0, -0.25),
+        "UpperArm.R": (-0.82, 0, 0.25),
+        "Forearm.L": (-0.58, 0, -0.20),
+        "Forearm.R": (-0.58, 0, 0.20),
         "Hand.L": (-0.18, 0, 0),
         "Hand.R": (-0.18, 0, 0),
         "Thigh.L": (-1.32, 0, 0),
@@ -426,7 +426,7 @@ def main():
     for prefix in ("CHR_Driver_1912", "CHR_Mechanic_1912", "CHR_Lady_1912"):
         animate_rig(bpy.data.objects[prefix + "_Rig"])
     for obj in bpy.data.objects:
-        if obj.name.startswith("CHR_") and obj.type == "MESH":
+        if obj.name.startswith("CHR_") and obj.type == "MESH" and not obj.name.endswith("_Legacy"):
             obj.hide_render = False
             obj.hide_viewport = False
     test = bpy.data.objects.get("CHR_Driver_TestRemesh")

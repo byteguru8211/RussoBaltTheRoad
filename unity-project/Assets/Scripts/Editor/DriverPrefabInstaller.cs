@@ -39,8 +39,9 @@ public static class DriverPrefabInstaller
         controller.animator = animator;
         controller.staticSeatedPose = true;
         controller.seatedClip = seatedClip;
-        controller.headRenderer = instance.GetComponentInChildren<SkinnedMeshRenderer>(true);
-        controller.hideHeadInCockpit = true;
+        controller.head = FindTransform(instance.transform, "Head");
+        controller.headRenderer = DriverRigController.FindHeadSpecificRenderer(controller.head);
+        controller.hideHeadInCockpit = false;
         controller.useSeatAnchor = true;
         controller.leftGripLocal = new Vector3(-0.22f, 0f, 0f);
         controller.rightGripLocal = new Vector3(0.22f, 0f, 0f);

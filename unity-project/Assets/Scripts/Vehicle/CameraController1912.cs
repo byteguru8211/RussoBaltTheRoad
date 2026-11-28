@@ -311,7 +311,7 @@ public class CameraController1912 : MonoBehaviour
         if (driver == null || driver.head == null || seat == null) return;
         Vector3 headLocal = vehicle.transform.InverseTransformPoint(driver.head.position);
         Vector3 seatLocal = vehicle.transform.InverseTransformPoint(seat.position);
-        Vector3 offset = headLocal - seatLocal + Vector3.forward * 0.12f;
+        Vector3 offset = headLocal - seatLocal + Vector3.forward * 0.45f;
         if (offset.y > 0.65f && offset.y < 1.8f && offset.magnitude < 2.2f)
         {
             cockpitSeatOffset = offset;

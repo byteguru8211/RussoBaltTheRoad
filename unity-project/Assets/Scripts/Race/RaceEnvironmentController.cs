@@ -15,7 +15,10 @@ public class RaceEnvironmentController : MonoBehaviour
     private Light sun;
     private Material skybox;
     private ParticleSystem precipitation;
-    private ParticleSystem wheelSpray;
+    private ParticleSystem leftWheelSpray;
+    private ParticleSystem rightWheelSpray;
+    private float leftWheelSprayRate = float.NaN;
+    private float rightWheelSprayRate = float.NaN;
     private Material precipitationMaterial;
     private Material cloudMaterial;
     private Material sprayMaterial;
@@ -32,6 +35,10 @@ public class RaceEnvironmentController : MonoBehaviour
     private float vehicleRefreshTimer;
     private float settingsRefreshTimer;
     private float cullingRefreshTimer;
+    private float precipitationHeightRefreshTimer;
+    private Vector3 precipitationHeightSamplePosition;
+    private float cachedPrecipitationRoadHeight;
+    private bool hasPrecipitationRoadHeight;
     private float elapsed;
     private int audioNoiseState = 1912;
     private float audioFilter;
@@ -138,6 +145,7 @@ public class RaceEnvironmentController : MonoBehaviour
             float scale = Mathf.Lerp(5.5f, 9f, (i % 3) / 2f);
             cloud.transform.localScale = prefab.transform.localScale * scale;
             cloud.name = "Cloud_" + i.ToString("00");
+            foreach (Transform child in cloud.GetComponentsInChildren<Transform>(true)) child.gameObject.isStatic = false;
             foreach (MeshRenderer renderer in cloud.GetComponentsInChildren<MeshRenderer>())
             {
                 renderer.sharedMaterial = cloudMaterial;
@@ -244,44 +252,52 @@ public class RaceEnvironmentController : MonoBehaviour
             texture = generatedSprayTexture;
             transientAssets.Add(generatedSprayTexture);
         }
-        sprayMaterial = RaceMaterialFactory.CreateParticle("RaceWheelSpray", new Color(0.62f, 0.7f, 0.74f, 0.32f), texture);
+        sprayMaterial = RaceMaterialFactory.CreateParticle("RaceWheelSpray", new Color(0.62f, 0.7f, 0.74f, 0.3f), texture);
         transientAssets.Add(sprayMaterial);
-        GameObject systemObject = new GameObject("WheelSpray");
+        leftWheelSpray = CreateWheelSprayEmitter("WheelSpray_Left");
+        rightWheelSpray = CreateWheelSprayEmitter("WheelSpray_Right");
+    }
+
+    private ParticleSystem CreateWheelSprayEmitter(string name)
+    {
+        GameObject systemObject = new GameObject(name);
         systemObject.transform.SetParent(transform, false);
-        wheelSpray = systemObject.AddComponent<ParticleSystem>();
-        wheelSpray.Stop();
-        ParticleSystem.MainModule main = wheelSpray.main;
+        ParticleSystem system = systemObject.AddComponent<ParticleSystem>();
+        system.Stop();
+        ParticleSystem.MainModule main = system.main;
         main.loop = true;
         main.playOnAwake = false;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = 140;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(0.28f, 0.65f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 2.4f);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.045f, 0.14f);
-        main.startColor = new Color(0.62f, 0.7f, 0.74f, 0.3f);
-        main.gravityModifier = 1f;
-        ParticleSystem.ShapeModule shape = wheelSpray.shape;
+        main.maxParticles = 50;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.22f, 0.48f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(1.1f, 2.8f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.035f, 0.085f);
+        main.startColor = new Color(0.62f, 0.7f, 0.74f, 0.2f);
+        main.gravityModifier = 1.4f;
+        ParticleSystem.ShapeModule shape = system.shape;
         shape.shapeType = ParticleSystemShapeType.Cone;
         shape.rotation = new Vector3(-90f, 0f, 0f);
-        shape.radius = 0.72f;
-        shape.angle = 24f;
-        shape.length = 0.12f;
-        ParticleSystem.EmissionModule emission = wheelSpray.emission;
+        shape.radius = 0.075f;
+        shape.angle = 10f;
+        shape.length = 0.05f;
+        ParticleSystem.EmissionModule emission = system.emission;
         emission.rateOverTime = 0f;
-        ParticleSystem.CollisionModule collision = wheelSpray.collision;
+        ParticleSystem.CollisionModule collision = system.collision;
         collision.enabled = true;
         collision.type = ParticleSystemCollisionType.World;
         collision.mode = ParticleSystemCollisionMode.Collision3D;
         collision.quality = ParticleSystemCollisionQuality.Medium;
-        collision.lifetimeLoss = 0.25f;
-        collision.dampen = 0.35f;
+        collision.lifetimeLoss = 0.3f;
+        collision.dampen = 0.4f;
         collision.bounce = 0f;
-        ParticleSystemRenderer renderer = wheelSpray.GetComponent<ParticleSystemRenderer>();
+        ParticleSystemRenderer renderer = system.GetComponent<ParticleSystemRenderer>();
         renderer.sharedMaterial = sprayMaterial;
         renderer.renderMode = ParticleSystemRenderMode.Billboard;
         renderer.shadowCastingMode = ShadowCastingMode.Off;
-        renderer.maxParticleSize = 0.4f;
-        wheelSpray.Play();
+        renderer.receiveShadows = false;
+        renderer.maxParticleSize = 0.22f;
+        system.Play();
+        return system;
     }
 
     private void CreateNightSky()
@@ -339,6 +355,7 @@ public class RaceEnvironmentController : MonoBehaviour
         halo.GetComponent<MeshRenderer>().sharedMaterial = haloMaterial;
         halo.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
         Destroy(halo.GetComponent<Collider>());
+        foreach (Transform child in nightSkyRoot.GetComponentsInChildren<Transform>(true)) child.gameObject.isStatic = false;
     }
 
     private void ApplyAtmosphere()
@@ -434,19 +451,21 @@ public class RaceEnvironmentController : MonoBehaviour
 
     private void RefreshVehicles()
     {
-        vehicles.Clear();
-        vehicles.AddRange(FindObjectsByType<VehicleController1912>(FindObjectsInactive.Include));
+        if (RaceManager.Instance != null) RaceManager.Instance.CollectVehicles(vehicles);
+        else vehicles.Clear();
         float grip = trackBuilder != null && trackBuilder.track != null ? trackBuilder.track.surfaceGrip : 1f;
         if (Weather == WeatherPreset.Rain) grip *= 0.82f;
         if (Weather == WeatherPreset.Snow) grip *= 0.86f;
+        grip = Mathf.Clamp(grip, 0.15f, 1.5f);
+        float headlampIntensity = TimeOfDay == TimeOfDayPreset.Night ? 4.2f : 3.2f;
         foreach (VehicleController1912 vehicle in vehicles)
         {
             if (vehicle == null) continue;
-            vehicle.SetSurfaceGrip(grip);
+            if (!Mathf.Approximately(vehicle.surfaceGrip, grip)) vehicle.SetSurfaceGrip(grip);
             VehicleEffects1912 effects = vehicle.GetComponent<VehicleEffects1912>();
             if (effects == null) continue;
-            effects.automaticHeadlamps = true;
-            effects.headlampIntensity = TimeOfDay == TimeOfDayPreset.Night ? 4.2f : 3.2f;
+            if (!effects.automaticHeadlamps) effects.automaticHeadlamps = true;
+            if (!Mathf.Approximately(effects.headlampIntensity, headlampIntensity)) effects.headlampIntensity = headlampIntensity;
         }
     }
 
@@ -486,21 +505,15 @@ public class RaceEnvironmentController : MonoBehaviour
         Vector3 focus = player != null ? player.transform.position : trackBuilder != null ? trackBuilder.StartPoint : center;
         if (precipitation != null)
         {
-            UpdatePrecipitationPosition();
+            UpdatePrecipitationPosition(focus);
             if (precipitationAudio != null)
             {
                 precipitationAudio.volume = Mathf.Lerp(precipitationAudio.volume, Wetness * 0.18f, Time.deltaTime * 2f);
                 precipitationAudio.pitch = 0.96f + Mathf.Sin(elapsed * 0.17f) * 0.025f;
             }
         }
-        if (wheelSpray != null)
-        {
-            float speed = player != null ? Mathf.Abs(player.SpeedKmh) : 0f;
-            ParticleSystem.EmissionModule sprayEmission = wheelSpray.emission;
-            sprayEmission.rateOverTime = Weather == WeatherPreset.Rain && speed > 8f ? 18f + speed * 0.9f : 0f;
-            if (player != null)
-                wheelSpray.transform.SetPositionAndRotation(player.transform.position - player.transform.forward * 1.35f + Vector3.up * 0.22f, player.transform.rotation);
-        }
+        if (leftWheelSpray != null || rightWheelSpray != null)
+            UpdateWheelSpray(player, focus);
         if (nightSkyRoot != null) nightSkyRoot.transform.position = new Vector3(focus.x, 0f, focus.z);
 
         cullingRefreshTimer -= Time.deltaTime;
@@ -522,8 +535,84 @@ public class RaceEnvironmentController : MonoBehaviour
     {
         VehicleController1912 player = RaceManager.Instance != null ? RaceManager.Instance.Player : null;
         Vector3 focus = player != null ? player.transform.position : trackBuilder != null ? trackBuilder.StartPoint : center;
-        float roadHeight = trackBuilder != null ? trackBuilder.RoadHeightAt(focus) : focus.y;
-        precipitation.transform.SetPositionAndRotation(new Vector3(focus.x, roadHeight + 21f, focus.z), Quaternion.identity);
+        UpdatePrecipitationPosition(focus, true);
+    }
+
+    private void UpdatePrecipitationPosition(Vector3 focus, bool force = false)
+    {
+        precipitationHeightRefreshTimer -= Time.deltaTime;
+        float horizontalMovement = hasPrecipitationRoadHeight
+            ? (focus.x - precipitationHeightSamplePosition.x) * (focus.x - precipitationHeightSamplePosition.x)
+                + (focus.z - precipitationHeightSamplePosition.z) * (focus.z - precipitationHeightSamplePosition.z)
+            : float.PositiveInfinity;
+        if (force || !hasPrecipitationRoadHeight || precipitationHeightRefreshTimer <= 0f || horizontalMovement >= 9f)
+        {
+            cachedPrecipitationRoadHeight = trackBuilder != null ? trackBuilder.RoadHeightAt(focus) : focus.y;
+            precipitationHeightSamplePosition = new Vector3(focus.x, 0f, focus.z);
+            precipitationHeightRefreshTimer = 0.125f;
+            hasPrecipitationRoadHeight = true;
+        }
+        precipitation.transform.SetPositionAndRotation(new Vector3(focus.x, cachedPrecipitationRoadHeight + 21f, focus.z), Quaternion.identity);
+    }
+
+    private void UpdateWheelSpray(VehicleController1912 player, Vector3 focus)
+    {
+        bool leftGrounded = false;
+        bool rightGrounded = false;
+        Vector3 leftPosition = Vector3.zero;
+        Vector3 rightPosition = Vector3.zero;
+        Quaternion leftRotation = Quaternion.identity;
+        Quaternion rightRotation = Quaternion.identity;
+        float totalRate = 0f;
+        if (player != null)
+        {
+            float speed = Mathf.Abs(player.SpeedKmh);
+            totalRate = Weather == WeatherPreset.Rain && speed > 8f ? Mathf.Clamp(10f + speed * 0.5f, 0f, 65f) : 0f;
+            Camera camera = Camera.main;
+            if (camera != null)
+            {
+                float cameraDistance = Vector3.Distance(camera.transform.position, player.transform.position);
+                float fade = Mathf.SmoothStep(1.4f, 4.8f, cameraDistance);
+                totalRate *= fade;
+            }
+            float roadHeight = hasPrecipitationRoadHeight ? cachedPrecipitationRoadHeight : focus.y;
+            leftGrounded = TryGetWheelSprayPose(player, player.rearLeft, -1f, roadHeight, out leftPosition, out leftRotation);
+            rightGrounded = TryGetWheelSprayPose(player, player.rearRight, 1f, roadHeight, out rightPosition, out rightRotation);
+        }
+        int groundedCount = (leftGrounded ? 1 : 0) + (rightGrounded ? 1 : 0);
+        float ratePerWheel = groundedCount > 0 ? totalRate / groundedCount : 0f;
+        SetWheelSpray(leftWheelSpray, ref leftWheelSprayRate, leftGrounded, ratePerWheel, leftPosition, leftRotation);
+        SetWheelSpray(rightWheelSpray, ref rightWheelSprayRate, rightGrounded, ratePerWheel, rightPosition, rightRotation);
+    }
+
+    private static bool TryGetWheelSprayPose(VehicleController1912 player, WheelCollider wheel, float side, float roadHeight, out Vector3 position, out Quaternion rotation)
+    {
+        Vector3 forward = player.transform.forward;
+        rotation = forward.sqrMagnitude > 0.001f ? Quaternion.LookRotation(forward, Vector3.up) : player.transform.rotation;
+        if (wheel != null)
+        {
+            if (wheel.isGrounded && wheel.GetGroundHit(out WheelHit hit))
+            {
+                position = hit.point - forward * 0.04f + Vector3.up * 0.04f;
+                return true;
+            }
+            position = wheel.transform.position - Vector3.up * Mathf.Max(0.05f, wheel.radius) - forward * 0.04f;
+            return wheel.isGrounded;
+        }
+        position = player.transform.TransformPoint(new Vector3(side * 0.75f, -0.32f, -1.25f));
+        position.y = Mathf.Min(position.y, roadHeight + 0.07f);
+        return Mathf.Abs(player.transform.position.y - roadHeight) < 1.8f;
+    }
+
+    private static void SetWheelSpray(ParticleSystem system, ref float previousRate, bool grounded, float rate, Vector3 position, Quaternion rotation)
+    {
+        if (system == null) return;
+        system.transform.SetPositionAndRotation(position, rotation);
+        float appliedRate = grounded ? rate : 0f;
+        if (Mathf.Approximately(previousRate, appliedRate)) return;
+        ParticleSystem.EmissionModule emission = system.emission;
+        emission.rateOverTime = appliedRate;
+        previousRate = appliedRate;
     }
 
     private void ReadRainAudio(float[] data)
@@ -544,10 +633,16 @@ public class RaceEnvironmentController : MonoBehaviour
         foreach (Transform cloud in clouds) if (cloud != null) Destroy(cloud.gameObject);
         clouds.Clear();
         if (precipitation != null) Destroy(precipitation.gameObject);
-        if (wheelSpray != null) Destroy(wheelSpray.gameObject);
+        if (leftWheelSpray != null) Destroy(leftWheelSpray.gameObject);
+        if (rightWheelSpray != null) Destroy(rightWheelSpray.gameObject);
         if (nightSkyRoot != null) Destroy(nightSkyRoot.gameObject);
         precipitation = null;
-        wheelSpray = null;
+        leftWheelSpray = null;
+        rightWheelSpray = null;
+        leftWheelSprayRate = float.NaN;
+        rightWheelSprayRate = float.NaN;
+        hasPrecipitationRoadHeight = false;
+        precipitationHeightRefreshTimer = 0f;
         precipitationAudio = null;
         nightSkyRoot = null;
         precipitationMaterial = null;

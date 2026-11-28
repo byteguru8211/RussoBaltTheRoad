@@ -50,7 +50,16 @@ public static class ReleaseValidation
         GameObject driverPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Characters/Driver_1912.prefab");
         DriverRigController driverController = driverPrefab != null ? driverPrefab.GetComponentInChildren<DriverRigController>(true) : null;
         if (driverController == null || !driverController.staticSeatedPose || driverController.seatedClip == null)
-            errors.Add("Driver prefab must use a static authored Drive pose.");
+            errors.Add("Driver prefab must use a static authored Drive baseline; arms remain runtime-posed.");
+        if (driverController != null && driverController.hideHeadInCockpit && driverController.headRenderer != null)
+        {
+            Transform head = driverController.head;
+            if (head == null && driverPrefab != null)
+                head = driverPrefab.GetComponentsInChildren<Transform>(true)
+                    .FirstOrDefault(transform => transform.name.EndsWith("Head", StringComparison.OrdinalIgnoreCase));
+            if (!DriverRigController.IsHeadSpecificRenderer(head, driverController.headRenderer))
+                errors.Add("Driver cockpit head hiding must target a head-only renderer, never a joined whole-body renderer.");
+        }
 
         string[] vehiclePaths = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Resources/Vehicles" })
             .Select(AssetDatabase.GUIDToAssetPath).ToArray();

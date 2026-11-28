@@ -394,6 +394,18 @@ public class NetworkPlayerCar : NetworkBehaviour
         RaceProgress.Value = continuousProgress;
     }
 
+    public void StopAtFinish()
+    {
+        if (!IsServer || vehicle == null) return;
+        serverInput = default;
+        vehicle.SetInput(default);
+        vehicle.SetSimulationEnabled(false);
+        body.linearVelocity = Vector3.zero;
+        body.angularVelocity = Vector3.zero;
+        networkRigidbody.SetIsKinematic(true);
+        body.isKinematic = true;
+    }
+
     public void SetGridPhase(bool locked)
     {
         if (!IsServer)
@@ -478,7 +490,7 @@ public class NetworkPlayerCar : NetworkBehaviour
                 {
                     // Publish the order before Finished so clients never rank a finished car with order zero.
                     Finished.Value = true;
-                    serverInput = new NetworkDriveInput { Brake = 0.35f };
+                    StopAtFinish();
                 }
             }
         }

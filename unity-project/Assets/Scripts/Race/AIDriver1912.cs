@@ -18,7 +18,6 @@ public class AIDriver1912 : MonoBehaviour
 
     private const float StartProtectionMeters = 15f;
     private const float StartProtectionSeconds = 2.5f;
-    private const float LaneChangeRate = 0.85f;
     private const float MinimumFollowingGap = 2.2f;
     private const float ChassisGroundProbeDistance = 3f;
     private const float ChassisGroundContactDistance = 1.75f;
@@ -27,8 +26,9 @@ public class AIDriver1912 : MonoBehaviour
     // Recovery may move the physical pose backwards, never advance credited race progress.
     private static readonly float[] RecoveryProgressOffsets = { 0f, -4f, -8f, -12f };
 
-    private readonly Collider[] nearby = new Collider[64];
+    private readonly Collider[] nearby = new Collider[256];
     private readonly RaycastHit[] recoveryHits = new RaycastHit[32];
+    private readonly Dictionary<VehicleController1912, Collider[]> colliderCache = new Dictionary<VehicleController1912, Collider[]>();
     private readonly HashSet<VehicleController1912> perceivedVehicles = new HashSet<VehicleController1912>();
     private readonly List<PerceivedVehicle> perceived = new List<PerceivedVehicle>();
     private readonly Vector3[] satAxes = new Vector3[15];
@@ -82,6 +82,7 @@ public class AIDriver1912 : MonoBehaviour
     private float lastValidProgress;
     private float nearestDistance;
     private float laneTarget;
+    private float laneChangeSpeedLimitKmh = 108f;
     private int avoidanceSide;
     private float sideCommitment;
     private int checkpointFrameAvoidanceSide;
@@ -101,7 +102,7 @@ public class AIDriver1912 : MonoBehaviour
         // Keep older serialized masks safe after checkpoint frames move to their own layer.
         recoveryGroundMask = recoveryGroundMask.value & ~checkpointFrameMask.value;
         seed = Mathf.Abs(name.GetHashCode()) % 1000f;
-        skill = Mathf.Clamp(skill, 0.35f, 1f);
+        skill = Mathf.Clamp(skill, 0.35f, 0.94f);
         if (vehicle == null || track == null || track.track == null)
             return;
         body = vehicle.GetComponent<Rigidbody>();
@@ -227,19 +228,19 @@ public class AIDriver1912 : MonoBehaviour
         }
         UpdateLaneTarget(dt, traffic, checkpointFrame, startProtected);
 
-        float lookaheadMeters = Mathf.Clamp(9f + speed * 0.3f, 11f, 22f);
+        float lookaheadMeters = Mathf.Clamp(9f + speed * 0.3f + Mathf.Abs(laneTarget - laneOffset) * 1.8f, 11f, 28f);
         float targetProgress = continuousProgress + lookaheadMeters / Mathf.Max(1f, route.Length);
         Vector3 target = route.PointAt(targetProgress) + route.RightAt(targetProgress) * laneTarget;
         float steer = ComputePurePursuitSteer(target);
         float targetSpeed = ComputeTargetSpeed();
-        float releaseAge = race != null ? race.Elapsed - RaceManager.GridReleaseDelay(gridSlot) : StartProtectionSeconds;
-        float ramp = Mathf.Clamp01(releaseAge / 2.4f);
-        float throttleCap = Mathf.Lerp(0.22f, 1f, ramp);
+        float releaseAge = race != null ? race.Elapsed : StartProtectionSeconds;
+        float ramp = Mathf.Clamp01(releaseAge / 1.25f);
+        float throttleCap = Mathf.Lerp(0.45f, 1f, ramp);
         ApplySpeedTarget(steer, targetSpeed, throttleCap,
             Mathf.Max(traffic.brake, checkpointFrame.brake),
             Mathf.Min(traffic.safeSpeedMps, checkpointFrame.safeSpeedMps));
 
-        if (race != null && race.TrackData != null && continuousProgress >= GameManager.Instance.GetRaceLaps() + 0.002f)
+        if (race != null && race.TrackData != null && lastValidProgress >= GameManager.Instance.GetRaceLaps() + 0.002f)
             BeginFinished();
     }
 
@@ -371,7 +372,8 @@ public class AIDriver1912 : MonoBehaviour
         }
 
         float candidateLane = avoidanceSide != 0 ? LaneForSide(avoidanceSide) : laneTarget;
-        float laneChangeSeconds = Mathf.Abs(candidateLane - laneTarget) / LaneChangeRate + 0.4f;
+        float laneChangeRate = Mathf.Lerp(1.05f, 0.50f, Mathf.Clamp01(vehicle.PlanarSpeedMps / 32f));
+        float laneChangeSeconds = Mathf.Abs(candidateLane - laneTarget) / laneChangeRate + 0.4f;
         bool enoughTimeToPass = result.side != 0 &&
             (primary.closingSpeed <= 0.1f || bumperGap > MinimumFollowingGap + primary.closingSpeed * laneChangeSeconds + 1.5f);
         if ((result.side == 0 || !enoughTimeToPass) && bumperGap < 14f)
@@ -517,7 +519,12 @@ public class AIDriver1912 : MonoBehaviour
         else
             desiredLane = avoidanceSide != 0 ? LaneForSide(avoidanceSide) : laneOffset;
         desiredLane = Mathf.Clamp(desiredLane, -RoadLaneLimit(), RoadLaneLimit());
-        laneTarget = Mathf.MoveTowards(laneTarget, desiredLane, dt * LaneChangeRate);
+        float lateralChange = Mathf.Abs(desiredLane - laneTarget);
+        laneChangeSpeedLimitKmh = lateralChange > 0.65f
+            ? Mathf.Lerp(78f, 52f, Mathf.Clamp01(lateralChange / 3f))
+            : 108f;
+        float laneChangeRate = Mathf.Lerp(1.05f, 0.50f, Mathf.Clamp01(vehicle.PlanarSpeedMps / 32f));
+        laneTarget = Mathf.MoveTowards(laneTarget, desiredLane, dt * laneChangeRate);
     }
 
     private void UpdateCheckpointFrameAvoidance(float dt, CheckpointFrameInfo checkpointFrame)
@@ -543,7 +550,7 @@ public class AIDriver1912 : MonoBehaviour
         float powerToMass = vehicle.engineTorque / Mathf.Max(100f, vehicle.mass);
         float capability = Mathf.Clamp(powerToMass / 0.25f, 0.7f, 1.25f);
         float targetSpeedMps = Mathf.Lerp(58f, 102f, skill) * capability / 3.6f;
-        float maxSteerRadians = Mathf.Max(1f, vehicle.maxSteerAngle) * Mathf.Deg2Rad;
+        targetSpeedMps = Mathf.Min(targetSpeedMps, laneChangeSpeedLimitKmh / 3.6f);
 
         for (int i = 0; i <= 4; i++)
         {
@@ -552,16 +559,17 @@ public class AIDriver1912 : MonoBehaviour
             float curvature = route.Curvature(sampleProgress, Mathf.Max(8f, lookaheadMeters * 0.55f));
             float curvatureForSpeed = Mathf.Max(0.00005f, curvature);
             float cornerSpeed = Mathf.Sqrt(lateralAcceleration / curvatureForSpeed);
+            float effectiveMaxSteerRadians = Mathf.Max(1f, vehicle.maxSteerAngle / (1f + speedMps * 0.028f)) * Mathf.Deg2Rad;
             float requiredSteer = Mathf.Atan(wheelbase * curvatureForSpeed);
-            if (requiredSteer >= maxSteerRadians)
+            if (requiredSteer >= effectiveMaxSteerRadians)
                 cornerSpeed = 0f;
             else
-                cornerSpeed = Mathf.Min(cornerSpeed, Mathf.Max(0f, (maxSteerRadians / requiredSteer - 1f) / 0.028f));
+                cornerSpeed = Mathf.Min(cornerSpeed, Mathf.Max(0f, (effectiveMaxSteerRadians / requiredSteer - 1f) / 0.028f));
 
             // SteeringVisualAngle is the controller's filtered, speed-reduced wheel angle.
             if (distance < 0.1f && Mathf.Abs(vehicle.SteeringVisualAngle) > 2f && Mathf.Abs(vehicle.CurrentInput.steer) > 0.85f)
             {
-                float actualAngle = Mathf.Min(Mathf.Abs(vehicle.SteeringVisualAngle), maxSteerRadians) * Mathf.Deg2Rad;
+                float actualAngle = Mathf.Min(Mathf.Abs(vehicle.SteeringVisualAngle), effectiveMaxSteerRadians * Mathf.Rad2Deg) * Mathf.Deg2Rad;
                 float actualCurvatureCapacity = Mathf.Tan(actualAngle) / Mathf.Max(1f, wheelbase);
                 cornerSpeed = Mathf.Min(cornerSpeed, Mathf.Sqrt(lateralAcceleration / Mathf.Max(0.00005f, actualCurvatureCapacity)));
             }
@@ -613,8 +621,8 @@ public class AIDriver1912 : MonoBehaviour
         Vector3 localTarget = body.transform.InverseTransformPoint(target);
         float purePursuitAngle = Mathf.Atan2(2f * wheelbase * localTarget.x,
             Mathf.Max(0.1f, localTarget.x * localTarget.x + localTarget.z * localTarget.z));
-        float speedReducedMaxAngle = vehicle.maxSteerAngle / (1f + vehicle.PlanarSpeedMps * 0.028f);
-        return Mathf.Clamp(purePursuitAngle / Mathf.Max(0.01f, speedReducedMaxAngle * Mathf.Deg2Rad), -1f, 1f);
+        float maximumSteerRadians = Mathf.Max(1f, vehicle.maxSteerAngle) * Mathf.Deg2Rad;
+        return Mathf.Clamp(purePursuitAngle / maximumSteerRadians, -1f, 1f);
     }
 
     private void BeginFinished()
@@ -713,9 +721,9 @@ public class AIDriver1912 : MonoBehaviour
         settleTimer = 0.65f;
         settlePosition = position;
         settleRotation = rotation;
-        body.isKinematic = true;
         body.linearVelocity = Vector3.zero;
         body.angularVelocity = Vector3.zero;
+        body.isKinematic = true;
         vehicle.SetSimulationEnabled(false);
         vehicle.SetInput(default);
         vehicle.PlaceAt(position, rotation);
@@ -913,7 +921,7 @@ public class AIDriver1912 : MonoBehaviour
         Vector3 minimum = Vector3.positiveInfinity;
         Vector3 maximum = Vector3.negativeInfinity;
         bool found = false;
-        foreach (Collider collider in target.GetComponentsInChildren<Collider>())
+        foreach (Collider collider in GetColliders(target))
         {
             if (collider == null || !collider.enabled || collider.isTrigger)
                 continue;
@@ -952,10 +960,20 @@ public class AIDriver1912 : MonoBehaviour
         return lowest;
     }
 
+    private Collider[] GetColliders(VehicleController1912 target)
+    {
+        if (colliderCache.TryGetValue(target, out Collider[] cached)) return cached;
+        var colliders = new System.Collections.Generic.List<Collider>();
+        target.GetComponentsInChildren<Collider>(true, colliders);
+        Collider[] result = colliders.ToArray();
+        colliderCache[target] = result;
+        return result;
+    }
+
     private float EstimateHalfWidth(VehicleController1912 target, Vector3 right)
     {
         float halfWidth = 0.75f;
-        foreach (Collider collider in target.GetComponentsInChildren<Collider>())
+        foreach (Collider collider in GetColliders(target))
         {
             if (collider == null || !collider.enabled || collider.isTrigger)
                 continue;
@@ -969,7 +987,7 @@ public class AIDriver1912 : MonoBehaviour
     private float EstimateHalfLength(VehicleController1912 target, Vector3 forward)
     {
         float halfLength = 2f;
-        foreach (Collider collider in target.GetComponentsInChildren<Collider>())
+        foreach (Collider collider in GetColliders(target))
         {
             if (collider == null || !collider.enabled || collider.isTrigger)
                 continue;

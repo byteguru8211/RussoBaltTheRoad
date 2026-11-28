@@ -3242,6 +3242,14 @@ PrefabInstance:
       propertyPath: seatAnchor
       value: 
       objectReference: {fileID: 3616057917488378121}
+    - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+      propertyPath: seatedClip
+      value: 
+      objectReference: {fileID: 6485775451280033829, guid: 255f552ab376fb74b9730096981d55f0, type: 3}
+    - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+      propertyPath: hideHeadInCockpit
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5162372504467369520, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.72

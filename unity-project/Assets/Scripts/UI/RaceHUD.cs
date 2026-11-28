@@ -10,6 +10,7 @@ public class RaceHUD : MonoBehaviour
     private Canvas canvas;
     private float standingsTimer;
     private float controlsTimer;
+    private float hudRefreshTimer;
     private RaceManager.RaceState lastPhase = (RaceManager.RaceState)(-1);
     private Text trackText;
     private Text lapText;
@@ -42,7 +43,7 @@ public class RaceHUD : MonoBehaviour
     private readonly Text[] standingGaps = new Text[7];
     private readonly Text[] standingPlaces = new Text[7];
     private readonly Image[] standingRows = new Image[7];
-    private readonly string[] raceplayObjects = { "Standings", "MinimapCard", "StatusPanel", "Instruments", "Roadbook", "Repair", "Controls" };
+    private readonly string[] raceplayObjects = { "Standings", "MinimapCard", "StatusPanel", "Instruments", "BoostPanel", "Roadbook", "Repair", "Controls" };
 
     public static RaceHUD Create(RaceManager manager)
     {
@@ -139,8 +140,10 @@ public class RaceHUD : MonoBehaviour
         speedGauge.SetRange(0f, 180f);
         speedText = UIUtils.Text(canvas.transform, "Speed", "0", 64, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.74f, 0.265f), new Vector2(0.93f, 0.35f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
         UIUtils.Text(canvas.transform, "SpeedUnit", "КМ/Ч", 14, UITheme.Muted, TextAnchor.MiddleCenter, new Vector2(0.74f, 0.225f), new Vector2(0.93f, 0.265f), Vector2.zero, Vector2.zero);
-        boostText = UIUtils.Text(canvas.transform, "Boost", "УСИЛЕНИЕ · N 100%", 10, UITheme.Brass, TextAnchor.MiddleCenter, new Vector2(0.74f, 0.202f), new Vector2(0.94f, 0.224f), Vector2.zero, Vector2.zero);
-        boostBar = Bar(canvas.transform, "BoostBar", new Vector2(0.74f, 0.195f), new Vector2(0.94f, 0.199f), UITheme.Success);
+        Image boostPanel = UIUtils.Card(canvas.transform, "BoostPanel", UITheme.HudDark, new Vector2(0.70f, 0.432f), new Vector2(0.97f, 0.465f), Vector2.zero, Vector2.zero);
+        boostPanel.raycastTarget = false;
+        boostText = UIUtils.Text(boostPanel.transform, "Boost", "УСИЛЕНИЕ · N 100%", 11, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.025f, 0.50f), new Vector2(0.975f, 0.95f), Vector2.zero, Vector2.zero);
+        boostBar = Bar(boostPanel.transform, "BoostBar", new Vector2(0.025f, 0.12f), new Vector2(0.975f, 0.28f), UITheme.Success);
         gearText = UIUtils.Text(canvas.transform, "Gear", "1", 42, UITheme.Brass, TextAnchor.MiddleCenter, new Vector2(0.675f, 0.075f), new Vector2(0.775f, 0.15f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
         UIUtils.Text(canvas.transform, "GearLabel", "ПЕРЕДАЧА", 10, UITheme.Muted, TextAnchor.MiddleCenter, new Vector2(0.675f, 0.062f), new Vector2(0.775f, 0.088f), Vector2.zero, Vector2.zero);
         RectTransform rpmRect = UIUtils.Rect(canvas.transform, "RPMGauge", new Vector2(0.79f, 0.065f), new Vector2(0.965f, 0.19f), Vector2.zero, Vector2.zero);
@@ -177,35 +180,45 @@ public class RaceHUD : MonoBehaviour
     {
         if (race == null) return;
         UpdatePhaseVisibility();
-        int laps = Mathf.Max(1, GameManager.Instance.GetRaceLaps());
-        int lap = Mathf.Clamp(race.CompletedLaps + 1, 1, laps);
-        lapText.text = GameManager.Instance.SelectedRaceType == RaceType.Checkpoint ? "МАРШРУТ" : $"КРУГ {lap}/{laps}";
-        positionText.text = $"{race.CurrentPosition}/{Mathf.Max(1, race.RacersCount)}";
-        timeText.text = FormatTime(race.Elapsed);
-        float best = GameManager.Instance.GetBestTime(race.TrackData.id);
-        bestText.text = best > 0f ? $"ЛУЧШЕЕ  {FormatTime(best)}" : "ЛУЧШЕЕ  —:—.—";
-        deltaText.text = best > 0f && race.State == RaceManager.RaceState.Racing ? $"{(race.Elapsed - best >= 0f ? "+" : "−")}{FormatTime(Mathf.Abs(race.Elapsed - best))}" : "";
-        deltaText.color = best > 0f && race.Elapsed <= best ? UITheme.Success : UITheme.Brass;
-        int checkpointCount = Mathf.Max(1, race.TrackBuilder != null ? race.TrackBuilder.checkpointCount : 12);
-        int checkpointNumber = race.CheckpointIndex >= checkpointCount ? checkpointCount : Mathf.Clamp(race.CheckpointIndex, 1, checkpointCount);
-        checkpointText.text = $"КОНТРОЛЬ {checkpointNumber}/{checkpointCount}";
-        roadbookText.text = race.NextInstruction;
+        hudRefreshTimer -= Time.unscaledDeltaTime;
+        bool refreshText = hudRefreshTimer <= 0f;
+        if (refreshText) hudRefreshTimer = 0.05f;
 
         VehicleController1912 vehicle = race.Player;
+        float shownSpeed = vehicle != null ? Mathf.Abs(vehicle.SpeedKmh) : 0f;
+        if (refreshText)
+        {
+            int laps = Mathf.Max(1, GameManager.Instance.GetRaceLaps());
+            int lap = Mathf.Clamp(race.CompletedLaps + 1, 1, laps);
+            lapText.text = GameManager.Instance.SelectedRaceType == RaceType.Checkpoint ? "МАРШРУТ" : $"КРУГ {lap}/{laps}";
+            positionText.text = $"{race.CurrentPosition}/{Mathf.Max(1, race.RacersCount)}";
+            timeText.text = FormatTime(race.Elapsed);
+            float best = GameManager.Instance.GetBestTime(race.TrackData.id);
+            bestText.text = best > 0f ? $"ЛУЧШЕЕ  {FormatTime(best)}" : "ЛУЧШЕЕ  —:—.—";
+            deltaText.text = best > 0f && race.State == RaceManager.RaceState.Racing ? $"{(race.Elapsed - best >= 0f ? "+" : "−")}{FormatTime(Mathf.Abs(race.Elapsed - best))}" : "";
+            deltaText.color = best > 0f && race.Elapsed <= best ? UITheme.Success : UITheme.Brass;
+            int checkpointCount = Mathf.Max(1, race.TrackBuilder != null ? race.TrackBuilder.checkpointCount : 12);
+            int checkpointNumber = race.CheckpointIndex >= checkpointCount ? checkpointCount : Mathf.Clamp(race.CheckpointIndex, 1, checkpointCount);
+            checkpointText.text = $"КОНТРОЛЬ {checkpointNumber}/{checkpointCount}";
+            roadbookText.text = race.NextInstruction;
+        }
+
         if (vehicle != null)
         {
-            float shownSpeed = Mathf.Abs(vehicle.SpeedKmh);
-            speedText.text = Mathf.RoundToInt(shownSpeed).ToString();
-            gearText.text = vehicle.Reverse ? "R" : vehicle.gear.ToString();
-            rpmText.text = $"{Mathf.RoundToInt(vehicle.rpm)} rpm";
-            engineText.text = vehicle.handCrankTimer > 0f ? "Двигатель · ПРОКРУТКА" : vehicle.engineRunning ? "Двигатель · РАБОТАЕТ" : "Двигатель · ЗАГЛУШЕН";
-            engineText.color = vehicle.handCrankTimer > 0f ? UITheme.Brass : vehicle.engineRunning ? UITheme.Success : UITheme.Danger;
-            tempText.text = $"Температура {Mathf.RoundToInt(vehicle.temperature)}°";
-            damageText.text = $"Повреждения {Mathf.RoundToInt(vehicle.damage)}%";
+            if (refreshText)
+            {
+                speedText.text = Mathf.RoundToInt(shownSpeed).ToString();
+                gearText.text = vehicle.Reverse ? "R" : vehicle.gear.ToString();
+                rpmText.text = $"{Mathf.RoundToInt(vehicle.rpm)} rpm";
+                engineText.text = vehicle.handCrankTimer > 0f ? "Двигатель · ПРОКРУТКА" : vehicle.engineRunning ? "Двигатель · РАБОТАЕТ" : "Двигатель · ЗАГЛУШЕН";
+                engineText.color = vehicle.handCrankTimer > 0f ? UITheme.Brass : vehicle.engineRunning ? UITheme.Success : UITheme.Danger;
+                tempText.text = $"Температура {Mathf.RoundToInt(vehicle.temperature)}°";
+                damageText.text = $"Повреждения {Mathf.RoundToInt(vehicle.damage)}%";
+                boostText.text = $"УСИЛЕНИЕ · N {Mathf.RoundToInt(vehicle.BoostCharge * 100f)}%";
+                boostText.color = vehicle.BoostActive ? UITheme.Success : UITheme.Brass;
+            }
             speedGauge.SetValue(shownSpeed);
             rpmGauge.SetValue(vehicle.rpm);
-            boostText.text = $"УСИЛЕНИЕ · N {Mathf.RoundToInt(vehicle.BoostCharge * 100f)}%";
-            boostText.color = vehicle.BoostActive ? UITheme.Success : UITheme.Brass;
             boostBar.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(vehicle.BoostCharge), 1f);
             boostBar.color = vehicle.BoostActive ? UITheme.Success : UITheme.Brass;
             tempBar.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(vehicle.temperature / 120f), 1f);

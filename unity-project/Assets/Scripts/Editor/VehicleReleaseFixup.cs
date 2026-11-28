@@ -17,7 +17,6 @@ public static class VehicleReleaseFixup
         public Vector3 cockpitLook;
         public float orbit;
         public bool singleRightExhaust;
-        public Vector3 singleExhaustPosition;
     }
 
     private static readonly Mount RussoBalt = new Mount
@@ -26,7 +25,7 @@ public static class VehicleReleaseFixup
         chase = new Vector3(0f, 2.65f, -6.5f), chaseLook = new Vector3(0f, 0.95f, 2.1f),
         hood = new Vector3(0.31f, 1.58f, 0.62f), hoodLook = new Vector3(0.31f, 1.36f, 14f),
         cockpit = new Vector3(0.27f, 1.55f, 0.10f), cockpitLook = new Vector3(0.27f, 1.38f, 15f), orbit = 7.6f,
-        singleRightExhaust = true, singleExhaustPosition = new Vector3(0.70f, 0.35f, -1.82f)
+        singleRightExhaust = true
     };
 
     private static readonly Mount Benz = new Mount
@@ -150,9 +149,7 @@ public static class VehicleReleaseFixup
                 Transform legacyLeft = FindContains(root.transform, "ExhaustSmoke_Left");
                 if (legacyLeft != null)
                     Object.DestroyImmediate(legacyLeft.gameObject);
-                effects.rightExhaustSocket = EnsureSocket(root.transform, "ExhaustSmoke_Right", mount.singleExhaustPosition);
-                effects.rightExhaustSocket.localPosition = mount.singleExhaustPosition;
-                effects.rightExhaustSocket.localRotation = Quaternion.identity;
+                effects.rightExhaustSocket = EnsureSocket(root.transform, "ExhaustSmoke_Right", new Vector3(0.70f, 0.35f, rear));
             }
             else
             {
@@ -170,7 +167,7 @@ public static class VehicleReleaseFixup
         driver.staticSeatedPose = true;
         if (seatedClip != null) driver.seatedClip = seatedClip;
         driver.useSeatAnchor = true;
-        driver.hideHeadInCockpit = true;
+        driver.hideHeadInCockpit = false;
         driver.leftGripLocal = new Vector3(-0.22f, 0f, 0f);
         driver.rightGripLocal = new Vector3(0.22f, 0f, 0f);
         driver.leftElbowPoleLocal = new Vector3(-0.85f, -0.3f, 0.2f);
@@ -185,17 +182,9 @@ public static class VehicleReleaseFixup
         driver.rightKneeTarget = null;
         driver.leftFootTarget = null;
         driver.rightFootTarget = null;
-        Transform head = FindContains(driver.transform, "Head");
-        if (head != null)
-        {
-            driver.headRenderer = head.GetComponent<Renderer>();
-            if (driver.headRenderer == null) driver.headRenderer = head.GetComponentInChildren<Renderer>(true);
-        }
-        if (driver.headRenderer == null)
-        {
-            foreach (Renderer renderer in driver.GetComponentsInChildren<Renderer>(true))
-                if (renderer is SkinnedMeshRenderer) { driver.headRenderer = renderer; break; }
-        }
+        if (driver.head == null)
+            driver.head = FindContains(driver.transform, "Head");
+        driver.headRenderer = DriverRigController.FindHeadSpecificRenderer(driver.head);
         if (driver.vehicle == null) driver.vehicle = root.GetComponent<VehicleController1912>();
         if (driver.seatAnchor == null) driver.seatAnchor = FindContains(root, "RB_DriverSeat");
     }

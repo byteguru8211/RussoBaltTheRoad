@@ -44,6 +44,7 @@ public class DriverRigController : MonoBehaviour
     [Header("Vehicle anchors")]
     public Transform seatAnchor;
     public Transform steeringWheel;
+    public Transform steeringWheelRim;
     public Transform gearLever;
     public bool useSeatAnchor = true;
 
@@ -75,7 +76,7 @@ public class DriverRigController : MonoBehaviour
 
     [Header("First-person head")]
     public Renderer headRenderer;
-    public bool hideHeadInCockpit = true;
+    public bool hideHeadInCockpit = false;
 
     private Quaternion pelvisRest;
     private Quaternion spineRest;
@@ -102,7 +103,6 @@ public class DriverRigController : MonoBehaviour
     private void Awake()
     {
         Rebind();
-        ApplyStaticSeatedPose();
         lastGear = vehicle != null ? vehicle.gear : 0;
         previousVelocity = Vector3.zero;
         if (vehicle != null)
@@ -178,6 +178,15 @@ public class DriverRigController : MonoBehaviour
             Dictionary<string, Transform> vehicleParts = BuildTransformMap(vehicle.transform);
             if (steeringWheel == null)
                 steeringWheel = FindContains(vehicleParts, "SteeringWheel_Pivot") ?? vehicle.steeringWheelVisual;
+            if (steeringWheelRim == null && steeringWheel != null)
+            {
+                foreach (Transform child in steeringWheel.GetComponentsInChildren<Transform>(true))
+                {
+                    if (child.name.IndexOf("Rim", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    steeringWheelRim = child;
+                    break;
+                }
+            }
             if (gearLever == null)
                 gearLever = FindContains(vehicleParts, "GearLever_Pivot");
             if (seatAnchor == null)
@@ -196,12 +205,19 @@ public class DriverRigController : MonoBehaviour
             }
         }
 
-        if (headRenderer == null && head != null)
-        {
-            headRenderer = head.GetComponent<Renderer>();
-            if (headRenderer == null) headRenderer = head.GetComponentInChildren<Renderer>(true);
-        }
+        if (headRenderer != null && !IsHeadSpecificRenderer(head, headRenderer))
+            headRenderer = null;
+        if (headRenderer == null)
+            headRenderer = FindHeadSpecificRenderer(head);
 
+        // The Drive clip is the seated baseline. Cache body/gear rest rotations only after sampling it.
+        ApplyStaticSeatedPose();
+        CacheRestPose();
+        handPositionsInitialized = false;
+    }
+
+    private void CacheRestPose()
+    {
         if (pelvis != null) pelvisRest = pelvis.localRotation;
         if (spine != null) spineRest = spine.localRotation;
         if (chest != null) chestRest = chest.localRotation;
@@ -210,7 +226,6 @@ public class DriverRigController : MonoBehaviour
         if (leftClavicle != null) leftClavicleRest = leftClavicle.localRotation;
         if (rightClavicle != null) rightClavicleRest = rightClavicle.localRotation;
         if (gearLever != null) gearLeverRest = gearLever.localRotation;
-        handPositionsInitialized = false;
     }
 
     private void LateUpdate()
@@ -218,8 +233,6 @@ public class DriverRigController : MonoBehaviour
         if (vehicle == null)
             return;
         UpdateHeadVisibility();
-        if (staticSeatedPose)
-            return;
 
         float deltaTime = Mathf.Max(0.0001f, Time.unscaledDeltaTime);
         float steer = input != null ? input.SteeringVisualAngle : vehicle.frontLeft != null ? vehicle.frontLeft.steerAngle : 0f;
@@ -234,9 +247,19 @@ public class DriverRigController : MonoBehaviour
         }
         shiftTimer = Mathf.Max(0f, shiftTimer - deltaTime);
 
-        ApplyBodyMotion(deltaTime, steerNormalized, speedRatio);
-        if (CanPoseLegs)
-            ApplySeatedLegs();
+        if (!staticSeatedPose)
+        {
+            ApplyBodyMotion(deltaTime, steerNormalized, speedRatio);
+            if (CanPoseLegs)
+                ApplySeatedLegs();
+        }
+        else
+        {
+            // Static mode preserves the sampled body/leg pose and avoids a stale acceleration spike if disabled.
+            Rigidbody body = vehicle.GetComponent<Rigidbody>();
+            if (body != null)
+                previousVelocity = body.linearVelocity;
+        }
         if (CanPoseArms && (steeringWheel != null || (leftHandTarget != null && rightHandTarget != null)))
             ApplyArms(deltaTime, steerNormalized, speedRatio);
         ApplyGearLever(deltaTime);
@@ -295,18 +318,27 @@ public class DriverRigController : MonoBehaviour
 
     private void ApplyArms(float deltaTime, float steer, float speedRatio)
     {
+        Transform gripReference = steeringWheelRim != null ? steeringWheelRim : steeringWheel;
+        Vector3 gripNormal = gripReference.forward.normalized;
+        Vector3 toChest = chest != null ? chest.position - gripReference.position : vehicle.transform.position - gripReference.position;
+        if (Vector3.Dot(gripNormal, toChest) < 0f) gripNormal = -gripNormal;
+        Vector3 gripRight = vehicle != null ? vehicle.transform.right.normalized : gripReference.right.normalized;
+        gripRight -= gripNormal * Vector3.Dot(gripRight, gripNormal);
+        if (gripRight.sqrMagnitude < 0.0001f) gripRight = gripReference.right.normalized;
+        else gripRight.Normalize();
+        if (vehicle != null && Vector3.Dot(gripRight, vehicle.transform.right) < 0f) gripRight = -gripRight;
         Vector3 leftTarget = leftHandTarget != null
             ? leftHandTarget.position
-            : steeringWheel.TransformPoint(leftGripLocal);
+            : gripReference.position + gripRight * leftGripLocal.x + gripReference.up.normalized * leftGripLocal.y + gripNormal * 0.12f;
         Vector3 rightTarget = rightHandTarget != null
             ? rightHandTarget.position
-            : steeringWheel.TransformPoint(rightGripLocal);
+            : gripReference.position + gripRight * rightGripLocal.x + gripReference.up.normalized * rightGripLocal.y + gripNormal * 0.12f;
 
         if (gearLever != null && shiftTimer > 0f)
         {
             float progress = 1f - shiftTimer / Mathf.Max(0.001f, shiftDuration);
             float reach = Mathf.Sin(progress * Mathf.PI);
-            rightTarget = Vector3.Lerp(rightTarget, gearLever.TransformPoint(gearGripLocal), reach);
+            rightTarget = Vector3.Lerp(rightTarget, MeterOffset(gearLever, gearGripLocal), reach);
         }
 
         float response = 1f - Mathf.Exp(-armResponse * deltaTime);
@@ -318,8 +350,9 @@ public class DriverRigController : MonoBehaviour
         }
         leftHandPosition = Vector3.Lerp(leftHandPosition, leftTarget, response);
         rightHandPosition = Vector3.Lerp(rightHandPosition, rightTarget, response);
-        Vector3 leftPole = chest != null ? chest.TransformDirection(leftElbowPoleLocal) + chest.position : vehicle.transform.TransformPoint(leftElbowPoleLocal);
-        Vector3 rightPole = chest != null ? chest.TransformDirection(rightElbowPoleLocal) + chest.position : vehicle.transform.TransformPoint(rightElbowPoleLocal);
+        Transform poleReference = chest != null ? chest : vehicle.transform;
+        Vector3 leftPole = MeterOffset(poleReference, leftElbowPoleLocal);
+        Vector3 rightPole = MeterOffset(poleReference, rightElbowPoleLocal);
 
         SolveTwoBone(leftUpperArm, leftForearm, leftHand, leftHandPosition, leftPole);
         SolveTwoBone(rightUpperArm, rightForearm, rightHand, rightHandPosition, rightPole);
@@ -331,6 +364,17 @@ public class DriverRigController : MonoBehaviour
             leftClavicle.localRotation = Quaternion.Slerp(leftClavicle.localRotation, leftClavicleRest * Quaternion.Euler(0f, 0f, -steer * 1.2f - speedRatio * 1.5f), response);
         if (rightClavicle != null)
             rightClavicle.localRotation = Quaternion.Slerp(rightClavicle.localRotation, rightClavicleRest * Quaternion.Euler(0f, 0f, steer * 1.2f - speedRatio * 1.5f), response);
+    }
+
+    private static Vector3 MeterOffset(Transform reference, Vector3 localOffset)
+    {
+        if (reference == null)
+            return localOffset;
+        // These offsets are authored in meters. TransformPoint/TransformDirection would inherit model scale.
+        return reference.position
+            + reference.right.normalized * localOffset.x
+            + reference.up.normalized * localOffset.y
+            + reference.forward.normalized * localOffset.z;
     }
 
     private void SolveTwoBone(Transform upper, Transform lower, Transform end, Vector3 target, Vector3 pole)
@@ -359,9 +403,12 @@ public class DriverRigController : MonoBehaviour
         if (bone == null || worldDirection.sqrMagnitude < 0.000001f)
             return;
         Vector3 axis = boneAxis.sqrMagnitude > 0.0001f ? boneAxis.normalized : Vector3.up;
-        Quaternion desiredWorldRotation = Quaternion.FromToRotation(axis, worldDirection.normalized) * bone.rotation;
-        Quaternion parentRotation = bone.parent != null ? bone.parent.rotation : Quaternion.identity;
-        bone.rotation = Quaternion.Inverse(parentRotation) * desiredWorldRotation;
+        Transform tip = bone.childCount > 0 ? bone.GetChild(0) : null;
+        Vector3 currentDirection = tip != null ? tip.position - bone.position : bone.rotation * axis;
+        if (currentDirection.sqrMagnitude < 0.000001f)
+            currentDirection = bone.rotation * axis;
+        Quaternion delta = Quaternion.FromToRotation(currentDirection.normalized, worldDirection.normalized);
+        bone.rotation = delta * bone.rotation;
     }
 
     private void ApplyGearLever(float deltaTime)
@@ -376,7 +423,7 @@ public class DriverRigController : MonoBehaviour
 
     private void UpdateHeadVisibility()
     {
-        if (headRenderer == null)
+        if (!IsHeadSpecificRenderer(head, headRenderer))
             return;
         if (viewCamera == null) viewCamera = FindAnyObjectByType<CameraController1912>();
         bool hidden = hideHeadInCockpit && viewCamera != null && viewCamera.CurrentMode == CameraMode.Cockpit;
@@ -386,8 +433,62 @@ public class DriverRigController : MonoBehaviour
 
     private void OnDisable()
     {
-        if (headRenderer != null)
+        if (IsHeadSpecificRenderer(head, headRenderer))
             headRenderer.enabled = true;
+    }
+
+    public static Renderer FindHeadSpecificRenderer(Transform head)
+    {
+        if (head == null)
+            return null;
+        foreach (Renderer renderer in head.GetComponentsInChildren<Renderer>(true))
+        {
+            if (IsHeadSpecificRenderer(head, renderer))
+                return renderer;
+        }
+        return null;
+    }
+
+    public static bool IsHeadSpecificRenderer(Transform head, Renderer renderer)
+    {
+        if (head == null || renderer == null)
+            return false;
+        Transform rendererTransform = renderer.transform;
+        if (rendererTransform != head && !rendererTransform.IsChildOf(head))
+            return false;
+
+        Mesh mesh = null;
+        if (renderer is MeshRenderer meshRenderer)
+        {
+            MeshFilter filter = meshRenderer.GetComponent<MeshFilter>();
+            if (filter != null)
+                mesh = filter.sharedMesh;
+        }
+        else if (renderer is SkinnedMeshRenderer skinnedRenderer)
+        {
+            mesh = skinnedRenderer.sharedMesh;
+        }
+
+        string objectName = rendererTransform.name.ToLowerInvariant();
+        string meshName = mesh != null ? mesh.name.ToLowerInvariant() : string.Empty;
+        string identifiers = objectName + " " + meshName;
+        if (identifiers.Contains("body") || identifiers.Contains("driver") || identifiers.Contains("character")
+            || identifiers.Contains("merged") || identifiers.Contains("whole"))
+            return false;
+        if (!identifiers.Contains("head") && !identifiers.Contains("face"))
+            return false;
+
+        // A joined body skin can sit on the head bone. Its non-head bones prove it is not safe to hide.
+        if (renderer is SkinnedMeshRenderer skinned && skinned.bones != null)
+        {
+            foreach (Transform bone in skinned.bones)
+            {
+                if (bone == null || bone == head || bone.IsChildOf(head))
+                    continue;
+                return false;
+            }
+        }
+        return true;
     }
 
     private Transform ResolveBone(Transform assigned, Dictionary<string, Transform> bones, string exactName, string alias, HumanBodyBones humanBone)

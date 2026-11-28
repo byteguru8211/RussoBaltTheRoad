@@ -33,6 +33,7 @@ public class LobbyManager : NetworkBehaviour
     public NetworkVariable<double> RaceStartServerTime = new NetworkVariable<double>(0d);
     public NetworkVariable<FixedString32Bytes> TrackId = new NetworkVariable<FixedString32Bytes>(new FixedString32Bytes("winter_departure"), NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<int> RaceType = new NetworkVariable<int>((int)global::RaceType.Circuit, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+    public NetworkVariable<int> RaceLaps = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     private readonly HashSet<ulong> raceReadyClients = new HashSet<ulong>();
 
@@ -46,6 +47,7 @@ public class LobbyManager : NetworkBehaviour
             {
                 TrackId.Value = new FixedString32Bytes(GameManager.Instance.SelectedTrackId);
                 RaceType.Value = (int)GameManager.Instance.SelectedRaceType;
+                RaceLaps.Value = GameManager.Instance.GetRaceLaps();
             }
             RefreshRoster();
         }
@@ -96,6 +98,7 @@ public class LobbyManager : NetworkBehaviour
             return;
         TrackId.Value = new FixedString32Bytes(GameManager.Instance.SelectedTrackId);
         RaceType.Value = (int)GameManager.Instance.SelectedRaceType;
+        RaceLaps.Value = GameManager.Instance.GetRaceLaps();
         RaceStarted.Value = true;
         // The server assigns this only after every peer has built its track and placed its cars.
         RaceStartServerTime.Value = 0d;

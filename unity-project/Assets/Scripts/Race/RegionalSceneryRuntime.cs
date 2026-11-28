@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -11,8 +12,8 @@ public static class RegionalSceneryRuntime
         GameObject instance = Object.Instantiate(prefab, position, rotation * importedRotation, parent);
         instance.name = assetName;
         instance.transform.localScale = prefab.transform.localScale * scale;
-        ConfigureColliders(instance, assetName);
         ConfigureLods(instance, assetName);
+        ConfigureColliders(instance, assetName);
         return instance;
     }
 
@@ -46,23 +47,24 @@ public static class RegionalSceneryRuntime
 
     private static void ConfigureColliders(GameObject instance, string assetName)
     {
+        HashSet<MeshRenderer> collisionRenderers = new HashSet<MeshRenderer>(TrackSceneryBuilder.GetCollisionRenderers(instance));
         if (assetName.StartsWith("Building_") || assetName == "Prop_Race_Grandstand_01" || assetName == "Prop_Roadside_Shrine_01")
         {
-            AddBoundsCollider(instance);
+            AddBoundsCollider(instance, collisionRenderers);
             return;
         }
         if (assetName == "Prop_Alpine_Cliff_01")
         {
             foreach (Transform child in instance.transform)
             {
-                if (child.name.StartsWith("Cliff_Mass_")) AddBoundsCollider(child.gameObject);
+                if (child.name.StartsWith("Cliff_Mass_")) AddBoundsCollider(child.gameObject, collisionRenderers);
             }
             return;
         }
         if (assetName == "Prop_Mediterranean_Cypress_01")
         {
             Transform trunk = instance.transform.Find("Cypress_Trunk");
-            if (trunk != null) AddBoundsCollider(trunk.gameObject);
+            if (trunk != null) AddBoundsCollider(trunk.gameObject, collisionRenderers);
             return;
         }
         if (assetName == "Prop_Stone_Bridge_01")
@@ -70,38 +72,17 @@ public static class RegionalSceneryRuntime
             foreach (Transform child in instance.transform)
             {
                 if (child.name.StartsWith("Bridge_Pier_") || child.name == "Bridge_Deck")
-                    AddBoundsCollider(child.gameObject);
+                    AddBoundsCollider(child.gameObject, collisionRenderers);
             }
         }
     }
 
-    private static void AddBoundsCollider(GameObject target)
+    private static void AddBoundsCollider(GameObject target, HashSet<MeshRenderer> collisionRenderers)
     {
-        MeshRenderer[] renderers = target.GetComponentsInChildren<MeshRenderer>();
-        if (renderers.Length == 0) return;
-        Bounds localBounds = new Bounds();
-        bool initialized = false;
-        foreach (MeshRenderer renderer in renderers)
-        {
-            Bounds world = renderer.bounds;
-            for (int corner = 0; corner < 8; corner++)
-            {
-                Vector3 worldCorner = world.center + Vector3.Scale(world.extents, new Vector3(
-                    (corner & 1) == 0 ? -1f : 1f,
-                    (corner & 2) == 0 ? -1f : 1f,
-                    (corner & 4) == 0 ? -1f : 1f));
-                Vector3 localCorner = target.transform.InverseTransformPoint(worldCorner);
-                if (!initialized)
-                {
-                    localBounds = new Bounds(localCorner, Vector3.zero);
-                    initialized = true;
-                }
-                else localBounds.Encapsulate(localCorner);
-            }
-        }
-        if (!initialized) return;
-        BoxCollider collider = target.AddComponent<BoxCollider>();
-        collider.center = localBounds.center;
-        collider.size = localBounds.size;
+        if (target == null) return;
+        List<MeshRenderer> renderers = new List<MeshRenderer>();
+        foreach (MeshRenderer renderer in target.GetComponentsInChildren<MeshRenderer>(true))
+            if (collisionRenderers.Contains(renderer)) renderers.Add(renderer);
+        TrackSceneryBuilder.AddBoundsCollider(target, renderers);
     }
 }

@@ -12,6 +12,7 @@ public class GameManager : MonoBehaviour
     public string SelectedTrackId { get; set; } = "winter_departure";
     public RaceType SelectedRaceType { get; set; } = RaceType.Circuit;
     public int SelectedCameraMode { get; set; }
+    public int NetworkRaceLaps { get; set; }
     public bool IsRaceActive { get; set; }
     public bool SkipRaceStory { get; set; }
 
@@ -37,8 +38,8 @@ public class GameManager : MonoBehaviour
         if (LanSessionController.Instance == null)
             new GameObject("LanSessionController").AddComponent<LanSessionController>();
         Application.targetFrameRate = 60;
-        if (!Application.isEditor)
-            Screen.SetResolution(1600, 900, FullScreenMode.Windowed);
+        if (!Application.isEditor && !Application.isBatchMode)
+            Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
     }
 
     private void RestoreSelections()
@@ -194,7 +195,41 @@ public class GameManager : MonoBehaviour
         return IsTrackUnlocked(SelectedTrackId) && IsVehicleUnlocked(SelectedVehicleId) && VehicleCatalog.Find(SelectedVehicleId) != null;
     }
 
-    public int GetRaceLaps() => RaceTypeInfo.Laps(GetSelectedTrack(), SelectedRaceType);
+    public int GetRaceLaps(TrackData track = null, RaceType? raceType = null)
+    {
+        track ??= GetSelectedTrack();
+        raceType ??= SelectedRaceType;
+        if (raceType.Value != RaceType.Circuit) return 1;
+        int configuredLaps = NetworkRaceLaps > 0 ? NetworkRaceLaps : Settings.raceLaps;
+        return configuredLaps > 0 ? Mathf.Clamp(configuredLaps, 1, 10) : RaceTypeInfo.Laps(track, raceType.Value);
+    }
+
+    public float GetRaceTimeLimit(TrackData track = null)
+    {
+        track ??= GetSelectedTrack();
+        int defaultLaps = Mathf.Max(1, RaceTypeInfo.Laps(track, SelectedRaceType));
+        return track.timeLimit * Mathf.Max(1f, GetRaceLaps(track) / (float)defaultLaps);
+    }
+
+    public void SetRaceLaps(int laps)
+    {
+        Settings.raceLaps = Mathf.Clamp(laps, 0, 10);
+        Save();
+    }
+
+    public void SetAIDifficulty(AIDifficulty difficulty)
+    {
+        Settings.aiDifficulty = Enum.IsDefined(typeof(AIDifficulty), difficulty) ? difficulty : AIDifficulty.Normal;
+        Save();
+    }
+
+    public float GetAISkill(int index, int count)
+    {
+        int rivals = Mathf.Max(1, count);
+        float t = rivals > 1 ? Mathf.Clamp01(index / (float)(rivals - 1)) : 0.5f;
+        return Mathf.Lerp(AIDifficultyInfo.MinimumSkill(Settings.aiDifficulty), AIDifficultyInfo.MaximumSkill(Settings.aiDifficulty), t);
+    }
+
     public int GetRaceAiCount() => RaceTypeInfo.AiCount(GetSelectedTrack(), SelectedRaceType);
     public string GetRaceSceneName() => TrackData.SceneNameForTrack(GetSelectedTrack());
 
@@ -208,5 +243,6 @@ public class GameManager : MonoBehaviour
     {
         IsRaceActive = false;
         SkipRaceStory = false;
+        NetworkRaceLaps = 0;
     }
 }

@@ -8,6 +8,9 @@ public static class TrackSceneryBuilder
         public GameObject root;
         public LODGroup lodGroup;
         public MeshRenderer[] renderers;
+        public bool visible;
+        public bool initialized;
+        public float staggerMeters;
     }
 
     private static readonly List<CullableTree> cullableTrees = new List<CullableTree>();
@@ -68,7 +71,7 @@ public static class TrackSceneryBuilder
                 tree = InstantiateAsset(prefab, position, Quaternion.Euler(0f, random.Next(0, 360), 0f), parent);
                 float scale = TrackMeshBuilder.RandomRange(random, profile.treeScaleMin, profile.treeScaleMax);
                 tree.transform.localScale = prefab.transform.localScale * scale;
-                GroundInstance(tree, position.y);
+                GroundInstance(tree, terrain);
             }
             else
             {
@@ -260,7 +263,7 @@ public static class TrackSceneryBuilder
                 float height = coastal ? TrackMeshBuilder.RandomRange(random, 1.25f, 2.15f) : TrackMeshBuilder.RandomRange(random, 0.9f, 1.2f);
                 Vector3 prefabScale = prefab.transform.localScale;
                 building.transform.localScale = new Vector3(prefabScale.x * width, prefabScale.y * width, prefabScale.z * height);
-                GroundInstance(building, position.y);
+                GroundInstance(building, terrain);
                 if (coastal) ApplyStoneBuildingMaterials(building, stoneMaterial, warmStoneMaterial, roofMaterial, glassMaterial, random);
             }
             else
@@ -643,7 +646,7 @@ public static class TrackSceneryBuilder
         {
             building = InstantiateAsset(prefab, position, Quaternion.LookRotation(-right * side, Vector3.up), root.transform);
             building.transform.localScale = Vector3.one * 1.15f;
-            GroundInstance(building, position.y);
+            GroundInstance(building, terrain);
         }
         else building = CreateFallbackBuilding(root.transform, position, Quaternion.LookRotation(-right * side, Vector3.up), random, false, stoneMaterial, warmStoneMaterial, roofMaterial, glassMaterial);
         building.name = "RangerStation";
@@ -687,11 +690,147 @@ public static class TrackSceneryBuilder
         return t * t * (3f - 2f * t);
     }
 
-    public static void GroundInstance(GameObject instance, float groundHeight)
+    public static void GroundInstance(GameObject instance, TrackTerrainBuilder terrain, float embed = 0.02f)
     {
-        Bounds bounds = GetBounds(instance);
-        if (float.IsNaN(bounds.extents.sqrMagnitude)) return;
-        instance.transform.position += Vector3.up * (groundHeight + 0.02f - bounds.min.y);
+        if (instance == null || terrain == null) return;
+        List<Vector3> supportPoints = new List<Vector3>();
+        MeshRenderer[] renderers = instance.GetComponentsInChildren<MeshRenderer>(true);
+        int bestPriority = int.MaxValue;
+        foreach (MeshRenderer renderer in renderers)
+        {
+            if (renderer == null) continue;
+            int priority = SupportPriority(renderer.name);
+            if (priority < 0) continue;
+            if (priority < bestPriority)
+            {
+                bestPriority = priority;
+                supportPoints.Clear();
+            }
+            if (priority == bestPriority) AppendRendererSupportPoints(renderer, supportPoints);
+        }
+        if (supportPoints.Count == 0) AppendRootFootprint(instance, renderers, supportPoints);
+        if (supportPoints.Count == 0) return;
+
+        float lift = float.PositiveInfinity;
+        foreach (Vector3 point in supportPoints)
+        {
+            if (!terrain.TrySampleHeight(point, out float groundHeight, out _)) continue;
+            lift = Mathf.Min(lift, groundHeight + embed - point.y);
+        }
+        if (float.IsNaN(lift) || float.IsInfinity(lift)) return;
+        // Translation only: trees remain vertical and imported/yaw rotations are preserved.
+        instance.transform.position += Vector3.up * lift;
+    }
+
+    private static int SupportPriority(string rendererName)
+    {
+        string value = rendererName.ToLowerInvariant();
+        bool vineyard = value.Contains("vineyard");
+        if (value.Contains("foundation") || value.Contains("base") || value.Contains("road")
+            || (vineyard && value.Contains("terrace")) || value.Contains("cliff_mass")) return 0;
+        if (value.Contains("trunk") || value.Contains("pier") || value.StartsWith("grandstand_post")
+            || value.Contains("post") || value.Contains("wheel") || value.Contains("stem") || value.Contains("pillar")) return 1;
+        if (value.Contains("telegraph") && value.Contains("pole")) return 2;
+        // Decks are considered only when the asset has no lower foundation/piers.
+        if (value.Contains("deck")) return 3;
+        return -1;
+    }
+
+    private static void AppendRendererSupportPoints(MeshRenderer renderer, List<Vector3> points)
+    {
+        MeshFilter filter = renderer.GetComponent<MeshFilter>();
+        Mesh mesh = filter != null ? filter.sharedMesh : null;
+        if (mesh == null) return;
+        Bounds bounds = mesh.bounds;
+        if (mesh.isReadable)
+        {
+            Vector3[] vertices = mesh.vertices;
+            float bottom = bounds.min.y;
+            float band = Mathf.Max(0.035f, bounds.size.y * 0.06f);
+            int count = 0;
+            Vector3 minimum = Vector3.zero;
+            Vector3 maximum = Vector3.zero;
+            Vector3 lowest = Vector3.zero;
+            bool footprintInitialized = false;
+            float lowestY = float.PositiveInfinity;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                if (vertices[i].y > bottom + band) continue;
+                count++;
+                if (!footprintInitialized)
+                {
+                    minimum = vertices[i];
+                    maximum = vertices[i];
+                    footprintInitialized = true;
+                }
+                if (vertices[i].y < lowestY)
+                {
+                    lowestY = vertices[i].y;
+                    lowest = vertices[i];
+                }
+                if (vertices[i].x < minimum.x) minimum.x = vertices[i].x;
+                if (vertices[i].x > maximum.x) maximum.x = vertices[i].x;
+                if (vertices[i].z < minimum.z) minimum.z = vertices[i].z;
+                if (vertices[i].z > maximum.z) maximum.z = vertices[i].z;
+            }
+            if (count > 0)
+            {
+                minimum.y = lowestY;
+                maximum.y = lowestY;
+                points.Add(renderer.transform.TransformPoint(lowest));
+                points.Add(renderer.transform.TransformPoint(minimum));
+                points.Add(renderer.transform.TransformPoint(maximum));
+                int stride = Mathf.Max(1, count / 64);
+                int added = 0;
+                int visited = 0;
+                for (int i = 0; i < vertices.Length && added < 64; i++)
+                {
+                    if (vertices[i].y > bottom + band) continue;
+                    if (visited % stride == 0)
+                    {
+                        points.Add(renderer.transform.TransformPoint(vertices[i]));
+                        added++;
+                    }
+                    visited++;
+                }
+                return;
+            }
+        }
+        float x = bounds.min.x;
+        float z = bounds.min.z;
+        float right = bounds.max.x;
+        float back = bounds.max.z;
+        float y = bounds.min.y;
+        points.Add(renderer.transform.TransformPoint(new Vector3(x, y, z)));
+        points.Add(renderer.transform.TransformPoint(new Vector3(right, y, z)));
+        points.Add(renderer.transform.TransformPoint(new Vector3(x, y, back)));
+        points.Add(renderer.transform.TransformPoint(new Vector3(right, y, back)));
+        points.Add(renderer.transform.TransformPoint(new Vector3(bounds.center.x, y, bounds.center.z)));
+    }
+
+    private static void AppendRootFootprint(GameObject instance, MeshRenderer[] renderers, List<Vector3> points)
+    {
+        Bounds worldBounds = new Bounds();
+        bool initialized = false;
+        foreach (MeshRenderer renderer in renderers)
+        {
+            if (renderer == null) continue;
+            if (!initialized)
+            {
+                worldBounds = renderer.bounds;
+                initialized = true;
+            }
+            else worldBounds.Encapsulate(renderer.bounds);
+        }
+        if (!initialized) return;
+        bool tree = instance.name.StartsWith("Tree_", System.StringComparison.OrdinalIgnoreCase);
+        float cap = tree ? 0.8f : instance.name.StartsWith("Building_", System.StringComparison.OrdinalIgnoreCase) ? 4f : 2.5f;
+        float halfX = Mathf.Min(cap, worldBounds.extents.x);
+        float halfZ = Mathf.Min(cap, worldBounds.extents.z);
+        Vector3 center = new Vector3(worldBounds.center.x, worldBounds.min.y, worldBounds.center.z);
+        for (int z = -1; z <= 1; z++)
+            for (int x = -1; x <= 1; x++)
+                points.Add(center + new Vector3(x * halfX, 0f, z * halfZ));
     }
 
     public static Bounds GetBounds(GameObject instance)
@@ -710,31 +849,85 @@ public static class TrackSceneryBuilder
 
     public static void SetStatic(GameObject instance, bool addCollider = true)
     {
+        if (instance == null) return;
         foreach (Collider collider in instance.GetComponentsInChildren<Collider>(true)) DestroyCollider(collider);
         foreach (Transform child in instance.GetComponentsInChildren<Transform>(true)) child.gameObject.isStatic = true;
         if (!addCollider) return;
-        HashSet<MeshRenderer> collisionRenderers = null;
-        LODGroup lodGroup = instance.GetComponentInChildren<LODGroup>();
-        if (lodGroup != null)
+
+        MeshRenderer[] collisionRenderers = GetCollisionRenderers(instance);
+        List<MeshRenderer> solid = new List<MeshRenderer>();
+        List<MeshRenderer> archLeft = new List<MeshRenderer>();
+        List<MeshRenderer> archRight = new List<MeshRenderer>();
+        foreach (MeshRenderer renderer in collisionRenderers)
         {
-            LOD[] lods = lodGroup.GetLODs();
-            if (lods.Length > 0 && lods[0].renderers != null)
-            {
-                collisionRenderers = new HashSet<MeshRenderer>();
-                foreach (Renderer lodRenderer in lods[0].renderers)
-                    if (lodRenderer is MeshRenderer meshRenderer) collisionRenderers.Add(meshRenderer);
-            }
-        }
-        foreach (MeshRenderer renderer in instance.GetComponentsInChildren<MeshRenderer>(true))
-        {
-            if (collisionRenderers != null && !collisionRenderers.Contains(renderer)) continue;
-            if (!IsSolidDecorName(renderer.name)) continue;
+            if (renderer == null || !IsSolidDecorName(renderer.name)) continue;
             MeshFilter filter = renderer.GetComponent<MeshFilter>();
             if (filter == null || filter.sharedMesh == null) continue;
-            BoxCollider collider = renderer.gameObject.AddComponent<BoxCollider>();
-            collider.center = filter.sharedMesh.bounds.center;
-            collider.size = filter.sharedMesh.bounds.size;
+            solid.Add(renderer);
+            if (!IsStartArchName(renderer.name)) continue;
+            Vector3 localCenter = instance.transform.InverseTransformPoint(renderer.transform.TransformPoint(filter.sharedMesh.bounds.center));
+            (localCenter.x < 0f ? archLeft : archRight).Add(renderer);
         }
+        if (archLeft.Count > 0 || archRight.Count > 0)
+        {
+            // Two pillar proxies keep the start/arch roadway open.
+            AddBoundsCollider(instance, archLeft);
+            AddBoundsCollider(instance, archRight);
+        }
+        else AddBoundsCollider(instance, solid);
+    }
+
+    internal static MeshRenderer[] GetCollisionRenderers(GameObject instance)
+    {
+        if (instance == null) return System.Array.Empty<MeshRenderer>();
+        LODGroup lodGroup = instance.GetComponentInChildren<LODGroup>(true);
+        if (lodGroup == null) return instance.GetComponentsInChildren<MeshRenderer>(true);
+        LOD[] lods = lodGroup.GetLODs();
+        if (lods.Length == 0 || lods[0].renderers == null) return System.Array.Empty<MeshRenderer>();
+        List<MeshRenderer> result = new List<MeshRenderer>();
+        foreach (Renderer renderer in lods[0].renderers)
+            if (renderer is MeshRenderer meshRenderer) result.Add(meshRenderer);
+        return result.ToArray();
+    }
+
+    internal static bool AddBoundsCollider(GameObject target, IEnumerable<MeshRenderer> renderers)
+    {
+        if (target == null) return false;
+        Bounds localBounds = new Bounds();
+        bool initialized = false;
+        Matrix4x4 worldToLocal = target.transform.worldToLocalMatrix;
+        foreach (MeshRenderer renderer in renderers)
+        {
+            MeshFilter filter = renderer != null ? renderer.GetComponent<MeshFilter>() : null;
+            if (filter == null || filter.sharedMesh == null) continue;
+            // Transform mesh corners directly; converting a yawed world AABB oversizes the proxy.
+            Matrix4x4 meshToLocal = worldToLocal * renderer.transform.localToWorldMatrix;
+            Bounds meshBounds = filter.sharedMesh.bounds;
+            for (int corner = 0; corner < 8; corner++)
+            {
+                Vector3 local = meshToLocal.MultiplyPoint3x4(meshBounds.center + Vector3.Scale(meshBounds.extents, new Vector3(
+                    (corner & 1) == 0 ? -1f : 1f,
+                    (corner & 2) == 0 ? -1f : 1f,
+                    (corner & 4) == 0 ? -1f : 1f)));
+                if (!initialized)
+                {
+                    localBounds = new Bounds(local, Vector3.zero);
+                    initialized = true;
+                }
+                else localBounds.Encapsulate(local);
+            }
+        }
+        if (!initialized || float.IsNaN(localBounds.size.sqrMagnitude) || float.IsInfinity(localBounds.size.sqrMagnitude)) return false;
+        BoxCollider collider = target.AddComponent<BoxCollider>();
+        collider.center = localBounds.center;
+        collider.size = Vector3.Max(localBounds.size, new Vector3(0.02f, 0.02f, 0.02f));
+        return true;
+    }
+
+    private static bool IsStartArchName(string name)
+    {
+        string value = name.ToLowerInvariant();
+        return value.Contains("start_arch") || value.Contains("startarch");
     }
 
     private static void DestroyCollider(Collider collider)
@@ -769,8 +962,13 @@ public static class TrackSceneryBuilder
         }
         else
         {
-            foreach (Collider collider in instance.GetComponentsInChildren<Collider>(true))
-                if (collider.enabled) bounds.Add(collider.bounds);
+            // Clearance follows the original solid LOD0 pieces, not the larger compound proxy.
+            foreach (MeshRenderer renderer in GetCollisionRenderers(instance))
+            {
+                if (renderer == null || !IsSolidDecorName(renderer.name)) continue;
+                MeshFilter filter = renderer.GetComponent<MeshFilter>();
+                if (filter != null && filter.sharedMesh != null) bounds.Add(renderer.bounds);
+            }
         }
         foreach (Bounds candidate in bounds)
         {
@@ -783,17 +981,20 @@ public static class TrackSceneryBuilder
     private static void RegisterTreeCulling(GameObject tree)
     {
         if (tree == null) return;
+        int index = cullableTrees.Count;
         cullableTrees.Add(new CullableTree
         {
             root = tree,
             lodGroup = tree.GetComponent<LODGroup>(),
-            renderers = tree.GetComponentsInChildren<MeshRenderer>(true)
+            renderers = tree.GetComponentsInChildren<MeshRenderer>(true),
+            visible = true,
+            initialized = false,
+            staggerMeters = ((index * 37) % 11 - 5) * 1.8f
         });
     }
 
     public static void UpdateTreeCulling(Vector3 focus, float maximumDistance)
     {
-        float distanceSquared = maximumDistance * maximumDistance;
         for (int i = cullableTrees.Count - 1; i >= 0; i--)
         {
             CullableTree tree = cullableTrees[i];
@@ -802,10 +1003,31 @@ public static class TrackSceneryBuilder
                 cullableTrees.RemoveAt(i);
                 continue;
             }
-            bool visible = (tree.root.transform.position - focus).sqrMagnitude <= distanceSquared;
-            if (tree.lodGroup != null) tree.lodGroup.enabled = visible;
-            else foreach (MeshRenderer renderer in tree.renderers) if (renderer != null) renderer.enabled = visible;
+            float distanceSquared = (tree.root.transform.position - focus).sqrMagnitude;
+            float threshold = Mathf.Max(1f, maximumDistance + tree.staggerMeters);
+            float enterSquared = Mathf.Max(1f, threshold - 9f) * Mathf.Max(1f, threshold - 9f);
+            float exitSquared = (threshold + 9f) * (threshold + 9f);
+            if (!tree.initialized)
+            {
+                tree.visible = distanceSquared <= exitSquared;
+                tree.initialized = true;
+            }
+            else if (tree.visible && distanceSquared > exitSquared) tree.visible = false;
+            else if (!tree.visible && distanceSquared < enterSquared) tree.visible = true;
+            else continue;
+            SetTreeVisible(tree, tree.visible);
         }
+    }
+
+    private static void SetTreeVisible(CullableTree tree, bool visible)
+    {
+        if (tree.lodGroup != null)
+        {
+            if (tree.lodGroup.enabled != visible) tree.lodGroup.enabled = visible;
+            return;
+        }
+        foreach (MeshRenderer renderer in tree.renderers)
+            if (renderer != null && renderer.enabled != visible) renderer.enabled = visible;
     }
 
     public static void ClearCulling() => cullableTrees.Clear();

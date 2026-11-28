@@ -519,7 +519,7 @@ def export_fbx(root, filepath, animations=False):
         "object_types": {"EMPTY", "MESH", "ARMATURE"},
         "mesh_smooth_type": "FACE",
         "use_mesh_modifiers": True,
-        "add_leaf_bones": False,
+        "add_leaf_bones": animations,
         "path_mode": "COPY",
         "embed_textures": True,
         "bake_anim": animations,

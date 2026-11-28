@@ -156,7 +156,7 @@ public class RaceSelectionUI : MonoBehaviour
             detailTitle.text = inspected.displayName;
             detailChapter.text = $"{inspected.chapter}  ·  {inspected.Location}";
             detailDescription.text = inspected.description;
-            detailSpecs.text = $"ДИСТАНЦИЯ  {inspected.ApproximateLengthMeters / 1000f:F1} км\nКРУГИ  {RaceTypeInfo.Laps(inspected, selectedRaceType)}   СОПЕРНИКИ  {RaceTypeInfo.AiCount(inspected, selectedRaceType)}\nЛИМИТ  {RaceHUD.FormatTime(inspected.timeLimit)}   НАГРАДА  {inspected.reward} ₽";
+            detailSpecs.text = $"ДИСТАНЦИЯ  {inspected.ApproximateLengthMeters / 1000f:F1} км\nКРУГИ  {GameManager.Instance.GetRaceLaps(inspected, selectedRaceType)}   СОПЕРНИКИ  {RaceTypeInfo.AiCount(inspected, selectedRaceType)}\nЛИМИТ  {RaceHUD.FormatTime(GameManager.Instance.GetRaceTimeLimit(inspected))}   НАГРАДА  {inspected.reward} ₽";
             detailRequirement.text = unlocked ? "Маршрут открыт" : GameManager.Instance.GetTrackUnlockRequirement(inspected.id);
             detailRequirement.color = unlocked ? UITheme.Success : UITheme.Danger;
         }

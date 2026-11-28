@@ -70,9 +70,7 @@ public class VehicleEffects1912 : MonoBehaviour
         {
             leftExhaustSocket = null;
             leftExhaust = null;
-            rightExhaustSocket = ResolveSocket(rightExhaustSocket, "ExhaustSmoke_Right", new Vector3(0.70f, 0.35f, -length * 0.56f));
-            rightExhaustSocket.localPosition = new Vector3(0.70f, 0.35f, -length * 0.56f);
-            rightExhaustSocket.localRotation = Quaternion.identity;
+            rightExhaustSocket = ResolveSocket(rightExhaustSocket, "ExhaustSmoke_Right", new Vector3(0.70f, 0.35f, rear));
             rightExhaust = CreateSystem("ExhaustSmoke_Right", rightExhaustSocket, exhaustMaterial, false);
         }
         else
@@ -168,40 +166,40 @@ public class VehicleEffects1912 : MonoBehaviour
 
     private ParticleSystem CreateSystem(string name, Transform socket, Material material, bool isDust)
     {
-        socket.name = name;
         ParticleSystem system = socket.GetComponent<ParticleSystem>();
         if (system == null) system = socket.gameObject.AddComponent<ParticleSystem>();
         system.Stop();
         ParticleSystem.MainModule main = system.main;
         main.loop = true;
-        main.startLifetime = isDust ? new ParticleSystem.MinMaxCurve(0.70f, 1.30f) : new ParticleSystem.MinMaxCurve(1.20f, 2.40f);
-        main.startSpeed = isDust ? new ParticleSystem.MinMaxCurve(0.25f, 0.85f) : new ParticleSystem.MinMaxCurve(0.50f, 1.60f);
-        main.startSize = isDust ? new ParticleSystem.MinMaxCurve(0.16f, 0.34f) : new ParticleSystem.MinMaxCurve(0.08f, 0.18f);
+        main.startLifetime = isDust ? new ParticleSystem.MinMaxCurve(0.75f, 1.35f) : new ParticleSystem.MinMaxCurve(0.65f, 1.25f);
+        main.startSpeed = isDust ? new ParticleSystem.MinMaxCurve(0.12f, 0.50f) : new ParticleSystem.MinMaxCurve(0.30f, 0.80f);
+        main.startSize = isDust ? new ParticleSystem.MinMaxCurve(0.10f, 0.22f) : new ParticleSystem.MinMaxCurve(0.045f, 0.095f);
         // Keep start alpha at one: the lifetime gradient is the only alpha multiplier.
         main.startColor = new ParticleSystem.MinMaxGradient(isDust
             ? new Color(0.62f, 0.53f, 0.42f, 1f)
             : new Color(0.42f, 0.41f, 0.38f, 1f));
-        main.gravityModifier = isDust ? 0.025f : -0.025f;
+        main.gravityModifier = isDust ? 0.020f : -0.015f;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = isDust ? 64 : 18;
+        main.maxParticles = isDust ? 48 : 12;
         main.stopAction = ParticleSystemStopAction.None;
-        main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+        main.scalingMode = ParticleSystemScalingMode.Local;
         main.playOnAwake = false;
 
         ParticleSystem.ShapeModule shape = system.shape;
         if (isDust)
         {
-            // A wide, low volume behind the rear axle avoids a single-point dust source.
+            // A low, narrow volume behind the rear axle keeps dust subtle and away from the camera.
             shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = new Vector3(1.30f, 0.025f, 0.18f);
+            shape.scale = new Vector3(0.95f, 0.020f, 0.14f);
         }
         else
         {
             shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 8f;
-            shape.radius = 0.022f;
-            shape.length = 0.05f;
-            shape.rotation = new Vector3(socket.localPosition.z > 0f ? 90f : -90f, 0f, 0f);
+            shape.angle = 5f;
+            shape.radius = 0.012f;
+            shape.length = 0.03f;
+            // The socket owns its world orientation; emit from the pipe along its local rear axis.
+            shape.rotation = new Vector3(-90f, 0f, 0f);
         }
 
         ParticleSystem.EmissionModule emission = system.emission;
@@ -216,8 +214,8 @@ public class VehicleEffects1912 : MonoBehaviour
         }, new[]
         {
             new GradientAlphaKey(0f, 0f),
-            new GradientAlphaKey(isDust ? 0.18f : 0.16f, 0.16f),
-            new GradientAlphaKey(isDust ? 0.07f : 0.10f, 0.58f),
+            new GradientAlphaKey(isDust ? 0.09f : 0.07f, 0.18f),
+            new GradientAlphaKey(isDust ? 0.03f : 0.025f, 0.62f),
             new GradientAlphaKey(0f, 1f)
         });
         color.color = new ParticleSystem.MinMaxGradient(gradient);
@@ -225,17 +223,17 @@ public class VehicleEffects1912 : MonoBehaviour
         ParticleSystem.SizeOverLifetimeModule size = system.sizeOverLifetime;
         size.enabled = true;
         AnimationCurve sizeCurve = new AnimationCurve(
-            new Keyframe(0f, 0.55f),
+            new Keyframe(0f, isDust ? 0.60f : 0.65f),
             new Keyframe(0.30f, 1f),
-            new Keyframe(1f, isDust ? 1.90f : 1.75f));
+            new Keyframe(1f, isDust ? 1.65f : 1.35f));
         size.size = new ParticleSystem.MinMaxCurve(1f, sizeCurve);
         ParticleSystem.RotationOverLifetimeModule rotation = system.rotationOverLifetime;
         rotation.enabled = true;
-        rotation.z = new ParticleSystem.MinMaxCurve(-14f, 14f);
+        rotation.z = new ParticleSystem.MinMaxCurve(isDust ? -14f : -8f, isDust ? 14f : 8f);
         ParticleSystem.NoiseModule noise = system.noise;
         noise.enabled = true;
-        noise.strength = isDust ? 0.06f : 0.025f;
-        noise.frequency = isDust ? 0.32f : 0.22f;
+        noise.strength = isDust ? 0.045f : 0.018f;
+        noise.frequency = isDust ? 0.30f : 0.18f;
 
         ParticleSystemRenderer renderer = system.GetComponent<ParticleSystemRenderer>();
         renderer.sharedMaterial = material;
@@ -243,7 +241,7 @@ public class VehicleEffects1912 : MonoBehaviour
         renderer.alignment = ParticleSystemRenderSpace.View;
         renderer.sortMode = ParticleSystemSortMode.YoungestInFront;
         renderer.minParticleSize = 0.005f;
-        renderer.maxParticleSize = isDust ? 0.90f : 0.55f;
+        renderer.maxParticleSize = isDust ? 0.65f : 0.32f;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         renderer.receiveShadows = false;
         system.Play();
@@ -313,20 +311,20 @@ public class VehicleEffects1912 : MonoBehaviour
             _ => 1f
         };
         float dustRate = surface != SurfaceKind.None && Mathf.Abs(vehicle.SpeedKmh) > 4f
-            ? (3f + speed * 7f + slip * 4f) * surfaceDust * viewFade * distanceFade
+            ? (1.2f + speed * 3.2f + slip * 1.6f) * surfaceDust * viewFade * distanceFade
             : 0f;
         ParticleSystem.EmissionModule dustEmission = dust.emission;
         dustEmission.rateOverTime = dustRate;
         ParticleSystem.MainModule dustMain = dust.main;
         float sizeMultiplier = surface == SurfaceKind.Snow ? 0.95f : 1f;
-        dustMain.startSize = new ParticleSystem.MinMaxCurve((0.16f + speed * 0.08f) * sizeMultiplier, (0.34f + speed * 0.12f) * sizeMultiplier);
+        dustMain.startSize = new ParticleSystem.MinMaxCurve((0.10f + speed * 0.05f) * sizeMultiplier, (0.22f + speed * 0.08f) * sizeMultiplier);
         dustMain.startColor = SurfaceColor(surface);
 
         float load = Mathf.Clamp01(vehicle.rpm / Mathf.Max(1f, vehicle.rpmLimiter));
         float throttle = Mathf.Clamp01(vehicle.Throttle);
         bool engineActive = vehicle.engineRunning && vehicle.enabled;
         float exhaustRate = engineActive
-            ? Mathf.Lerp(0.22f, 3.20f, Mathf.Pow(throttle, 0.65f)) * Mathf.Lerp(0.90f, 1f, load) * distanceFade
+            ? Mathf.Lerp(0.12f, 1.80f, Mathf.Pow(throttle, 0.65f)) * Mathf.Lerp(0.92f, 1f, load) * distanceFade
             : 0f;
         if (leftExhaust != null)
         {
@@ -463,8 +461,12 @@ public class VehicleEffects1912 : MonoBehaviour
                 float nx = (x + 0.5f) / size * 2f - 1f;
                 float ny = (y + 0.5f) / size * 2f - 1f;
                 float radius = Mathf.Sqrt(nx * nx + ny * ny);
-                float wisps = 0.82f + Mathf.Sin(x * 0.41f + y * 0.23f) * 0.09f + Mathf.Sin(y * 0.37f - x * 0.19f) * 0.09f;
-                float alpha = Mathf.Clamp01(1f - radius) * Mathf.Clamp01(1f - radius) * wisps;
+                float angle = Mathf.Atan2(ny, nx);
+                float irregularRadius = 0.86f + Mathf.Sin(angle * 3f + 0.4f) * 0.07f + Mathf.Sin(angle * 5f - 1.1f) * 0.045f;
+                float mask = Mathf.Clamp01(1f - radius / irregularRadius);
+                float softMask = mask * mask * (3f - 2f * mask);
+                float wisps = 0.80f + Mathf.Sin(nx * 5.4f + ny * 2.2f) * 0.10f + Mathf.Sin(ny * 7.1f - nx * 1.6f) * 0.07f;
+                float alpha = softMask * Mathf.Clamp01(wisps);
                 pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
             }
         }

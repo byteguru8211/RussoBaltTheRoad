@@ -26,6 +26,11 @@ public class PreRaceController : MonoBehaviour
     private Image loadingFill;
     private Text weatherText;
     private Text timeText;
+    private Text lapsText;
+    private Text difficultyText;
+    private Text raceSpecsText;
+    private Button lapsButton;
+    private Button difficultyButton;
     private AsyncOperation loadOperation;
     private float yaw = 0.58f;
     private float orbitDirection = 1f;
@@ -285,7 +290,7 @@ public class PreRaceController : MonoBehaviour
         UIUtils.Card(selection, "RouteCard", UITheme.Dark, new Vector2(0.04f, 0.19f), new Vector2(0.34f, 0.455f), Vector2.zero, Vector2.zero);
         UIUtils.Text(selection, "RouteLabel", RaceTypeInfo.DisplayName(GameManager.Instance.SelectedRaceType).ToUpperInvariant(), 18, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.06f, 0.395f), new Vector2(0.32f, 0.435f), Vector2.zero, Vector2.zero);
         UIUtils.Text(selection, "Description", track.description, 20, UITheme.Cream, TextAnchor.UpperLeft, new Vector2(0.06f, 0.285f), new Vector2(0.32f, 0.39f), Vector2.zero, Vector2.zero);
-        UIUtils.Text(selection, "RaceSpecs", $"КРУГИ  {GameManager.Instance.GetRaceLaps()}     СОПЕРНИКИ  {GameManager.Instance.GetRaceAiCount()}\nЛИМИТ  {FormatTime(track.timeLimit)}     НАГРАДА  {track.reward} ₽", 18, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.06f, 0.205f), new Vector2(0.32f, 0.275f), Vector2.zero, Vector2.zero);
+        raceSpecsText = UIUtils.Text(selection, "RaceSpecs", $"КРУГИ  {GameManager.Instance.GetRaceLaps()}     СОПЕРНИКИ  {GameManager.Instance.GetRaceAiCount()}\nЛИМИТ  {FormatTime(GameManager.Instance.GetRaceTimeLimit(track))}     НАГРАДА  {track.reward} ₽", 18, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.06f, 0.205f), new Vector2(0.32f, 0.275f), Vector2.zero, Vector2.zero);
 
         UIUtils.Button(selection, "Back", "←  ГАРАЖ", new Vector2(0.04f, 0.065f), new Vector2(0.17f, 0.135f), Vector2.zero, Vector2.zero, BackToGarage, 22);
         UIUtils.Button(selection, "Start", "НАЧАТЬ ЗАЕЗД  →", new Vector2(0.185f, 0.055f), new Vector2(0.43f, 0.145f), Vector2.zero, Vector2.zero, BeginStart, 29);
@@ -305,12 +310,35 @@ public class PreRaceController : MonoBehaviour
 
     private void BuildConditionPanel()
     {
-        UIUtils.Card(selectionPanel.transform, "Conditions", UITheme.HudDark, new Vector2(0.48f, 0.19f), new Vector2(0.96f, 0.285f), Vector2.zero, Vector2.zero);
-        UIUtils.Text(selectionPanel.transform, "ConditionsLabel", "УСЛОВИЯ ЗАЕЗДА", 13, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.50f, 0.247f), new Vector2(0.94f, 0.275f), Vector2.zero, Vector2.zero);
-        UIUtils.Button(selectionPanel.transform, "Weather", "", new Vector2(0.50f, 0.198f), new Vector2(0.72f, 0.24f), Vector2.zero, Vector2.zero, CycleWeather, 14);
-        UIUtils.Button(selectionPanel.transform, "TimeOfDay", "", new Vector2(0.74f, 0.198f), new Vector2(0.94f, 0.24f), Vector2.zero, Vector2.zero, CycleTime, 14);
-        weatherText = UIUtils.Text(selectionPanel.transform, "WeatherText", "", 14, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.50f, 0.198f), new Vector2(0.72f, 0.24f), Vector2.zero, Vector2.zero);
-        timeText = UIUtils.Text(selectionPanel.transform, "TimeText", "", 14, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.74f, 0.198f), new Vector2(0.94f, 0.24f), Vector2.zero, Vector2.zero);
+        UIUtils.Card(selectionPanel.transform, "Conditions", UITheme.HudDark, new Vector2(0.48f, 0.125f), new Vector2(0.96f, 0.34f), Vector2.zero, Vector2.zero);
+        UIUtils.Text(selectionPanel.transform, "ConditionsLabel", "УСЛОВИЯ ЗАЕЗДА", 13, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.50f, 0.302f), new Vector2(0.94f, 0.33f), Vector2.zero, Vector2.zero);
+        UIUtils.Button(selectionPanel.transform, "Weather", "", new Vector2(0.50f, 0.245f), new Vector2(0.72f, 0.287f), Vector2.zero, Vector2.zero, CycleWeather, 14);
+        UIUtils.Button(selectionPanel.transform, "TimeOfDay", "", new Vector2(0.74f, 0.245f), new Vector2(0.94f, 0.287f), Vector2.zero, Vector2.zero, CycleTime, 14);
+        weatherText = UIUtils.Text(selectionPanel.transform, "WeatherText", "", 14, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.50f, 0.245f), new Vector2(0.72f, 0.287f), Vector2.zero, Vector2.zero);
+        timeText = UIUtils.Text(selectionPanel.transform, "TimeText", "", 14, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.74f, 0.245f), new Vector2(0.94f, 0.287f), Vector2.zero, Vector2.zero);
+        lapsButton = UIUtils.Button(selectionPanel.transform, "Laps", "", new Vector2(0.50f, 0.185f), new Vector2(0.72f, 0.227f), Vector2.zero, Vector2.zero, CycleLaps, 14);
+        difficultyButton = UIUtils.Button(selectionPanel.transform, "Difficulty", "", new Vector2(0.74f, 0.185f), new Vector2(0.94f, 0.227f), Vector2.zero, Vector2.zero, CycleDifficulty, 14);
+        lapsText = UIUtils.Text(selectionPanel.transform, "LapsText", "", 14, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.50f, 0.185f), new Vector2(0.72f, 0.227f), Vector2.zero, Vector2.zero);
+        difficultyText = UIUtils.Text(selectionPanel.transform, "DifficultyText", "", 14, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.74f, 0.185f), new Vector2(0.94f, 0.227f), Vector2.zero, Vector2.zero);
+        UIUtils.Text(selectionPanel.transform, "SetupHint", "КРУГИ 1–10 ИЛИ АВТО  ·  НАСТРОЙКИ СОХРАНЯЮТСЯ", 10, UITheme.Muted, TextAnchor.MiddleLeft, new Vector2(0.50f, 0.14f), new Vector2(0.94f, 0.17f), Vector2.zero, Vector2.zero);
+        RefreshConditionLabels();
+    }
+
+    private void CycleLaps()
+    {
+        if (GameManager.Instance.SelectedRaceType != RaceType.Circuit) return;
+        int current = GameManager.Instance.Settings.raceLaps;
+        int next = current == 0 ? 1 : current >= 10 ? 0 : current + 1;
+        GameManager.Instance.SetRaceLaps(next);
+        RefreshConditionLabels();
+    }
+
+    private void CycleDifficulty()
+    {
+        if (GameManager.Instance.GetRaceAiCount() <= 0) return;
+        AIDifficulty current = GameManager.Instance.Settings.aiDifficulty;
+        AIDifficulty next = (AIDifficulty)(((int)current + 1) % Enum.GetValues(typeof(AIDifficulty)).Length);
+        GameManager.Instance.SetAIDifficulty(next);
         RefreshConditionLabels();
     }
 
@@ -337,6 +365,14 @@ public class PreRaceController : MonoBehaviour
         SettingsData settings = GameManager.Instance.Settings;
         if (weatherText != null) weatherText.text = "Погода · " + WeatherName(settings.weather);
         if (timeText != null) timeText.text = "Время · " + TimeName(settings.timeOfDay);
+        bool circuit = GameManager.Instance.SelectedRaceType == RaceType.Circuit;
+        bool hasRivals = GameManager.Instance.GetRaceAiCount() > 0;
+        if (lapsText != null) lapsText.text = circuit ? settings.raceLaps > 0 ? $"КРУГИ · {settings.raceLaps}" : "КРУГИ · АВТО" : "КРУГИ · 1";
+        if (difficultyText != null) difficultyText.text = hasRivals ? "AI · " + AIDifficultyInfo.DisplayName(settings.aiDifficulty) : "AI · НЕТ";
+        if (lapsButton != null) lapsButton.interactable = circuit;
+        if (difficultyButton != null) difficultyButton.interactable = hasRivals;
+        if (raceSpecsText != null)
+            raceSpecsText.text = $"КРУГИ  {GameManager.Instance.GetRaceLaps()}     СОПЕРНИКИ  {GameManager.Instance.GetRaceAiCount()}\nЛИМИТ  {FormatTime(GameManager.Instance.GetRaceTimeLimit(track))}     НАГРАДА  {track.reward} ₽";
     }
 
     private static string WeatherName(WeatherPreset weather) => weather switch

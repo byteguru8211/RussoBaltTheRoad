@@ -1,5 +1,5 @@
 {
-  "validated": "2026-11-24",
+  "validated": "2026-11-28",
   "blender": "5.2.1 LTS",
   "status": "passed",
   "fbx_count": 114,
@@ -42,9 +42,6 @@
         "CHR_Driver_1912_Rig|CHR_Driver_1912_Rig_Drive",
         "CHR_Driver_1912_Rig|CHR_Driver_1912_Rig_Idle",
         "CHR_Driver_1912_Rig|CHR_Driver_1912_Rig_Walk",
-        "CHR_Driver_1912_Rig|CHR_Driver_1912_Rig|CHR_Driver_1912_Rig_Drive",
-        "CHR_Driver_1912_Rig|CHR_Driver_1912_Rig|CHR_Driver_1912_Rig_Idle",
-        "CHR_Driver_1912_Rig|CHR_Driver_1912_Rig|CHR_Driver_1912_Rig_Walk",
         "CHR_Driver_1912_Root|CHR_Driver_1912_Rig_Drive",
         "CHR_Driver_1912_Root|CHR_Driver_1912_Rig_Idle",
         "CHR_Driver_1912_Root|CHR_Driver_1912_Rig_Walk"

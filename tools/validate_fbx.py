@@ -3,6 +3,7 @@ import sys
 import json
 import math
 import traceback
+from datetime import date
 import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blender_assetlib
@@ -69,7 +70,7 @@ def validate():
             for obj in list(bpy.data.objects):
                 if obj not in before_objects:
                     bpy.data.objects.remove(obj, do_unlink=True)
-    report = {"validated": "2026-11-24", "blender": bpy.app.version_string, "status": "passed" if not errors else "failed", "fbx_count": len(files), "errors": errors, "records": records}
+    report = {"validated": date.today().isoformat(), "blender": bpy.app.version_string, "status": "passed" if not errors else "failed", "fbx_count": len(files), "errors": errors, "records": records}
     REPORT_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print("FBX_VALIDATION", report["status"], len(records), "errors", len(errors))
     if errors:

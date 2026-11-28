@@ -79,10 +79,8 @@ public static class RegionalLandmarks
         for (int attempt = 0; attempt < 16 && !route.HasRoadClearance(position, radius); attempt++)
             position += right * side * 1.5f;
         instance.transform.position = position;
-        Physics.SyncTransforms();
-        float groundHeight = point.y;
-        if (Physics.Raycast(position + Vector3.up * 80f, Vector3.down, out RaycastHit hit, 160f, ~0, QueryTriggerInteraction.Ignore))
-            groundHeight = hit.point.y;
-        TrackSceneryBuilder.GroundInstance(instance, groundHeight);
+        if (route.TrySampleTerrainHeight(position, out float groundHeight, out _)) position.y = groundHeight;
+        instance.transform.position = position;
+        TrackSceneryBuilder.GroundInstance(instance, route.Terrain);
     }
 }
