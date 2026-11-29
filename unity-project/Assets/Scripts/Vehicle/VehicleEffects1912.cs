@@ -26,13 +26,21 @@ public class VehicleEffects1912 : MonoBehaviour
     private ParticleSystem rightDust;
     private ParticleSystem leftExhaust;
     private ParticleSystem rightExhaust;
+    private ParticleSystem debris;
+    private Mesh debrisMesh;
     private Material dustMaterial;
     private Material exhaustMaterial;
+    private Material debrisMaterial;
     private Texture2D generatedSmokeTexture;
     private Light leftHeadlamp;
     private Light rightHeadlamp;
     private SurfaceKind surface = SurfaceKind.None;
+    private SurfaceKind leftDustSurface = (SurfaceKind)(-1);
+    private SurfaceKind rightDustSurface = (SurfaceKind)(-1);
     private float surfaceRefreshTimer;
+    private float wheelDebrisAccumulator;
+    private float nextWheelDebrisTime;
+    private int wheelDebrisWheel;
     private Camera viewCamera;
     private bool singleRightExhaust;
     private bool lampsOn;
@@ -42,15 +50,23 @@ public class VehicleEffects1912 : MonoBehaviour
     private readonly RaycastHit[] surfaceHits = new RaycastHit[16];
     private readonly List<Renderer> headlampFlameRenderers = new List<Renderer>();
     private readonly List<Material> headlampFlameMaterials = new List<Material>();
+    private static readonly Color[] SurfaceColors =
+    {
+        new Color(0.48f, 0.38f, 0.25f, 1f),
+        new Color(0.82f, 0.72f, 0.58f, 1f),
+        new Color(0.72f, 0.68f, 0.60f, 1f),
+        new Color(0.96f, 0.98f, 1f, 1f),
+        new Color(0.74f, 0.82f, 0.86f, 1f),
+        new Color(0.66f, 0.64f, 0.46f, 1f),
+        new Color(0.72f, 0.68f, 0.60f, 1f)
+    };
 
     private void Awake()
     {
         if (vehicle == null) vehicle = GetComponent<VehicleController1912>();
-        generatedSmokeTexture = CreateSmokeTexture();
+        generatedSmokeTexture = RaceMaterialFactory.AcquireSmokeAtlas();
         dustMaterial = RaceMaterialFactory.CreateParticle("VehicleDust", Color.white, generatedSmokeTexture);
         exhaustMaterial = RaceMaterialFactory.CreateParticle("VehicleExhaust", Color.white, generatedSmokeTexture);
-        dustMaterial.SetFloat("_SoftParticlesEnabled", 1f);
-        exhaustMaterial.SetFloat("_SoftParticlesEnabled", 1f);
 
         BoxCollider hull = GetComponent<BoxCollider>();
         float length = hull != null ? hull.size.z : 4.2f;
@@ -79,6 +95,7 @@ public class VehicleEffects1912 : MonoBehaviour
             rightExhaust = CreateSystem("ExhaustSmoke_Right", rightExhaustSocket, exhaustMaterial, false);
         }
 
+        debris = CreateDebrisSystem();
         CreateHeadlamp(leftHeadlampSocket, "Headlamp_Left", new Vector3(-0.52f, 0.78f, length * 0.44f), out leftHeadlamp);
         CreateHeadlamp(rightHeadlampSocket, "Headlamp_Right", new Vector3(0.52f, 0.78f, length * 0.44f), out rightHeadlamp);
         headlampProperties = new MaterialPropertyBlock();
@@ -166,16 +183,16 @@ public class VehicleEffects1912 : MonoBehaviour
         system.Stop();
         ParticleSystem.MainModule main = system.main;
         main.loop = true;
-        main.startLifetime = isDust ? new ParticleSystem.MinMaxCurve(0.6f, 1.1f) : new ParticleSystem.MinMaxCurve(1.2f, 2.0f);
-        main.startSpeed = isDust ? new ParticleSystem.MinMaxCurve(0.12f, 0.34f) : new ParticleSystem.MinMaxCurve(0.18f, 0.45f);
-        main.startSize = isDust ? new ParticleSystem.MinMaxCurve(0.05f, 0.12f) : new ParticleSystem.MinMaxCurve(0.03f, 0.065f);
-        // Keep start alpha at one: the lifetime gradient is the only alpha multiplier.
+        main.startLifetime = isDust ? new ParticleSystem.MinMaxCurve(0.6f, 1.1f) : new ParticleSystem.MinMaxCurve(1.6f, 2.4f);
+        main.startSpeed = isDust ? new ParticleSystem.MinMaxCurve(0.12f, 0.34f) : new ParticleSystem.MinMaxCurve(0.22f, 0.55f);
+        main.startSize = isDust ? new ParticleSystem.MinMaxCurve(0.05f, 0.12f) : new ParticleSystem.MinMaxCurve(0.07f, 0.11f);
+        // Start alpha stays at one; the lifetime gradient supplies the subtle peak opacity.
         main.startColor = new ParticleSystem.MinMaxGradient(isDust
             ? new Color(0.62f, 0.53f, 0.42f, 1f)
             : new Color(0.42f, 0.41f, 0.38f, 1f));
         main.gravityModifier = isDust ? 0.020f : -0.015f;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = isDust ? 12 : 16;
+        main.maxParticles = isDust ? 12 : singleRightExhaust ? 48 : 40;
         main.stopAction = ParticleSystemStopAction.None;
         main.scalingMode = ParticleSystemScalingMode.Local;
         main.playOnAwake = false;
@@ -198,6 +215,9 @@ public class VehicleEffects1912 : MonoBehaviour
 
         ParticleSystem.EmissionModule emission = system.emission;
         emission.rateOverTime = 0f;
+        ParticleSystem.CollisionModule collision = system.collision;
+        collision.enabled = false;
+        RaceMaterialFactory.ConfigureSmokeAtlas(system);
         ParticleSystem.ColorOverLifetimeModule color = system.colorOverLifetime;
         color.enabled = true;
         Gradient gradient = new Gradient();
@@ -208,8 +228,8 @@ public class VehicleEffects1912 : MonoBehaviour
         }, new[]
         {
             new GradientAlphaKey(0f, 0f),
-            new GradientAlphaKey(isDust ? 0.05f : 0.035f, 0.18f),
-            new GradientAlphaKey(isDust ? 0.025f : 0.018f, 0.62f),
+            new GradientAlphaKey(isDust ? 0.05f : 0.16f, 0.18f),
+            new GradientAlphaKey(isDust ? 0.025f : 0.09f, 0.58f),
             new GradientAlphaKey(0f, 1f)
         });
         color.color = new ParticleSystem.MinMaxGradient(gradient);
@@ -217,9 +237,9 @@ public class VehicleEffects1912 : MonoBehaviour
         ParticleSystem.SizeOverLifetimeModule size = system.sizeOverLifetime;
         size.enabled = true;
         AnimationCurve sizeCurve = new AnimationCurve(
-            new Keyframe(0f, isDust ? 0.60f : 0.65f),
-            new Keyframe(0.30f, 1f),
-            new Keyframe(1f, isDust ? 1.25f : 1.35f));
+            new Keyframe(0f, isDust ? 0.60f : 1f),
+            new Keyframe(0.30f, isDust ? 1f : 1.20f),
+            new Keyframe(1f, isDust ? 1.25f : 4f));
         size.size = new ParticleSystem.MinMaxCurve(1f, sizeCurve);
         ParticleSystem.RotationOverLifetimeModule rotation = system.rotationOverLifetime;
         rotation.enabled = true;
@@ -235,11 +255,99 @@ public class VehicleEffects1912 : MonoBehaviour
         renderer.alignment = ParticleSystemRenderSpace.View;
         renderer.sortMode = ParticleSystemSortMode.YoungestInFront;
         renderer.minParticleSize = 0.005f;
-        renderer.maxParticleSize = isDust ? 0.18f : 0.12f;
+        renderer.maxParticleSize = isDust ? 0.18f : 0.55f;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         renderer.receiveShadows = false;
         system.Play();
         return system;
+    }
+
+    private ParticleSystem CreateDebrisSystem()
+    {
+        GameObject systemObject = new GameObject("WheelDebris");
+        systemObject.transform.SetParent(transform, false);
+        ParticleSystem system = systemObject.AddComponent<ParticleSystem>();
+        system.Stop();
+        debrisMesh = CreateClodMesh();
+        debrisMaterial = RaceMaterialFactory.CreateLit("VehicleDebrisClod", Color.white, 0.88f);
+        debrisMaterial.SetFloat("_Cull", 0f);
+
+        ParticleSystem.MainModule main = system.main;
+        main.loop = true;
+        main.playOnAwake = false;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 16;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.75f);
+        main.startSpeed = 0f;
+        main.startSize = new ParticleSystem.MinMaxCurve(0.025f, 0.065f);
+        main.startColor = Color.white;
+        main.gravityModifier = 1.6f;
+        main.stopAction = ParticleSystemStopAction.None;
+        ParticleSystem.ShapeModule shape = system.shape;
+        shape.shapeType = ParticleSystemShapeType.Sphere;
+        shape.radius = 0.01f;
+        ParticleSystem.EmissionModule emission = system.emission;
+        emission.rateOverTime = 0f;
+        ParticleSystem.CollisionModule collision = system.collision;
+        collision.enabled = false;
+        ParticleSystemRenderer renderer = system.GetComponent<ParticleSystemRenderer>();
+        renderer.sharedMaterial = debrisMaterial;
+        renderer.renderMode = ParticleSystemRenderMode.Mesh;
+        renderer.mesh = debrisMesh;
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
+        renderer.maxParticleSize = 0.08f;
+        system.Play();
+        return system;
+    }
+
+    private static Mesh CreateClodMesh()
+    {
+        int sides = Random.Range(4, 7);
+        List<Vector3> vertices = new List<Vector3>(sides * 2 + 2);
+        List<int> triangles = new List<int>(sides * 4);
+        vertices.Add(new Vector3(0f, 0.62f, 0f));
+        for (int i = 0; i < sides; i++)
+        {
+            float angle = i * Mathf.PI * 2f / sides + Random.Range(-0.12f, 0.12f);
+            float radius = Random.Range(0.74f, 1.08f);
+            vertices.Add(new Vector3(Mathf.Cos(angle) * radius, 0.30f + Random.Range(-0.055f, 0.055f), Mathf.Sin(angle) * radius * Random.Range(0.82f, 1.12f)));
+        }
+        for (int i = 0; i < sides; i++)
+        {
+            float angle = i * Mathf.PI * 2f / sides + Random.Range(-0.12f, 0.12f);
+            float radius = Random.Range(0.70f, 1.04f);
+            vertices.Add(new Vector3(Mathf.Cos(angle) * radius, -0.28f + Random.Range(-0.05f, 0.05f), Mathf.Sin(angle) * radius * Random.Range(0.80f, 1.10f)));
+        }
+        int bottom = vertices.Count;
+        vertices.Add(new Vector3(0f, -0.62f, 0f));
+        int lowerStart = 1 + sides;
+        for (int i = 0; i < sides; i++)
+        {
+            int next = (i + 1) % sides;
+            int upperCurrent = 1 + i;
+            int upperNext = 1 + next;
+            int lowerCurrent = lowerStart + i;
+            int lowerNext = lowerStart + next;
+            triangles.Add(0);
+            triangles.Add(upperNext);
+            triangles.Add(upperCurrent);
+            triangles.Add(upperCurrent);
+            triangles.Add(upperNext);
+            triangles.Add(lowerNext);
+            triangles.Add(upperCurrent);
+            triangles.Add(lowerNext);
+            triangles.Add(lowerCurrent);
+            triangles.Add(bottom);
+            triangles.Add(lowerCurrent);
+            triangles.Add(lowerNext);
+        }
+        Mesh mesh = new Mesh { name = "GeneratedIrregularClod" };
+        mesh.SetVertices(vertices);
+        mesh.SetTriangles(triangles, 0);
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        return mesh;
     }
 
     private void CreateHeadlamp(Transform assigned, string name, Vector3 fallback, out Light lamp)
@@ -301,13 +409,13 @@ public class VehicleEffects1912 : MonoBehaviour
             : 0f;
         int dustCount = (leftDustActive ? 1 : 0) + (rightDustActive ? 1 : 0);
         float dustRatePerWheel = dustCount > 0 ? dustRate / dustCount : 0f;
-        SetDust(leftDust, leftDustActive, dustRatePerWheel, leftDustPosition, surface);
-        SetDust(rightDust, rightDustActive, dustRatePerWheel, rightDustPosition, surface);
+        SetDust(leftDust, leftDustActive, dustRatePerWheel, leftDustPosition, surface, ref leftDustSurface);
+        SetDust(rightDust, rightDustActive, dustRatePerWheel, rightDustPosition, surface, ref rightDustSurface);
 
         float throttle = Mathf.Clamp01(vehicle.Throttle);
         bool engineActive = vehicle.engineRunning && vehicle.enabled;
         float exhaustRate = engineActive
-            ? Mathf.Lerp(2.2f, 4f, Mathf.Pow(throttle, 0.65f)) * distanceFade
+            ? Mathf.Lerp(10f, 18f, Mathf.Pow(throttle, 0.65f)) * distanceFade
             : 0f;
         if (leftExhaust != null)
         {
@@ -319,6 +427,7 @@ public class VehicleEffects1912 : MonoBehaviour
             ParticleSystem.EmissionModule rightEmission = rightExhaust.emission;
             rightEmission.rateOverTime = exhaustRate * (singleRightExhaust ? 1f : 0.5f);
         }
+        UpdateWheelDebris(Time.deltaTime, Mathf.Abs(vehicle.SpeedKmh), slip);
 
         lampsOn = automaticHeadlamps && vehicle.engineRunning;
         if (leftHeadlamp != null)
@@ -354,15 +463,88 @@ public class VehicleEffects1912 : MonoBehaviour
         return wheel.isGrounded;
     }
 
-    private static void SetDust(ParticleSystem system, bool active, float rate, Vector3 position, SurfaceKind surface)
+    private static void SetDust(ParticleSystem system, bool active, float rate, Vector3 position, SurfaceKind surface, ref SurfaceKind previousSurface)
     {
         if (system == null) return;
         system.transform.SetPositionAndRotation(position, Quaternion.identity);
         ParticleSystem.EmissionModule emission = system.emission;
         emission.rateOverTime = active ? rate : 0f;
+        if (previousSurface == surface) return;
         ParticleSystem.MainModule main = system.main;
-        main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.12f);
         main.startColor = SurfaceColor(surface);
+        previousSurface = surface;
+    }
+
+    public void EmitImpact(Vector3 position, Vector3 normal, float strength)
+    {
+        if (debris == null) return;
+        int count = Random.Range(3, 7);
+        for (int i = 0; i < count; i++)
+            EmitDebrisClod(position, normal, strength, false);
+    }
+
+    public void EmitWheelDebris(Vector3 position, Vector3 normal, float strength)
+    {
+        TryEmitWheelDebris(position, normal, strength);
+    }
+
+    private bool TryEmitWheelDebris(Vector3 position, Vector3 normal, float strength)
+    {
+        if (debris == null || Time.time < nextWheelDebrisTime)
+            return false;
+        nextWheelDebrisTime = Time.time + 0.25f;
+        EmitDebrisClod(position, normal, strength, true);
+        return true;
+    }
+
+    private void UpdateWheelDebris(float deltaTime, float speed, float slip)
+    {
+        bool looseSurface = surface == SurfaceKind.Dirt || surface == SurfaceKind.Grass || surface == SurfaceKind.Snow;
+        if (debris == null || vehicle == null || !vehicle.enabled || !vehicle.engineRunning || !looseSurface)
+        {
+            wheelDebrisAccumulator = 0f;
+            return;
+        }
+        float speedFactor = Mathf.InverseLerp(5f, 18f, speed);
+        float slipFactor = Mathf.Clamp01((slip - 0.16f) / 0.55f);
+        float rate = 4f * speedFactor * slipFactor;
+        wheelDebrisAccumulator = Mathf.Min(1f, wheelDebrisAccumulator + rate * deltaTime);
+        if (wheelDebrisAccumulator < 1f || Time.time < nextWheelDebrisTime)
+            return;
+
+        WheelCollider wheel = (wheelDebrisWheel++ % 2) == 0 ? vehicle.rearLeft : vehicle.rearRight;
+        if (wheel == null) wheel = wheel == vehicle.rearLeft ? vehicle.rearRight : vehicle.rearLeft;
+        if (wheel == null || !wheel.GetGroundHit(out WheelHit hit))
+            return;
+        if (TryEmitWheelDebris(hit.point + hit.normal * 0.04f, hit.normal, speed))
+            wheelDebrisAccumulator = 0f;
+    }
+
+    private void EmitDebrisClod(Vector3 position, Vector3 normal, float strength, bool wheel)
+    {
+        if (debris == null) return;
+        Vector3 up = normal.sqrMagnitude > 0.0001f ? normal.normalized : Vector3.up;
+        Vector3 tangent = Vector3.Cross(up, Vector3.up);
+        if (tangent.sqrMagnitude < 0.0001f) tangent = Vector3.Cross(up, Vector3.right);
+        tangent.Normalize();
+        Vector3 bitangent = Vector3.Cross(up, tangent);
+        float force = Mathf.Lerp(0.75f, 1.6f, Mathf.Clamp01(strength / 6f));
+        float outward = Random.Range(0.45f, 1.15f) * (wheel ? 0.65f : 1f);
+        Vector3 velocity = up * outward
+            + tangent * Random.Range(-1.35f, 1.35f) * force
+            + bitangent * Random.Range(-1.35f, 1.35f) * force;
+
+        ParticleSystem.EmitParams parameters = new ParticleSystem.EmitParams
+        {
+            position = position + Random.insideUnitSphere * 0.025f,
+            velocity = velocity,
+            startLifetime = Random.Range(0.35f, 0.75f),
+            startSize = Random.Range(0.025f, 0.065f),
+            startColor = SurfaceColor(surface),
+            rotation3D = new Vector3(Random.Range(0f, 360f), Random.Range(0f, 360f), Random.Range(0f, 360f)),
+            angularVelocity3D = new Vector3(Random.Range(-9f, 9f), Random.Range(-9f, 9f), Random.Range(-9f, 9f))
+        };
+        debris.Emit(parameters, 1);
     }
 
     private void UpdateHeadlampFlames()
@@ -473,51 +655,16 @@ public class VehicleEffects1912 : MonoBehaviour
 
     private static Color SurfaceColor(SurfaceKind kind)
     {
-        switch (kind)
-        {
-            case SurfaceKind.Snow: return new Color(0.96f, 0.98f, 1f, 1f);
-            case SurfaceKind.Cobblestone:
-            case SurfaceKind.Stone: return new Color(0.72f, 0.68f, 0.60f, 1f);
-            case SurfaceKind.None: return new Color(0.48f, 0.38f, 0.25f, 1f);
-            default: return new Color(0.82f, 0.72f, 0.58f, 1f);
-        }
-    }
-
-    private static Texture2D CreateSmokeTexture()
-    {
-        const int size = 64;
-        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, true, true)
-        {
-            name = "GeneratedSoftSmoke",
-            wrapMode = TextureWrapMode.Clamp,
-            filterMode = FilterMode.Bilinear
-        };
-        Color[] pixels = new Color[size * size];
-        for (int y = 0; y < size; y++)
-        {
-            for (int x = 0; x < size; x++)
-            {
-                float nx = (x + 0.5f) / size * 2f - 1f;
-                float ny = (y + 0.5f) / size * 2f - 1f;
-                float radius = Mathf.Sqrt(nx * nx + ny * ny);
-                float angle = Mathf.Atan2(ny, nx);
-                float irregularRadius = 0.86f + Mathf.Sin(angle * 3f + 0.4f) * 0.07f + Mathf.Sin(angle * 5f - 1.1f) * 0.045f;
-                float mask = Mathf.Clamp01(1f - radius / irregularRadius);
-                float softMask = mask * mask * (3f - 2f * mask);
-                float wisps = 0.80f + Mathf.Sin(nx * 5.4f + ny * 2.2f) * 0.10f + Mathf.Sin(ny * 7.1f - nx * 1.6f) * 0.07f;
-                float alpha = softMask * Mathf.Clamp01(wisps);
-                pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
-            }
-        }
-        texture.SetPixels(pixels);
-        texture.Apply(true, true);
-        return texture;
+        return SurfaceColors[(int)kind];
     }
 
     private void OnDestroy()
     {
         if (dustMaterial != null) Destroy(dustMaterial);
         if (exhaustMaterial != null) Destroy(exhaustMaterial);
-        if (generatedSmokeTexture != null) Destroy(generatedSmokeTexture);
+        if (debrisMaterial != null) Destroy(debrisMaterial);
+        if (debrisMesh != null) Destroy(debrisMesh);
+        RaceMaterialFactory.ReleaseSmokeAtlas(generatedSmokeTexture);
+        generatedSmokeTexture = null;
     }
 }

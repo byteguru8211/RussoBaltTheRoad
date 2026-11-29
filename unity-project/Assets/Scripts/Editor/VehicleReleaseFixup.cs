@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -130,7 +131,12 @@ public static class VehicleReleaseFixup
         }
 
         DriverRigController[] drivers = root.GetComponentsInChildren<DriverRigController>(true);
-        foreach (DriverRigController driver in drivers) ConfigureDriver(driver, root.transform, seatedClip);
+        foreach (DriverRigController driver in drivers)
+        {
+            ConfigureDriver(driver, root.transform, seatedClip);
+            FitSteeringWheelToDriver(driver);
+        }
+        EnsureGearControl(root.transform, drivers.FirstOrDefault());
 
         VehicleEffects1912 effects = root.GetComponent<VehicleEffects1912>();
         if (effects != null)
@@ -164,29 +170,105 @@ public static class VehicleReleaseFixup
 
     private static void ConfigureDriver(DriverRigController driver, Transform root, AnimationClip seatedClip)
     {
+        // Keep authored reach, hand-selection and IK fields intact; only fill missing release bindings.
         driver.staticSeatedPose = true;
-        if (seatedClip != null) driver.seatedClip = seatedClip;
+        driver.leftGripLocal = new Vector3(-0.18f, 0f, 0f);
+        driver.rightGripLocal = new Vector3(0.18f, 0f, 0f);
+        if (driver.seatedClip == null && seatedClip != null)
+            driver.seatedClip = seatedClip;
         driver.useSeatAnchor = true;
         driver.hideHeadInCockpit = false;
-        driver.leftGripLocal = new Vector3(-0.22f, 0f, 0f);
-        driver.rightGripLocal = new Vector3(0.22f, 0f, 0f);
-        driver.leftElbowPoleLocal = new Vector3(-0.85f, -0.3f, 0.2f);
-        driver.rightElbowPoleLocal = new Vector3(0.85f, -0.3f, 0.2f);
-        driver.leftKneeLocal = new Vector3(-0.17f, 0.64f, -0.22f);
-        driver.rightKneeLocal = new Vector3(0.17f, 0.64f, -0.22f);
-        driver.leftFootLocal = new Vector3(-0.18f, 0.24f, 0.24f);
-        driver.rightFootLocal = new Vector3(0.18f, 0.24f, 0.24f);
-        driver.leftHandTarget = null;
-        driver.rightHandTarget = null;
-        driver.leftKneeTarget = null;
-        driver.rightKneeTarget = null;
-        driver.leftFootTarget = null;
-        driver.rightFootTarget = null;
         if (driver.head == null)
             driver.head = FindContains(driver.transform, "Head");
-        driver.headRenderer = DriverRigController.FindHeadSpecificRenderer(driver.head);
+        if (!DriverRigController.IsHeadSpecificRenderer(driver.head, driver.headRenderer))
+            driver.headRenderer = DriverRigController.FindHeadSpecificRenderer(driver.head);
         if (driver.vehicle == null) driver.vehicle = root.GetComponent<VehicleController1912>();
         if (driver.seatAnchor == null) driver.seatAnchor = FindContains(root, "RB_DriverSeat");
+        DriverPrefabInstaller.BindVehicleAnchors(driver, root.gameObject);
+    }
+
+    private static void FitSteeringWheelToDriver(DriverRigController driver)
+    {
+        if (driver == null || driver.steeringWheel == null || driver.leftUpperArm == null || driver.rightUpperArm == null
+            || driver.leftForearm == null || driver.rightForearm == null || driver.leftHand == null || driver.rightHand == null)
+            return;
+        driver.Rebind();
+        for (int attempt = 0; attempt < 5; attempt++)
+        {
+            if (!driver.TryGetSteeringTargets(out Vector3 leftTarget, out Vector3 rightTarget))
+                break;
+            float leftChain = Vector3.Distance(driver.leftUpperArm.position, driver.leftForearm.position)
+                + Vector3.Distance(driver.leftForearm.position, driver.leftHand.position);
+            float rightChain = Vector3.Distance(driver.rightUpperArm.position, driver.rightForearm.position)
+                + Vector3.Distance(driver.rightForearm.position, driver.rightHand.position);
+            float leftExcess = Vector3.Distance(driver.leftUpperArm.position, leftTarget) - (leftChain - 0.025f);
+            float rightExcess = Vector3.Distance(driver.rightUpperArm.position, rightTarget) - (rightChain - 0.025f);
+            float excess = Mathf.Max(leftExcess, rightExcess);
+            if (excess <= 0f)
+                break;
+            Vector3 shoulderMidpoint = (driver.leftUpperArm.position + driver.rightUpperArm.position) * 0.5f;
+            Vector3 direction = shoulderMidpoint - driver.steeringWheel.position;
+            if (direction.sqrMagnitude < 0.0001f)
+                break;
+            driver.steeringWheel.position += direction.normalized * Mathf.Min(excess + 0.005f, 0.03f);
+        }
+        driver.Rebind();
+    }
+
+    private static void EnsureGearControl(Transform root, DriverRigController driver)
+    {
+        Transform lever = FindContains(root, "GearLever_Pivot");
+        if (lever == null)
+        {
+            Transform seat = FindContains(root, "RB_DriverSeat");
+            Vector3 basePosition = seat != null
+                ? seat.localPosition + new Vector3(-0.16f, 0.50f, 0.20f)
+                : new Vector3(0f, 0.95f, 0.20f);
+            GameObject pivot = new GameObject("GearLever_Pivot");
+            pivot.transform.SetParent(root, false);
+            pivot.transform.localPosition = basePosition;
+            pivot.transform.localRotation = Quaternion.identity;
+            lever = pivot.transform;
+        }
+
+        bool hasGrip = false;
+        foreach (Transform child in lever.GetComponentsInChildren<Transform>(true))
+        {
+            if (child.name.IndexOf("GearKnob", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || string.Equals(child.name, "GearGrip", System.StringComparison.OrdinalIgnoreCase))
+            {
+                hasGrip = true;
+                break;
+            }
+        }
+        if (!hasGrip)
+        {
+            GameObject grip = new GameObject("GearGrip");
+            grip.transform.SetParent(lever, false);
+            grip.transform.localPosition = new Vector3(0f, 0.26f, -0.17f);
+            grip.transform.localRotation = Quaternion.identity;
+        }
+
+        if (driver != null)
+        {
+            driver.Rebind();
+            for (int attempt = 0; attempt < 4; attempt++)
+            {
+                if (driver.TryGetMaximumGearReachDistance(out float reach) && reach <= 0.355f)
+                    break;
+                if (driver.leftUpperArm == null || driver.rightUpperArm == null || driver.gearGrip == null)
+                    break;
+                Transform leftShoulder = driver.leftUpperArm;
+                Transform rightShoulder = driver.rightUpperArm;
+                bool useLeft = Vector3.Distance(leftShoulder.position, driver.gearGrip.position)
+                    <= Vector3.Distance(rightShoulder.position, driver.gearGrip.position);
+                Transform shoulder = useLeft ? leftShoulder : rightShoulder;
+                Vector3 inward = root.right * (useLeft ? 0.07f : -0.07f);
+                Vector3 targetGrip = shoulder.position + root.forward * 0.08f - root.up * 0.09f + inward;
+                lever.position += targetGrip - driver.gearGrip.position;
+            }
+            driver.Rebind();
+        }
     }
 
     private static Transform FindWheel(Transform root, bool front, bool left, bool steer)

@@ -13,42 +13,26 @@ public class GarageUI : MonoBehaviour
     private Text priceText;
     private Text creditsText;
     private Text routeStatus;
-    private VehiclePortraitUI preview;
+    private Text nitroText;
+    private Text wheelNameText;
+    private GarageVehicleViewerUI preview;
     private Button buyButton;
+    private Button nitroButton;
+    private Button wheelActionButton;
+    private Button wheelPreviousButton;
+    private Button wheelNextButton;
     private string selectedVehicle = "russo_balt_c24_55";
     private string selectedTrack;
+    private int wheelIndex;
     private readonly Dictionary<string, Button> vehicleButtons = new Dictionary<string, Button>();
     private readonly Dictionary<string, Button> trackButtons = new Dictionary<string, Button>();
     private readonly Dictionary<string, Text> trackStateLabels = new Dictionary<string, Text>();
-
-    private readonly List<VehicleCard> vehicles = new List<VehicleCard>
-    {
-        new VehicleCard { id = "russo_balt_c24_55", name = "Russo-Balt C24/55", year = "1912", power = "55 л.с.", mass = "1300 кг", drive = "Задний", gearbox = "4 передачи", gearDescription = "Четыре ступени · ручная сцеплением · отдельный задний ход", image = "RussoBalt", price = 0 },
-        new VehicleCard { id = "benz_1912_racer_concept", name = "Blitzen Benz", year = "1911", power = "200 л.с.", mass = "1450 кг", drive = "Цепь", gearbox = "4 передачи", gearDescription = "Четыре ступени · цепной привод · ручная коробка", image = "Benz", price = 2500 },
-        new VehicleCard { id = "ford_model_t_1912", name = "Ford Model T", year = "1912", power = "20 л.с.", mass = "544 кг", drive = "Задний", gearbox = "Планетарная", gearDescription = "Две передачи и задний ход · педали сцепления и планетарный механизм", image = "Era", price = 0 },
-        new VehicleCard { id = "fiat_s76_1910", name = "Fiat S76", year = "1910", power = "290–300 л.с.", mass = "1650 кг", drive = "Двойная цепь", gearbox = "4 передачи", gearDescription = "Четыре ступени · две ведущие цепи · ручная коробка", image = "Era", price = 5000 },
-        new VehicleCard { id = "mercedes_37_90_1912", name = "Mercedes 37/90", year = "1912", power = "90 л.с.", mass = "1950 кг", drive = "Закрытая цепь", gearbox = "4 передачи", gearDescription = "Четыре ступени · закрытая цепь · ручная коробка", image = "Era", price = 7500 }
-    };
-
-    [Serializable]
-    private class VehicleCard
-    {
-        public string id;
-        public string name;
-        public string year;
-        public string power;
-        public string mass;
-        public string drive;
-        public string gearbox;
-        public string gearDescription;
-        public string image;
-        public int price;
-    }
 
     private void Start()
     {
         selectedVehicle = GameManager.Instance.SelectedVehicleId;
         selectedTrack = GameManager.Instance.SelectedTrackId;
+        wheelIndex = IndexOfWheel(GameManager.Instance.GetEquippedWheel(selectedVehicle));
         Build();
     }
 
@@ -65,14 +49,14 @@ public class GarageUI : MonoBehaviour
 
         UIUtils.Text(canvas.transform, "GarageLabel", "АВТОМОБИЛИ  /  1912", 20, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.04f, 0.815f), new Vector2(0.29f, 0.855f), Vector2.zero, Vector2.zero);
         float top = 0.805f;
-        foreach (VehicleCard card in vehicles)
+        foreach (VehicleCatalog.VehicleInfo card in VehicleCatalog.All)
         {
             Button button = UIUtils.Button(canvas.transform, card.id, $"{card.year}  ·  {card.name}", new Vector2(0.04f, top - 0.075f), new Vector2(0.29f, top), Vector2.zero, Vector2.zero, () => SelectVehicle(card), 20);
             Text label = button.transform.Find("Label").GetComponent<Text>();
             label.alignment = TextAnchor.MiddleLeft;
             label.rectTransform.anchorMin = new Vector2(0.21f, 0.43f);
             label.rectTransform.anchorMax = new Vector2(0.98f, 0.96f);
-            label.rectTransform.offsetMin = new Vector2(0f, 0f);
+            label.rectTransform.offsetMin = Vector2.zero;
             label.rectTransform.offsetMax = new Vector2(-8f, 0f);
             RectTransform portraitRect = UIUtils.Rect(button.transform, "Portrait", new Vector2(0.01f, 0.07f), new Vector2(0.19f, 0.93f), Vector2.zero, Vector2.zero);
             VehiclePortraitUI portrait = portraitRect.gameObject.AddComponent<VehiclePortraitUI>();
@@ -83,17 +67,25 @@ public class GarageUI : MonoBehaviour
         }
 
         UIUtils.Card(canvas.transform, "Preview", UITheme.Dark, new Vector2(0.32f, 0.43f), new Vector2(0.66f, 0.81f), Vector2.zero, Vector2.zero);
-        UIUtils.Text(canvas.transform, "PreviewKicker", "РИГСКАЯ МАСТЕРСКАЯ  ·  ВАШ АВТОМОБИЛЬ", 15, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.34f, 0.765f), new Vector2(0.64f, 0.795f), Vector2.zero, Vector2.zero);
-        RectTransform previewRect = UIUtils.Rect(canvas.transform, "VehiclePortrait", new Vector2(0.35f, 0.46f), new Vector2(0.63f, 0.75f), Vector2.zero, Vector2.zero);
-        preview = previewRect.gameObject.AddComponent<VehiclePortraitUI>();
+        UIUtils.Text(canvas.transform, "PreviewKicker", "РИГСКАЯ МАСТЕРСКАЯ  ·  ЛКМ — ВРАЩЕНИЕ", 15, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.34f, 0.765f), new Vector2(0.64f, 0.795f), Vector2.zero, Vector2.zero);
+        RectTransform previewRect = UIUtils.Rect(canvas.transform, "VehicleViewer", new Vector2(0.335f, 0.455f), new Vector2(0.645f, 0.755f), Vector2.zero, Vector2.zero);
+        preview = previewRect.gameObject.AddComponent<GarageVehicleViewerUI>();
         UIUtils.Panel(canvas.transform, "PreviewRule", new Color(0.77f, 0.63f, 0.36f, 0.32f), new Vector2(0.35f, 0.445f), new Vector2(0.63f, 0.448f), Vector2.zero, Vector2.zero, false);
         vehicleName = UIUtils.Text(canvas.transform, "VehicleName", "", 34, UITheme.Cream, TextAnchor.MiddleLeft, new Vector2(0.32f, 0.355f), new Vector2(0.66f, 0.415f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
 
-        UIUtils.Card(canvas.transform, "Specs", UITheme.Panel, new Vector2(0.68f, 0.40f), new Vector2(0.96f, 0.81f), Vector2.zero, Vector2.zero);
-        vehicleStats = UIUtils.Text(canvas.transform, "VehicleStats", "", 21, UITheme.Cream, TextAnchor.UpperLeft, new Vector2(0.70f, 0.54f), new Vector2(0.94f, 0.77f), Vector2.zero, Vector2.zero);
-        gearDescriptionText = UIUtils.Text(canvas.transform, "GearDescription", "", 17, UITheme.Muted, TextAnchor.UpperLeft, new Vector2(0.70f, 0.425f), new Vector2(0.94f, 0.525f), Vector2.zero, Vector2.zero);
-        priceText = UIUtils.Text(canvas.transform, "Price", "", 20, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.70f, 0.405f), new Vector2(0.82f, 0.46f), Vector2.zero, Vector2.zero);
-        buyButton = UIUtils.Button(canvas.transform, "SelectBuy", "Выбрать", new Vector2(0.82f, 0.405f), new Vector2(0.95f, 0.47f), Vector2.zero, Vector2.zero, SelectOrBuy, 21);
+        UIUtils.Card(canvas.transform, "Specs", UITheme.Panel, new Vector2(0.68f, 0.345f), new Vector2(0.96f, 0.81f), Vector2.zero, Vector2.zero);
+        vehicleStats = UIUtils.Text(canvas.transform, "VehicleStats", "", 18, UITheme.Cream, TextAnchor.UpperLeft, new Vector2(0.70f, 0.64f), new Vector2(0.94f, 0.78f), Vector2.zero, Vector2.zero);
+        gearDescriptionText = UIUtils.Text(canvas.transform, "GearDescription", "", 15, UITheme.Muted, TextAnchor.UpperLeft, new Vector2(0.70f, 0.585f), new Vector2(0.94f, 0.635f), Vector2.zero, Vector2.zero);
+        priceText = UIUtils.Text(canvas.transform, "Price", "", 18, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.70f, 0.53f), new Vector2(0.82f, 0.58f), Vector2.zero, Vector2.zero);
+        buyButton = UIUtils.Button(canvas.transform, "SelectBuy", "Выбрать", new Vector2(0.82f, 0.52f), new Vector2(0.95f, 0.585f), Vector2.zero, Vector2.zero, SelectOrBuy, 19);
+
+        nitroText = UIUtils.Text(canvas.transform, "NitroStatus", "", 16, UITheme.Muted, TextAnchor.MiddleLeft, new Vector2(0.70f, 0.465f), new Vector2(0.82f, 0.515f), Vector2.zero, Vector2.zero);
+        nitroButton = UIUtils.Button(canvas.transform, "BuyNitro", "Купить nitro", new Vector2(0.82f, 0.455f), new Vector2(0.95f, 0.52f), Vector2.zero, Vector2.zero, BuyNitro, 18);
+
+        wheelPreviousButton = UIUtils.Button(canvas.transform, "WheelPrevious", "←", new Vector2(0.70f, 0.405f), new Vector2(0.745f, 0.455f), Vector2.zero, Vector2.zero, () => CycleWheel(-1), 20);
+        wheelNameText = UIUtils.Text(canvas.transform, "WheelName", "", 14, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.745f, 0.405f), new Vector2(0.905f, 0.455f), Vector2.zero, Vector2.zero);
+        wheelNextButton = UIUtils.Button(canvas.transform, "WheelNext", "→", new Vector2(0.905f, 0.405f), new Vector2(0.95f, 0.455f), Vector2.zero, Vector2.zero, () => CycleWheel(1), 20);
+        wheelActionButton = UIUtils.Button(canvas.transform, "WheelAction", "Установлено", new Vector2(0.70f, 0.35f), new Vector2(0.95f, 0.395f), Vector2.zero, Vector2.zero, BuyOrEquipWheel, 17);
 
         UIUtils.Text(canvas.transform, "TrackTitle", "МАРШРУТ", 20, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.04f, 0.31f), new Vector2(0.30f, 0.35f), Vector2.zero, Vector2.zero);
         routeStatus = UIUtils.Text(canvas.transform, "RouteStatus", "", 18, UITheme.Muted, TextAnchor.MiddleRight, new Vector2(0.34f, 0.31f), new Vector2(0.96f, 0.35f), Vector2.zero, Vector2.zero);
@@ -128,9 +120,10 @@ public class GarageUI : MonoBehaviour
         trackStateLabels[track.id] = state;
     }
 
-    private void SelectVehicle(VehicleCard card)
+    private void SelectVehicle(VehicleCatalog.VehicleInfo card)
     {
         selectedVehicle = card.id;
+        wheelIndex = IndexOfWheel(GameManager.Instance.GetEquippedWheel(card.id));
         UpdateSelection();
     }
 
@@ -152,7 +145,7 @@ public class GarageUI : MonoBehaviour
 
     private void UpdateSelection()
     {
-        foreach (VehicleCard card in vehicles)
+        foreach (VehicleCatalog.VehicleInfo card in VehicleCatalog.All)
         {
             if (!vehicleButtons.TryGetValue(card.id, out Button button)) continue;
             bool selected = card.id == selectedVehicle;
@@ -173,16 +166,23 @@ public class GarageUI : MonoBehaviour
             trackStateLabels[pair.Key].color = unlocked ? (selected ? UITheme.Dark : UITheme.Brass) : UITheme.Danger;
         }
 
-        VehicleCard selectedCard = vehicles.Find(x => x.id == selectedVehicle);
+        VehicleCatalog.VehicleInfo selectedCard = VehicleCatalog.Find(selectedVehicle);
         if (selectedCard == null) return;
         bool unlockedVehicle = GameManager.Instance.IsVehicleUnlocked(selectedCard.id);
+        bool nitroInstalled = GameManager.Instance.HasNitro(selectedCard.id);
         vehicleName.text = $"{selectedCard.name} · {selectedCard.year}";
-        vehicleStats.text = $"Мощность       {selectedCard.power}\nМасса            {selectedCard.mass}\nПривод           {selectedCard.drive}\nКоробка         {selectedCard.gearbox}\nСостояние     {(unlockedVehicle ? "Исправна" : "Требует покупки")}";
+        vehicleStats.text = $"Мощность: {selectedCard.power}\nМасса: {selectedCard.mass}\nПривод: {selectedCard.drive}\nКоробка: {selectedCard.gearbox}\nСостояние: {(unlockedVehicle ? "Исправна" : "Требует покупки")}";
         gearDescriptionText.text = selectedCard.gearDescription;
-        priceText.text = unlockedVehicle ? "В гараже" : $"{selectedCard.price} рублей";
+        priceText.text = unlockedVehicle ? "В гараже" : $"{selectedCard.price} ₽";
+        priceText.color = UITheme.Brass;
         buyButton.transform.Find("Label").GetComponent<Text>().text = unlockedVehicle ? (GameManager.Instance.SelectedVehicleId == selectedCard.id ? "Выбрана" : "Выбрать") : "Купить";
+        nitroText.text = nitroInstalled ? "Nitro установлен" : $"Nitro · {selectedCard.nitroPrice} ₽";
+        nitroText.color = nitroInstalled ? UITheme.Success : UITheme.Muted;
+        nitroButton.transform.Find("Label").GetComponent<Text>().text = nitroInstalled ? "Установлено" : unlockedVehicle ? "Купить nitro" : "Нужен автомобиль";
+        nitroButton.interactable = unlockedVehicle && !nitroInstalled;
         creditsText.text = $"Рубли: {GameManager.Instance.Profile.credits:F0}";
-        preview.SetVehicle(selectedCard.id);
+        UpdateWheelUI();
+        preview.SetVehicle(selectedCard.id, WheelCatalog.All[wheelIndex].id);
         if (string.IsNullOrEmpty(routeStatus.text))
         {
             TrackData track = GameManager.LoadTrack(selectedTrack);
@@ -193,23 +193,84 @@ public class GarageUI : MonoBehaviour
 
     private void SelectOrBuy()
     {
-        VehicleCard card = vehicles.Find(x => x.id == selectedVehicle);
+        VehicleCatalog.VehicleInfo card = VehicleCatalog.Find(selectedVehicle);
         if (card == null) return;
-        if (!GameManager.Instance.IsVehicleUnlocked(card.id))
+        if (!GameManager.Instance.IsVehicleUnlocked(card.id) && !GameManager.Instance.TryPurchaseVehicle(card.id))
         {
-            if (GameManager.Instance.Profile.credits < card.price)
-            {
-                priceText.text = "Недостаточно рублей";
-                priceText.color = UITheme.Danger;
-                return;
-            }
-            GameManager.Instance.Profile.credits -= card.price;
-            GameManager.Instance.Profile.unlockedVehicles.Add(card.id);
-            GameManager.Instance.Save();
+            priceText.text = "Недостаточно рублей";
+            priceText.color = UITheme.Danger;
+            return;
         }
         GameManager.Instance.SelectVehicle(card.id);
-        priceText.color = UITheme.Brass;
         UpdateSelection();
+    }
+
+    private void BuyNitro()
+    {
+        if (!GameManager.Instance.IsVehicleUnlocked(selectedVehicle))
+        {
+            priceText.text = "Сначала купите автомобиль";
+            priceText.color = UITheme.Danger;
+            return;
+        }
+        if (!GameManager.Instance.TryPurchaseNitro(selectedVehicle))
+        {
+            nitroText.text = "Недостаточно рублей";
+            nitroText.color = UITheme.Danger;
+            return;
+        }
+        UpdateSelection();
+    }
+
+    private void CycleWheel(int direction)
+    {
+        int count = WheelCatalog.All.Count;
+        wheelIndex = (wheelIndex + direction + count) % count;
+        UpdateWheelUI();
+        preview.SetWheel(WheelCatalog.All[wheelIndex].id);
+    }
+
+    private void UpdateWheelUI()
+    {
+        WheelCatalog.WheelInfo wheel = WheelCatalog.All[wheelIndex];
+        bool owned = GameManager.Instance.Profile.unlockedWheels.Contains(wheel.id);
+        bool equipped = GameManager.Instance.GetEquippedWheel(selectedVehicle) == wheel.id;
+        wheelNameText.text = wheel.name;
+        wheelNameText.color = owned ? UITheme.Cream : UITheme.Muted;
+        wheelActionButton.transform.Find("Label").GetComponent<Text>().text = equipped ? "Установлено" : owned ? "Установить" : $"Купить · {wheel.price} ₽";
+        wheelActionButton.interactable = !equipped;
+        if (!owned)
+            wheelActionButton.interactable = GameManager.Instance.IsVehicleUnlocked(selectedVehicle);
+    }
+
+    private void BuyOrEquipWheel()
+    {
+        WheelCatalog.WheelInfo wheel = WheelCatalog.All[wheelIndex];
+        if (!GameManager.Instance.IsVehicleUnlocked(selectedVehicle))
+        {
+            wheelNameText.text = "Сначала купите автомобиль";
+            wheelNameText.color = UITheme.Danger;
+            return;
+        }
+        bool owned = GameManager.Instance.Profile.unlockedWheels.Contains(wheel.id);
+        bool success = owned ? GameManager.Instance.TryEquipWheel(selectedVehicle, wheel.id) : GameManager.Instance.TryPurchaseWheel(wheel.id);
+        if (!success)
+        {
+            wheelNameText.text = "Недостаточно рублей";
+            wheelNameText.color = UITheme.Danger;
+            return;
+        }
+        if (!owned)
+            success = GameManager.Instance.TryEquipWheel(selectedVehicle, wheel.id);
+        UpdateSelection();
+    }
+
+    private int IndexOfWheel(string id)
+    {
+        for (int i = 0; i < WheelCatalog.All.Count; i++)
+            if (WheelCatalog.All[i].id == id)
+                return i;
+        return 0;
     }
 
     private void StartRace()

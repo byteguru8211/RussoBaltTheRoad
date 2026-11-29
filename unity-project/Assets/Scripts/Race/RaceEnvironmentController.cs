@@ -23,7 +23,7 @@ public class RaceEnvironmentController : MonoBehaviour
     private Material cloudMaterial;
     private Material sprayMaterial;
     private Texture2D generatedParticleTexture;
-    private Texture2D generatedSprayTexture;
+    private Texture2D sharedWeatherSmokeAtlas;
     private AudioSource precipitationAudio;
     private AudioClip generatedRainAudio;
     private GameObject nightSkyRoot;
@@ -32,10 +32,14 @@ public class RaceEnvironmentController : MonoBehaviour
     private readonly List<Transform> clouds = new List<Transform>();
     private readonly List<VehicleController1912> vehicles = new List<VehicleController1912>();
     private readonly List<Object> transientAssets = new List<Object>();
+    private const float PrecipitationRoadRefreshDistanceSqr = 81f;
+    private const float PrecipitationRoadRefreshInterval = 0.5f;
+    private const float WeatherApplyInterval = 0.1f;
     private float vehicleRefreshTimer;
     private float settingsRefreshTimer;
     private float cullingRefreshTimer;
     private float precipitationHeightRefreshTimer;
+    private float weatherApplyTimer;
     private Vector3 precipitationHeightSamplePosition;
     private float cachedPrecipitationRoadHeight;
     private bool hasPrecipitationRoadHeight;
@@ -57,6 +61,7 @@ public class RaceEnvironmentController : MonoBehaviour
         CreateNightSky();
         Wetness = Weather == WeatherPreset.Rain ? 0.65f : Weather == WeatherPreset.Snow ? 0.12f : 0f;
         ApplyAtmosphere();
+        weatherApplyTimer = WeatherApplyInterval;
         RefreshVehicles();
     }
 
@@ -72,6 +77,7 @@ public class RaceEnvironmentController : MonoBehaviour
         CreateNightSky();
         Wetness = Weather == WeatherPreset.Rain ? 0.6f : Weather == WeatherPreset.Snow ? 0.12f : 0f;
         ApplyAtmosphere();
+        weatherApplyTimer = WeatherApplyInterval;
         RefreshVehicles();
     }
 
@@ -161,12 +167,16 @@ public class RaceEnvironmentController : MonoBehaviour
     {
         if (Weather != WeatherPreset.Rain && Weather != WeatherPreset.Snow) return;
         bool rain = Weather == WeatherPreset.Rain;
-        Texture2D texture = Resources.Load<Texture2D>("Textures/particle_smoke");
-        if (texture == null)
+        Texture2D texture;
+        if (rain)
         {
-            generatedParticleTexture = CreateParticleTexture(rain);
+            generatedParticleTexture = CreateRainTexture();
             texture = generatedParticleTexture;
             transientAssets.Add(generatedParticleTexture);
+        }
+        else
+        {
+            texture = EnsureSharedWeatherSmokeAtlas();
         }
         precipitationMaterial = RaceMaterialFactory.CreateParticle("RacePrecipitation", Color.white, texture);
         transientAssets.Add(precipitationMaterial);
@@ -178,7 +188,7 @@ public class RaceEnvironmentController : MonoBehaviour
         main.loop = true;
         main.playOnAwake = false;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = rain ? 1200 : 800;
+        main.maxParticles = rain ? 600 : 400;
         main.startLifetime = rain ? new ParticleSystem.MinMaxCurve(2.2f, 3.4f) : new ParticleSystem.MinMaxCurve(6f, 9f);
         main.startSpeed = rain ? new ParticleSystem.MinMaxCurve(9f, 14f) : new ParticleSystem.MinMaxCurve(0.7f, 1.5f);
         main.startSize = rain ? new ParticleSystem.MinMaxCurve(0.035f, 0.055f) : new ParticleSystem.MinMaxCurve(0.035f, 0.075f);
@@ -192,9 +202,9 @@ public class RaceEnvironmentController : MonoBehaviour
         shape.shapeType = ParticleSystemShapeType.Box;
         shape.rotation = new Vector3(180f, 0f, 0f);
         shape.position = Vector3.zero;
-        shape.scale = new Vector3(42f, 1f, 42f);
+        shape.scale = new Vector3(34f, 1f, 34f);
         ParticleSystem.EmissionModule emission = precipitation.emission;
-        emission.rateOverTime = rain ? 420f : 220f;
+        emission.rateOverTime = rain ? 220f : 110f;
         ParticleSystem.NoiseModule noise = precipitation.noise;
         noise.enabled = true;
         noise.strength = rain ? 0.06f : 0.28f;
@@ -203,10 +213,11 @@ public class RaceEnvironmentController : MonoBehaviour
         collision.enabled = true;
         collision.type = ParticleSystemCollisionType.World;
         collision.mode = ParticleSystemCollisionMode.Collision3D;
-        collision.quality = ParticleSystemCollisionQuality.High;
+        collision.quality = ParticleSystemCollisionQuality.Low;
         collision.lifetimeLoss = rain ? 0.32f : 0.12f;
         collision.dampen = 0.18f;
         collision.bounce = 0f;
+        if (!rain) RaceMaterialFactory.ConfigureSmokeAtlas(precipitation);
         ParticleSystemRenderer renderer = precipitation.GetComponent<ParticleSystemRenderer>();
         renderer.sharedMaterial = precipitationMaterial;
         renderer.renderMode = rain ? ParticleSystemRenderMode.Stretch : ParticleSystemRenderMode.Billboard;
@@ -245,17 +256,18 @@ public class RaceEnvironmentController : MonoBehaviour
 
     private void CreateWheelSpray()
     {
-        Texture2D texture = Resources.Load<Texture2D>("Textures/particle_smoke");
-        if (texture == null)
-        {
-            generatedSprayTexture = CreateParticleTexture(false);
-            texture = generatedSprayTexture;
-            transientAssets.Add(generatedSprayTexture);
-        }
+        Texture2D texture = EnsureSharedWeatherSmokeAtlas();
         sprayMaterial = RaceMaterialFactory.CreateParticle("RaceWheelSpray", new Color(0.62f, 0.7f, 0.74f, 0.3f), texture);
         transientAssets.Add(sprayMaterial);
         leftWheelSpray = CreateWheelSprayEmitter("WheelSpray_Left", -1f);
         rightWheelSpray = CreateWheelSprayEmitter("WheelSpray_Right", 1f);
+    }
+
+    private Texture2D EnsureSharedWeatherSmokeAtlas()
+    {
+        if (sharedWeatherSmokeAtlas == null)
+            sharedWeatherSmokeAtlas = RaceMaterialFactory.AcquireSmokeAtlas();
+        return sharedWeatherSmokeAtlas;
     }
 
     private ParticleSystem CreateWheelSprayEmitter(string name, float side)
@@ -284,6 +296,8 @@ public class RaceEnvironmentController : MonoBehaviour
         velocity.enabled = true;
         velocity.space = ParticleSystemSimulationSpace.Local;
         velocity.x = side < 0f ? new ParticleSystem.MinMaxCurve(-1.2f, -0.6f) : new ParticleSystem.MinMaxCurve(0.6f, 1.2f);
+        velocity.y = new ParticleSystem.MinMaxCurve(0f, 0f);
+        velocity.z = new ParticleSystem.MinMaxCurve(0f, 0f);
         ParticleSystem.EmissionModule emission = system.emission;
         emission.rateOverTime = 0f;
         ParticleSystem.CollisionModule collision = system.collision;
@@ -294,6 +308,7 @@ public class RaceEnvironmentController : MonoBehaviour
         collision.lifetimeLoss = 0.3f;
         collision.dampen = 0.4f;
         collision.bounce = 0f;
+        RaceMaterialFactory.ConfigureSmokeAtlas(system);
         ParticleSystemRenderer renderer = system.GetComponent<ParticleSystemRenderer>();
         renderer.sharedMaterial = sprayMaterial;
         renderer.renderMode = ParticleSystemRenderMode.Billboard;
@@ -489,9 +504,14 @@ public class RaceEnvironmentController : MonoBehaviour
         }
 
         float targetWetness = Weather == WeatherPreset.Rain ? 1f : Weather == WeatherPreset.Snow ? 0.18f : 0f;
-        float previousWetness = Wetness;
-        Wetness = Mathf.MoveTowards(Wetness, targetWetness, Time.deltaTime * 0.22f);
-        if (Mathf.Abs(previousWetness - Wetness) > 0.0001f) trackBuilder?.ApplyWeather(Weather, Wetness);
+        weatherApplyTimer -= Time.deltaTime;
+        if (weatherApplyTimer <= 0f)
+        {
+            weatherApplyTimer = WeatherApplyInterval;
+            float previousWetness = Wetness;
+            Wetness = Mathf.MoveTowards(Wetness, targetWetness, WeatherApplyInterval * 0.22f);
+            if (Mathf.Abs(previousWetness - Wetness) > 0.0001f) trackBuilder?.ApplyWeather(Weather, Wetness);
+        }
 
         float windSpeed = Weather == WeatherPreset.Rain ? 7.5f : Weather == WeatherPreset.Snow ? 3.2f : Weather == WeatherPreset.Fog ? 4.5f : 5.5f;
         for (int i = 0; i < clouds.Count; i++)
@@ -548,15 +568,15 @@ public class RaceEnvironmentController : MonoBehaviour
     private void UpdatePrecipitationPosition(Vector3 focus, bool force = false)
     {
         precipitationHeightRefreshTimer -= Time.deltaTime;
-        float horizontalMovement = hasPrecipitationRoadHeight
+        float horizontalMovementSqr = hasPrecipitationRoadHeight
             ? (focus.x - precipitationHeightSamplePosition.x) * (focus.x - precipitationHeightSamplePosition.x)
                 + (focus.z - precipitationHeightSamplePosition.z) * (focus.z - precipitationHeightSamplePosition.z)
             : float.PositiveInfinity;
-        if (force || !hasPrecipitationRoadHeight || precipitationHeightRefreshTimer <= 0f || horizontalMovement >= 9f)
+        if (force || !hasPrecipitationRoadHeight || precipitationHeightRefreshTimer <= 0f || horizontalMovementSqr >= PrecipitationRoadRefreshDistanceSqr)
         {
             cachedPrecipitationRoadHeight = trackBuilder != null ? trackBuilder.RoadHeightAt(focus) : focus.y;
             precipitationHeightSamplePosition = new Vector3(focus.x, 0f, focus.z);
-            precipitationHeightRefreshTimer = 0.125f;
+            precipitationHeightRefreshTimer = PrecipitationRoadRefreshInterval;
             hasPrecipitationRoadHeight = true;
         }
         precipitation.transform.SetPositionAndRotation(new Vector3(focus.x, cachedPrecipitationRoadHeight + 21f, focus.z), Quaternion.identity);
@@ -656,15 +676,19 @@ public class RaceEnvironmentController : MonoBehaviour
         cloudMaterial = null;
         sprayMaterial = null;
         generatedParticleTexture = null;
-        generatedSprayTexture = null;
         generatedRainAudio = null;
+        if (sharedWeatherSmokeAtlas != null)
+        {
+            RaceMaterialFactory.ReleaseSmokeAtlas(sharedWeatherSmokeAtlas);
+            sharedWeatherSmokeAtlas = null;
+        }
         foreach (Object asset in transientAssets) if (asset != null) Destroy(asset);
         transientAssets.Clear();
     }
 
-    private static Texture2D CreateParticleTexture(bool rain)
+    private static Texture2D CreateRainTexture()
     {
-        Texture2D texture = new Texture2D(rain ? 8 : 32, rain ? 32 : 32, TextureFormat.RGBA32, true, true);
+        Texture2D texture = new Texture2D(8, 32, TextureFormat.RGBA32, true, true);
         Color[] pixels = new Color[texture.width * texture.height];
         for (int y = 0; y < texture.height; y++)
         {
@@ -672,7 +696,7 @@ public class RaceEnvironmentController : MonoBehaviour
             {
                 float nx = (x + 0.5f) / texture.width * 2f - 1f;
                 float ny = (y + 0.5f) / texture.height * 2f - 1f;
-                float alpha = rain ? Mathf.Clamp01(1f - Mathf.Abs(nx) * 5f) * Mathf.Clamp01(1f - Mathf.Abs(ny) * 0.2f) : Mathf.Clamp01(1f - Mathf.Sqrt(nx * nx + ny * ny));
+                float alpha = Mathf.Clamp01(1f - Mathf.Abs(nx) * 5f) * Mathf.Clamp01(1f - Mathf.Abs(ny) * 0.2f);
                 pixels[y * texture.width + x] = new Color(1f, 1f, 1f, alpha);
             }
         }

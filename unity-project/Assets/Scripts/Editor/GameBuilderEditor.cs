@@ -23,9 +23,11 @@ public static class GameBuilderEditor
         ConfigurePreRaceImporter();
         ConfigureUIImageImporters();
         BuildVehiclePrefabs();
+        WheelPrefabInstaller.Install();
         BuildNetworkPrefabs();
         BuildEnvironmentPrefabs();
         BuildPreRacePrefab();
+        PreRaceEngineInstaller.Install();
         CreateTrackAssets();
         AdditionalTrackInstaller.InstallAdditionalTracks();
         CreateEnvironmentProfiles();
@@ -44,8 +46,23 @@ public static class GameBuilderEditor
         ConfigureImporters();
         GameBuilderAssetUtility.ConfigureTextureImporters();
         BuildVehiclePrefabs(true);
+        WheelPrefabInstaller.Install();
         BuildNetworkPrefabs(true);
         AssetDatabase.SaveAssets();
+    }
+
+    [MenuItem("RussoBalt/Rebuild Vehicle Prefabs (Batch)")]
+    public static void RebuildVehiclesBatch()
+    {
+        CreateFolders();
+        ConfigureImporters();
+        GameBuilderAssetUtility.ConfigureTextureImporters();
+        BuildVehiclePrefabs(true);
+        WheelPrefabInstaller.Install();
+        BuildNetworkPrefabs(true);
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("Vehicle prefabs rebuilt from current FBX sources");
     }
 
     [MenuItem("RussoBalt/Rebuild Environment Prefabs")]

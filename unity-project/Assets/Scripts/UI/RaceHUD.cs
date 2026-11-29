@@ -77,7 +77,7 @@ public class RaceHUD : MonoBehaviour
         BuildInstruments();
 
         UIUtils.Button(canvas.transform, "Repair", "Ремонт · 50", new Vector2(0.45f, 0.055f), new Vector2(0.58f, 0.105f), Vector2.zero, Vector2.zero, () => race.PlayerRepair(), 16);
-        controlsText = UIUtils.Text(canvas.transform, "Controls", "W/S · газ/тормоз   A/D · руль   SHIFT · сцепление   1–4 / R · передачи\nSPACE · ручник   N · усиление   BACKSPACE · вернуть   C · камера   ESC · пауза   ·   ГЕЙМПАД: RT/LT, СТИКИ, Y/B/C", 11, UITheme.Muted, TextAnchor.MiddleCenter, new Vector2(0.25f, 0.003f), new Vector2(0.65f, 0.035f), Vector2.zero, Vector2.zero);
+        controlsText = UIUtils.Text(canvas.transform, "Controls", "W/S · газ/тормоз   A/D · руль   SHIFT · сцепление   1–4 / R · передачи\nSPACE · ручник   N/X · усиление   BACKSPACE · вернуть   C · камера   ESC · пауза   ·   ГЕЙМПАД: RT/LT, СТИКИ, Y/B/X", 11, UITheme.Muted, TextAnchor.MiddleCenter, new Vector2(0.25f, 0.003f), new Vector2(0.65f, 0.035f), Vector2.zero, Vector2.zero);
         countdownText = UIUtils.Text(canvas.transform, "Countdown", "", 90, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.30f, 0.38f), new Vector2(0.70f, 0.62f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
         Outline countdownOutline = countdownText.gameObject.AddComponent<Outline>();
         countdownOutline.effectColor = new Color(0f, 0f, 0f, 0.85f);
@@ -142,7 +142,7 @@ public class RaceHUD : MonoBehaviour
         UIUtils.Text(canvas.transform, "SpeedUnit", "КМ/Ч", 14, UITheme.Muted, TextAnchor.MiddleCenter, new Vector2(0.74f, 0.215f), new Vector2(0.93f, 0.255f), Vector2.zero, Vector2.zero);
         Image boostPanel = UIUtils.Card(canvas.transform, "BoostPanel", UITheme.HudDark, new Vector2(0.70f, 0.395f), new Vector2(0.97f, 0.43f), Vector2.zero, Vector2.zero);
         boostPanel.raycastTarget = false;
-        boostText = UIUtils.Text(boostPanel.transform, "Boost", "УСИЛЕНИЕ · N 100%", 11, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.025f, 0.50f), new Vector2(0.975f, 0.95f), Vector2.zero, Vector2.zero);
+        boostText = UIUtils.Text(boostPanel.transform, "Boost", "УСИЛЕНИЕ ЗАБЛОКИРОВАНО · 100%", 11, UITheme.Muted, TextAnchor.MiddleLeft, new Vector2(0.025f, 0.50f), new Vector2(0.975f, 0.95f), Vector2.zero, Vector2.zero);
         boostBar = Bar(boostPanel.transform, "BoostBar", new Vector2(0.025f, 0.12f), new Vector2(0.975f, 0.28f), UITheme.Success);
         gearText = UIUtils.Text(canvas.transform, "Gear", "1", 42, UITheme.Brass, TextAnchor.MiddleCenter, new Vector2(0.675f, 0.075f), new Vector2(0.775f, 0.15f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
         UIUtils.Text(canvas.transform, "GearLabel", "ПЕРЕДАЧА", 10, UITheme.Muted, TextAnchor.MiddleCenter, new Vector2(0.675f, 0.062f), new Vector2(0.775f, 0.088f), Vector2.zero, Vector2.zero);
@@ -205,6 +205,8 @@ public class RaceHUD : MonoBehaviour
 
         if (vehicle != null)
         {
+            bool nitroInstalled = vehicle.NitroInstalled;
+            Color boostColor = !nitroInstalled ? UITheme.Muted : vehicle.BoostActive ? UITheme.Success : UITheme.Brass;
             if (refreshText)
             {
                 speedText.text = Mathf.RoundToInt(shownSpeed).ToString();
@@ -214,13 +216,16 @@ public class RaceHUD : MonoBehaviour
                 engineText.color = vehicle.handCrankTimer > 0f ? UITheme.Brass : vehicle.engineRunning ? UITheme.Success : UITheme.Danger;
                 tempText.text = $"Температура {Mathf.RoundToInt(vehicle.temperature)}°";
                 damageText.text = $"Повреждения {Mathf.RoundToInt(vehicle.damage)}%";
-                boostText.text = $"УСИЛЕНИЕ · N {Mathf.RoundToInt(vehicle.BoostCharge * 100f)}%";
-                boostText.color = vehicle.BoostActive ? UITheme.Success : UITheme.Brass;
+                int boostPercent = Mathf.RoundToInt(vehicle.BoostCharge * 100f);
+                boostText.text = nitroInstalled
+                    ? $"УСИЛЕНИЕ · N/X {boostPercent}%"
+                    : $"УСИЛЕНИЕ ЗАБЛОКИРОВАНО · {boostPercent}%";
+                boostText.color = boostColor;
             }
             speedGauge.SetValue(shownSpeed);
             rpmGauge.SetValue(vehicle.rpm);
             boostBar.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(vehicle.BoostCharge), 1f);
-            boostBar.color = vehicle.BoostActive ? UITheme.Success : UITheme.Brass;
+            boostBar.color = boostColor;
             tempBar.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(vehicle.temperature / 120f), 1f);
             damageBar.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(vehicle.damage / 100f), 1f);
             if (minimap != null && playerMarker != null)

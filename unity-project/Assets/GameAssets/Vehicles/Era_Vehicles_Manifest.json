@@ -23,10 +23,10 @@
         ]
       },
       "stats_detailed": {
-        "meshes": 126,
-        "vertices": 7306,
-        "polygons": 6568,
-        "triangles": 14080,
+        "meshes": 128,
+        "vertices": 7444,
+        "polygons": 6710,
+        "triangles": 14348,
         "dimensions_m": [
           1.68,
           3.555,
@@ -74,10 +74,10 @@
         "mass_kg": 1650
       },
       "stats_detailed": {
-        "meshes": 141,
-        "vertices": 7934,
-        "polygons": 7024,
-        "triangles": 15284,
+        "meshes": 143,
+        "vertices": 8072,
+        "polygons": 7166,
+        "triangles": 15552,
         "dimensions_m": [
           1.6499,
           4.65,
@@ -125,10 +125,10 @@
         "mass_kg": 1950
       },
       "stats_detailed": {
-        "meshes": 134,
-        "vertices": 7656,
-        "polygons": 6876,
-        "triangles": 14748,
+        "meshes": 136,
+        "vertices": 7794,
+        "polygons": 7018,
+        "triangles": 15016,
         "dimensions_m": [
           1.77,
           4.9912,

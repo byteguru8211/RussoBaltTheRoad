@@ -1,0 +1,1824 @@
+{
+  "units": "meters",
+  "seed": 1912,
+  "assets": [
+    {
+      "id": "Tree_Conifer_Detailed_01",
+      "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Tree_Conifer_Detailed_01.fbx",
+      "source": "game_assets/environment/release/Tree_Conifer_Detailed_01_Detailed.fbx",
+      "stats": {
+        "meshes": 4,
+        "vertices": 1613,
+        "polygons": 1329,
+        "triangles": 3114,
+        "dimensions_m": [
+          4.2347,
+          4.3,
+          6.925
+        ],
+        "bounds_min_m": [
+          -2.1173,
+          -2.15,
+          0.0
+        ],
+        "bounds_max_m": [
+          2.1173,
+          2.15,
+          6.925
+        ]
+      },
+      "detailed": {
+        "meshes": 28,
+        "vertices": 693,
+        "polygons": 409,
+        "triangles": 1274,
+        "dimensions_m": [
+          4.7355,
+          4.773,
+          6.925
+        ],
+        "bounds_min_m": [
+          -2.3678,
+          -2.3865,
+          0.0
+        ],
+        "bounds_max_m": [
+          2.3678,
+          2.3865,
+          6.925
+        ]
+      },
+      "lods": [
+        {
+          "level": "LOD1",
+          "ratio": 0.55,
+          "stats": {
+            "meshes": 4,
+            "vertices": 1025,
+            "polygons": 1589,
+            "triangles": 1938,
+            "dimensions_m": [
+              4.2347,
+              4.3,
+              6.925
+            ],
+            "bounds_min_m": [
+              -2.1173,
+              -2.15,
+              0.0
+            ],
+            "bounds_max_m": [
+              2.1173,
+              2.15,
+              6.925
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Tree_Conifer_Detailed_01_LOD1.fbx"
+        },
+        {
+          "level": "LOD2",
+          "ratio": 0.22,
+          "stats": {
+            "meshes": 4,
+            "vertices": 595,
+            "polygons": 729,
+            "triangles": 1078,
+            "dimensions_m": [
+              4.2347,
+              4.3,
+              6.925
+            ],
+            "bounds_min_m": [
+              -2.1173,
+              -2.15,
+              0.0
+            ],
+            "bounds_max_m": [
+              2.1173,
+              2.15,
+              6.925
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Tree_Conifer_Detailed_01_LOD2.fbx"
+        }
+      ]
+    },
+    {
+      "id": "Tree_Birch_Detailed_01",
+      "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Tree_Birch_Detailed_01.fbx",
+      "source": "game_assets/environment/release/Tree_Birch_Detailed_01_Detailed.fbx",
+      "stats": {
+        "meshes": 4,
+        "vertices": 5874,
+        "polygons": 6156,
+        "triangles": 11540,
+        "dimensions_m": [
+          5.3512,
+          4.4984,
+          6.2661
+        ],
+        "bounds_min_m": [
+          -2.7971,
+          -2.3393,
+          0.0
+        ],
+        "bounds_max_m": [
+          2.5541,
+          2.1591,
+          6.2661
+        ]
+      },
+      "detailed": {
+        "meshes": 52,
+        "vertices": 4234,
+        "polygons": 4516,
+        "triangles": 8260,
+        "dimensions_m": [
+          5.3512,
+          4.4984,
+          6.2661
+        ],
+        "bounds_min_m": [
+          -2.7971,
+          -2.3393,
+          0.0
+        ],
+        "bounds_max_m": [
+          2.5541,
+          2.1591,
+          6.2661
+        ]
+      },
+      "lods": [
+        {
+          "level": "LOD1",
+          "ratio": 0.55,
+          "stats": {
+            "meshes": 4,
+            "vertices": 3275,
+            "polygons": 6342,
+            "triangles": 6342,
+            "dimensions_m": [
+              5.3415,
+              4.4984,
+              6.2661
+            ],
+            "bounds_min_m": [
+              -2.7923,
+              -2.3393,
+              0.0
+            ],
+            "bounds_max_m": [
+              2.5493,
+              2.1591,
+              6.2661
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Tree_Birch_Detailed_01_LOD1.fbx"
+        },
+        {
+          "level": "LOD2",
+          "ratio": 0.22,
+          "stats": {
+            "meshes": 4,
+            "vertices": 1372,
+            "polygons": 2536,
+            "triangles": 2536,
+            "dimensions_m": [
+              5.3595,
+              4.491,
+              6.2744
+            ],
+            "bounds_min_m": [
+              -2.8127,
+              -2.3356,
+              0.0
+            ],
+            "bounds_max_m": [
+              2.5469,
+              2.1554,
+              6.2744
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Tree_Birch_Detailed_01_LOD2.fbx"
+        }
+      ]
+    },
+    {
+      "id": "Tree_Oak_Detailed_01",
+      "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Tree_Oak_Detailed_01.fbx",
+      "source": "game_assets/environment/release/Tree_Oak_Detailed_01_Detailed.fbx",
+      "stats": {
+        "meshes": 2,
+        "vertices": 8060,
+        "polygons": 8574,
+        "triangles": 15896,
+        "dimensions_m": [
+          6.9806,
+          6.5704,
+          6.79
+        ],
+        "bounds_min_m": [
+          -3.5642,
+          -3.3626,
+          0.0
+        ],
+        "bounds_max_m": [
+          3.4164,
+          3.2079,
+          6.79
+        ]
+      },
+      "detailed": {
+        "meshes": 56,
+        "vertices": 6676,
+        "polygons": 7190,
+        "triangles": 13128,
+        "dimensions_m": [
+          6.9806,
+          6.5704,
+          6.79
+        ],
+        "bounds_min_m": [
+          -3.5642,
+          -3.3626,
+          0.0
+        ],
+        "bounds_max_m": [
+          3.4164,
+          3.2079,
+          6.79
+        ]
+      },
+      "lods": [
+        {
+          "level": "LOD1",
+          "ratio": 0.55,
+          "stats": {
+            "meshes": 2,
+            "vertices": 4482,
+            "polygons": 8740,
+            "triangles": 8740,
+            "dimensions_m": [
+              6.9691,
+              6.5704,
+              6.79
+            ],
+            "bounds_min_m": [
+              -3.5584,
+              -3.3626,
+              0.0
+            ],
+            "bounds_max_m": [
+              3.4107,
+              3.2079,
+              6.79
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Tree_Oak_Detailed_01_LOD1.fbx"
+        },
+        {
+          "level": "LOD2",
+          "ratio": 0.22,
+          "stats": {
+            "meshes": 2,
+            "vertices": 1859,
+            "polygons": 3494,
+            "triangles": 3494,
+            "dimensions_m": [
+              7.0098,
+              6.5628,
+              6.7886
+            ],
+            "bounds_min_m": [
+              -3.5584,
+              -3.3587,
+              0.0
+            ],
+            "bounds_max_m": [
+              3.4514,
+              3.204,
+              6.7886
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Tree_Oak_Detailed_01_LOD2.fbx"
+        }
+      ]
+    },
+    {
+      "id": "Prop_Rock_Cluster_01",
+      "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Rock_Cluster_01.fbx",
+      "source": "game_assets/environment/release/Prop_Rock_Cluster_01_Detailed.fbx",
+      "stats": {
+        "meshes": 2,
+        "vertices": 1048,
+        "polygons": 1156,
+        "triangles": 2064,
+        "dimensions_m": [
+          3.8009,
+          2.4519,
+          2.2549
+        ],
+        "bounds_min_m": [
+          -1.813,
+          -1.2587,
+          -0.5214
+        ],
+        "bounds_max_m": [
+          1.9878,
+          1.1933,
+          1.7335
+        ]
+      },
+      "detailed": {
+        "meshes": 8,
+        "vertices": 512,
+        "polygons": 704,
+        "triangles": 992,
+        "dimensions_m": [
+          3.8009,
+          2.4519,
+          2.2549
+        ],
+        "bounds_min_m": [
+          -1.813,
+          -1.2587,
+          -0.5214
+        ],
+        "bounds_max_m": [
+          1.9878,
+          1.1933,
+          1.7335
+        ]
+      },
+      "lods": [
+        {
+          "level": "LOD1",
+          "ratio": 0.55,
+          "stats": {
+            "meshes": 2,
+            "vertices": 582,
+            "polygons": 1132,
+            "triangles": 1132,
+            "dimensions_m": [
+              3.8001,
+              2.4507,
+              2.2539
+            ],
+            "bounds_min_m": [
+              -1.8115,
+              -1.2592,
+              -0.521
+            ],
+            "bounds_max_m": [
+              1.9886,
+              1.1915,
+              1.733
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Rock_Cluster_01_LOD1.fbx"
+        },
+        {
+          "level": "LOD2",
+          "ratio": 0.22,
+          "stats": {
+            "meshes": 2,
+            "vertices": 242,
+            "polygons": 452,
+            "triangles": 452,
+            "dimensions_m": [
+              3.796,
+              2.4512,
+              2.2601
+            ],
+            "bounds_min_m": [
+              -1.8083,
+              -1.2616,
+              -0.5245
+            ],
+            "bounds_max_m": [
+              1.9877,
+              1.1896,
+              1.7357
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Rock_Cluster_01_LOD2.fbx"
+        }
+      ]
+    },
+    {
+      "id": "Prop_Fence_10m_01",
+      "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Fence_10m_01.fbx",
+      "source": "game_assets/environment/release/Prop_Fence_10m_01_Detailed.fbx",
+      "stats": {
+        "meshes": 1,
+        "vertices": 2397,
+        "polygons": 2313,
+        "triangles": 4590,
+        "dimensions_m": [
+          10.198,
+          0.198,
+          1.86
+        ],
+        "bounds_min_m": [
+          -5.099,
+          -0.099,
+          0.0
+        ],
+        "bounds_max_m": [
+          5.099,
+          0.099,
+          1.86
+        ]
+      },
+      "detailed": {
+        "meshes": 51,
+        "vertices": 381,
+        "polygons": 297,
+        "triangles": 558,
+        "dimensions_m": [
+          10.396,
+          0.396,
+          1.86
+        ],
+        "bounds_min_m": [
+          -5.198,
+          -0.198,
+          0.0
+        ],
+        "bounds_max_m": [
+          5.198,
+          0.198,
+          1.86
+        ]
+      },
+      "lods": [
+        {
+          "level": "LOD1",
+          "ratio": 0.55,
+          "stats": {
+            "meshes": 1,
+            "vertices": 1364,
+            "polygons": 2524,
+            "triangles": 2524,
+            "dimensions_m": [
+              10.198,
+              0.198,
+              1.86
+            ],
+            "bounds_min_m": [
+              -5.099,
+              -0.099,
+              0.0
+            ],
+            "bounds_max_m": [
+              5.099,
+              0.099,
+              1.86
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Fence_10m_01_LOD1.fbx"
+        },
+        {
+          "level": "LOD2",
+          "ratio": 0.22,
+          "stats": {
+            "meshes": 1,
+            "vertices": 606,
+            "polygons": 1008,
+            "triangles": 1008,
+            "dimensions_m": [
+              10.198,
+              0.198,
+              1.86
+            ],
+            "bounds_min_m": [
+              -5.099,
+              -0.099,
+              0.0
+            ],
+            "bounds_max_m": [
+              5.099,
+              0.099,
+              1.86
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Fence_10m_01_LOD2.fbx"
+        }
+      ]
+    },
+    {
+      "id": "Prop_Telegraph_Pole_01",
+      "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Telegraph_Pole_01.fbx",
+      "source": "game_assets/environment/release/Prop_Telegraph_Pole_01_Detailed.fbx",
+      "stats": {
+        "meshes": 3,
+        "vertices": 2692,
+        "polygons": 2622,
+        "triangles": 5232,
+        "dimensions_m": [
+          17.8017,
+          0.36,
+          8.0
+        ],
+        "bounds_min_m": [
+          -8.9008,
+          -0.18,
+          0.0
+        ],
+        "bounds_max_m": [
+          8.9008,
+          0.18,
+          8.0
+        ]
+      },
+      "detailed": {
+        "meshes": 38,
+        "vertices": 1108,
+        "polygons": 1038,
+        "triangles": 2064,
+        "dimensions_m": [
+          17.8024,
+          0.36,
+          8.0
+        ],
+        "bounds_min_m": [
+          -8.9012,
+          -0.18,
+          0.0
+        ],
+        "bounds_max_m": [
+          8.9012,
+          0.18,
+          8.0
+        ]
+      },
+      "lods": [
+        {
+          "level": "LOD1",
+          "ratio": 0.55,
+          "stats": {
+            "meshes": 3,
+            "vertices": 1513,
+            "polygons": 2874,
+            "triangles": 2874,
+            "dimensions_m": [
+              17.8017,
+              0.36,
+              8.0
+            ],
+            "bounds_min_m": [
+              -8.9008,
+              -0.18,
+              0.0
+            ],
+            "bounds_max_m": [
+              8.9008,
+              0.18,
+              8.0
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Telegraph_Pole_01_LOD1.fbx"
+        },
+        {
+          "level": "LOD2",
+          "ratio": 0.22,
+          "stats": {
+            "meshes": 3,
+            "vertices": 651,
+            "polygons": 1150,
+            "triangles": 1150,
+            "dimensions_m": [
+              17.8008,
+              0.36,
+              8.0
+            ],
+            "bounds_min_m": [
+              -8.9004,
+              -0.18,
+              0.0
+            ],
+            "bounds_max_m": [
+              8.9004,
+              0.18,
+              8.0
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Telegraph_Pole_01_LOD2.fbx"
+        }
+      ]
+    },
+    {
+      "id": "Prop_Milestone_01",
+      "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Milestone_01.fbx",
+      "source": "game_assets/environment/release/Prop_Milestone_01_Detailed.fbx",
+      "stats": {
+        "meshes": 3,
+        "vertices": 4150,
+        "polygons": 3877,
+        "triangles": 7176,
+        "dimensions_m": [
+          0.62,
+          0.52,
+          1.55
+        ],
+        "bounds_min_m": [
+          -0.31,
+          -0.26,
+          0.0
+        ],
+        "bounds_max_m": [
+          0.31,
+          0.26,
+          1.55
+        ]
+      },
+      "detailed": {
+        "meshes": 7,
+        "vertices": 3958,
+        "polygons": 3685,
+        "triangles": 6792,
+        "dimensions_m": [
+          0.62,
+          0.52,
+          1.55
+        ],
+        "bounds_min_m": [
+          -0.31,
+          -0.26,
+          0.0
+        ],
+        "bounds_max_m": [
+          0.31,
+          0.26,
+          1.55
+        ]
+      },
+      "lods": [
+        {
+          "level": "LOD1",
+          "ratio": 0.55,
+          "stats": {
+            "meshes": 3,
+            "vertices": 2576,
+            "polygons": 3934,
+            "triangles": 4042,
+            "dimensions_m": [
+              0.62,
+              0.52,
+              1.55
+            ],
+            "bounds_min_m": [
+              -0.31,
+              -0.26,
+              0.0
+            ],
+            "bounds_max_m": [
+              0.31,
+              0.26,
+              1.55
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Milestone_01_LOD1.fbx"
+        },
+        {
+          "level": "LOD2",
+          "ratio": 0.22,
+          "stats": {
+            "meshes": 3,
+            "vertices": 1259,
+            "polygons": 1637,
+            "triangles": 1745,
+            "dimensions_m": [
+              0.62,
+              0.52,
+              1.55
+            ],
+            "bounds_min_m": [
+              -0.31,
+              -0.26,
+              0.0
+            ],
+            "bounds_max_m": [
+              0.31,
+              0.26,
+              1.55
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Milestone_01_LOD2.fbx"
+        }
+      ]
+    },
+    {
+      "id": "Building_Log_Cabin_Detailed_01",
+      "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Building_Log_Cabin_Detailed_01.fbx",
+      "source": "game_assets/environment/release/Building_Log_Cabin_Detailed_01_Detailed.fbx",
+      "stats": {
+        "meshes": 8,
+        "vertices": 19742,
+        "polygons": 18379,
+        "triangles": 36138,
+        "dimensions_m": [
+          8.2419,
+          7.7685,
+          5.4817
+        ],
+        "bounds_min_m": [
+          -4.125,
+          -4.3185,
+          0.0
+        ],
+        "bounds_max_m": [
+          4.1169,
+          3.45,
+          5.4817
+        ]
+      },
+      "detailed": {
+        "meshes": 159,
+        "vertices": 11502,
+        "polygons": 10139,
+        "triangles": 19658,
+        "dimensions_m": [
+          8.254,
+          7.7726,
+          5.4918
+        ],
+        "bounds_min_m": [
+          -4.127,
+          -4.3226,
+          0.0
+        ],
+        "bounds_max_m": [
+          4.127,
+          3.45,
+          5.4918
+        ]
+      },
+      "lods": [
+        {
+          "level": "LOD1",
+          "ratio": 0.55,
+          "stats": {
+            "meshes": 8,
+            "vertices": 11714,
+            "polygons": 19912,
+            "triangles": 20122,
+            "dimensions_m": [
+              8.2419,
+              7.7681,
+              5.4817
+            ],
+            "bounds_min_m": [
+              -4.125,
+              -4.3185,
+              0.0
+            ],
+            "bounds_max_m": [
+              4.1169,
+              3.4496,
+              5.4817
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Building_Log_Cabin_Detailed_01_LOD1.fbx"
+        },
+        {
+          "level": "LOD2",
+          "ratio": 0.22,
+          "stats": {
+            "meshes": 8,
+            "vertices": 5509,
+            "polygons": 8103,
+            "triangles": 8313,
+            "dimensions_m": [
+              8.2409,
+              7.7681,
+              5.4817
+            ],
+            "bounds_min_m": [
+              -4.124,
+              -4.3185,
+              0.0
+            ],
+            "bounds_max_m": [
+              4.1169,
+              3.4496,
+              5.4817
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Building_Log_Cabin_Detailed_01_LOD2.fbx"
+        }
+      ]
+    },
+    {
+      "id": "Building_Townhouse_Detailed_01",
+      "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Building_Townhouse_Detailed_01.fbx",
+      "source": "game_assets/environment/release/Building_Townhouse_Detailed_01_Detailed.fbx",
+      "stats": {
+        "meshes": 7,
+        "vertices": 6622,
+        "polygons": 6396,
+        "triangles": 12768,
+        "dimensions_m": [
+          7.5662,
+          7.585,
+          9.8
+        ],
+        "bounds_min_m": [
+          -3.7831,
+          -4.235,
+          -0.07
+        ],
+        "bounds_max_m": [
+          3.7831,
+          3.35,
+          9.73
+        ]
+      },
+      "detailed": {
+        "meshes": 119,
+        "vertices": 1006,
+        "polygons": 780,
+        "triangles": 1536,
+        "dimensions_m": [
+          7.5904,
+          7.585,
+          9.8
+        ],
+        "bounds_min_m": [
+          -3.7952,
+          -4.235,
+          -0.07
+        ],
+        "bounds_max_m": [
+          3.7952,
+          3.35,
+          9.73
+        ]
+      },
+      "lods": [
+        {
+          "level": "LOD1",
+          "ratio": 0.55,
+          "stats": {
+            "meshes": 7,
+            "vertices": 3923,
+            "polygons": 7052,
+            "triangles": 7370,
+            "dimensions_m": [
+              7.5662,
+              7.585,
+              9.7984
+            ],
+            "bounds_min_m": [
+              -3.7831,
+              -4.235,
+              -0.0684
+            ],
+            "bounds_max_m": [
+              3.7831,
+              3.35,
+              9.73
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Building_Townhouse_Detailed_01_LOD1.fbx"
+        },
+        {
+          "level": "LOD2",
+          "ratio": 0.22,
+          "stats": {
+            "meshes": 7,
+            "vertices": 1910,
+            "polygons": 3026,
+            "triangles": 3344,
+            "dimensions_m": [
+              7.5662,
+              7.5818,
+              9.7941
+            ],
+            "bounds_min_m": [
+              -3.7831,
+              -4.2318,
+              -0.066
+            ],
+            "bounds_max_m": [
+              3.7831,
+              3.35,
+              9.7281
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Building_Townhouse_Detailed_01_LOD2.fbx"
+        }
+      ]
+    },
+    {
+      "id": "Prop_Haystack_01",
+      "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Haystack_01.fbx",
+      "source": "game_assets/environment/release/Prop_Haystack_01_Detailed.fbx",
+      "stats": {
+        "meshes": 2,
+        "vertices": 752,
+        "polygons": 716,
+        "triangles": 1496,
+        "dimensions_m": [
+          2.9,
+          2.9,
+          3.65
+        ],
+        "bounds_min_m": [
+          -1.45,
+          -1.45,
+          0.0
+        ],
+        "bounds_max_m": [
+          1.45,
+          1.45,
+          3.65
+        ]
+      },
+      "detailed": {
+        "meshes": 5,
+        "vertices": 656,
+        "polygons": 620,
+        "triangles": 1304,
+        "dimensions_m": [
+          2.9,
+          2.9,
+          3.65
+        ],
+        "bounds_min_m": [
+          -1.45,
+          -1.45,
+          0.0
+        ],
+        "bounds_max_m": [
+          1.45,
+          1.45,
+          3.65
+        ]
+      },
+      "lods": [
+        {
+          "level": "LOD1",
+          "ratio": 0.55,
+          "stats": {
+            "meshes": 2,
+            "vertices": 443,
+            "polygons": 788,
+            "triangles": 878,
+            "dimensions_m": [
+              2.9,
+              2.9,
+              3.6484
+            ],
+            "bounds_min_m": [
+              -1.45,
+              -1.45,
+              0.0
+            ],
+            "bounds_max_m": [
+              1.45,
+              1.45,
+              3.6484
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Haystack_01_LOD1.fbx"
+        },
+        {
+          "level": "LOD2",
+          "ratio": 0.22,
+          "stats": {
+            "meshes": 2,
+            "vertices": 216,
+            "polygons": 334,
+            "triangles": 424,
+            "dimensions_m": [
+              2.9,
+              2.9,
+              3.6487
+            ],
+            "bounds_min_m": [
+              -1.45,
+              -1.45,
+              0.0
+            ],
+            "bounds_max_m": [
+              1.45,
+              1.45,
+              3.6487
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Haystack_01_LOD2.fbx"
+        }
+      ]
+    },
+    {
+      "id": "Prop_Cart_Detailed_01",
+      "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Cart_Detailed_01.fbx",
+      "source": "game_assets/environment/release/Prop_Cart_Detailed_01_Detailed.fbx",
+      "stats": {
+        "meshes": 2,
+        "vertices": 3820,
+        "polygons": 3660,
+        "triangles": 7460,
+        "dimensions_m": [
+          2.5,
+          5.6818,
+          1.915
+        ],
+        "bounds_min_m": [
+          -1.25,
+          -4.0068,
+          -0.025
+        ],
+        "bounds_max_m": [
+          1.25,
+          1.675,
+          1.89
+        ]
+      },
+      "detailed": {
+        "meshes": 47,
+        "vertices": 1012,
+        "polygons": 852,
+        "triangles": 1844,
+        "dimensions_m": [
+          2.5,
+          5.6852,
+          1.915
+        ],
+        "bounds_min_m": [
+          -1.25,
+          -4.0102,
+          -0.025
+        ],
+        "bounds_max_m": [
+          1.25,
+          1.675,
+          1.89
+        ]
+      },
+      "lods": [
+        {
+          "level": "LOD1",
+          "ratio": 0.55,
+          "stats": {
+            "meshes": 2,
+            "vertices": 2141,
+            "polygons": 4102,
+            "triangles": 4102,
+            "dimensions_m": [
+              2.4986,
+              5.6818,
+              1.915
+            ],
+            "bounds_min_m": [
+              -1.2493,
+              -4.0068,
+              -0.025
+            ],
+            "bounds_max_m": [
+              1.2493,
+              1.675,
+              1.89
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Cart_Detailed_01_LOD1.fbx"
+        },
+        {
+          "level": "LOD2",
+          "ratio": 0.22,
+          "stats": {
+            "meshes": 2,
+            "vertices": 909,
+            "polygons": 1638,
+            "triangles": 1638,
+            "dimensions_m": [
+              2.4989,
+              5.6785,
+              1.9139
+            ],
+            "bounds_min_m": [
+              -1.2495,
+              -4.0061,
+              -0.0259
+            ],
+            "bounds_max_m": [
+              1.2494,
+              1.6724,
+              1.8881
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Cart_Detailed_01_LOD2.fbx"
+        }
+      ]
+    },
+    {
+      "id": "Prop_Start_Arch_1912",
+      "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Start_Arch_1912.fbx",
+      "source": "game_assets/environment/release/Prop_Start_Arch_1912_Detailed.fbx",
+      "stats": {
+        "meshes": 5,
+        "vertices": 34262,
+        "polygons": 31752,
+        "triangles": 58722,
+        "dimensions_m": [
+          9.4,
+          1.0,
+          5.145
+        ],
+        "bounds_min_m": [
+          -4.7,
+          -0.5,
+          0.0
+        ],
+        "bounds_max_m": [
+          4.7,
+          0.5,
+          5.145
+        ]
+      },
+      "detailed": {
+        "meshes": 35,
+        "vertices": 33926,
+        "polygons": 31416,
+        "triangles": 58050,
+        "dimensions_m": [
+          9.4,
+          1.0,
+          5.145
+        ],
+        "bounds_min_m": [
+          -4.7,
+          -0.5,
+          0.0
+        ],
+        "bounds_max_m": [
+          4.7,
+          0.5,
+          5.145
+        ]
+      },
+      "lods": [
+        {
+          "level": "LOD1",
+          "ratio": 0.55,
+          "stats": {
+            "meshes": 5,
+            "vertices": 21100,
+            "polygons": 32340,
+            "triangles": 32454,
+            "dimensions_m": [
+              9.4,
+              1.0,
+              5.145
+            ],
+            "bounds_min_m": [
+              -4.7,
+              -0.5,
+              0.0
+            ],
+            "bounds_max_m": [
+              4.7,
+              0.5,
+              5.145
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Start_Arch_1912_LOD1.fbx"
+        },
+        {
+          "level": "LOD2",
+          "ratio": 0.22,
+          "stats": {
+            "meshes": 5,
+            "vertices": 10457,
+            "polygons": 13006,
+            "triangles": 13120,
+            "dimensions_m": [
+              9.3793,
+              0.9744,
+              5.1372
+            ],
+            "bounds_min_m": [
+              -4.6896,
+              -0.4872,
+              0.0078
+            ],
+            "bounds_max_m": [
+              4.6896,
+              0.4872,
+              5.145
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Prop_Start_Arch_1912_LOD2.fbx"
+        }
+      ]
+    },
+    {
+      "id": "Cloud_Cumulus_01",
+      "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Cloud_Cumulus_01.fbx",
+      "source": "game_assets/environment/release/Cloud_Cumulus_01_Detailed.fbx",
+      "stats": {
+        "meshes": 2,
+        "vertices": 2902,
+        "polygons": 3104,
+        "triangles": 5760,
+        "dimensions_m": [
+          8.95,
+          3.3,
+          4.3279
+        ],
+        "bounds_min_m": [
+          -4.5,
+          -1.65,
+          -1.3154
+        ],
+        "bounds_max_m": [
+          4.45,
+          1.65,
+          3.0125
+        ]
+      },
+      "detailed": {
+        "meshes": 11,
+        "vertices": 2902,
+        "polygons": 3104,
+        "triangles": 5760,
+        "dimensions_m": [
+          8.95,
+          3.3,
+          4.3279
+        ],
+        "bounds_min_m": [
+          -4.5,
+          -1.65,
+          -1.3154
+        ],
+        "bounds_max_m": [
+          4.45,
+          1.65,
+          3.0125
+        ]
+      },
+      "lods": [
+        {
+          "level": "LOD1",
+          "ratio": 0.55,
+          "stats": {
+            "meshes": 2,
+            "vertices": 1606,
+            "polygons": 3168,
+            "triangles": 3168,
+            "dimensions_m": [
+              8.9437,
+              3.3,
+              4.3279
+            ],
+            "bounds_min_m": [
+              -4.4966,
+              -1.65,
+              -1.3154
+            ],
+            "bounds_max_m": [
+              4.4471,
+              1.65,
+              3.0125
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Cloud_Cumulus_01_LOD1.fbx"
+        },
+        {
+          "level": "LOD2",
+          "ratio": 0.22,
+          "stats": {
+            "meshes": 2,
+            "vertices": 655,
+            "polygons": 1266,
+            "triangles": 1266,
+            "dimensions_m": [
+              8.9784,
+              3.2858,
+              4.3268
+            ],
+            "bounds_min_m": [
+              -4.5154,
+              -1.6429,
+              -1.3149
+            ],
+            "bounds_max_m": [
+              4.4631,
+              1.6429,
+              3.0119
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Cloud_Cumulus_01_LOD2.fbx"
+        }
+      ]
+    },
+    {
+      "id": "Cloud_Cumulus_02",
+      "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Cloud_Cumulus_02.fbx",
+      "source": "game_assets/environment/release/Cloud_Cumulus_02_Detailed.fbx",
+      "stats": {
+        "meshes": 2,
+        "vertices": 2902,
+        "polygons": 3104,
+        "triangles": 5760,
+        "dimensions_m": [
+          8.95,
+          3.3,
+          4.4261
+        ],
+        "bounds_min_m": [
+          -4.5,
+          -1.65,
+          -1.345
+        ],
+        "bounds_max_m": [
+          4.45,
+          1.65,
+          3.0811
+        ]
+      },
+      "detailed": {
+        "meshes": 11,
+        "vertices": 2902,
+        "polygons": 3104,
+        "triangles": 5760,
+        "dimensions_m": [
+          8.95,
+          3.3,
+          4.4261
+        ],
+        "bounds_min_m": [
+          -4.5,
+          -1.65,
+          -1.345
+        ],
+        "bounds_max_m": [
+          4.45,
+          1.65,
+          3.0811
+        ]
+      },
+      "lods": [
+        {
+          "level": "LOD1",
+          "ratio": 0.55,
+          "stats": {
+            "meshes": 2,
+            "vertices": 1606,
+            "polygons": 3168,
+            "triangles": 3168,
+            "dimensions_m": [
+              8.9437,
+              3.3,
+              4.4261
+            ],
+            "bounds_min_m": [
+              -4.4966,
+              -1.65,
+              -1.345
+            ],
+            "bounds_max_m": [
+              4.4471,
+              1.65,
+              3.0811
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Cloud_Cumulus_02_LOD1.fbx"
+        },
+        {
+          "level": "LOD2",
+          "ratio": 0.22,
+          "stats": {
+            "meshes": 2,
+            "vertices": 655,
+            "polygons": 1266,
+            "triangles": 1266,
+            "dimensions_m": [
+              8.9784,
+              3.2858,
+              4.425
+            ],
+            "bounds_min_m": [
+              -4.5154,
+              -1.6429,
+              -1.3445
+            ],
+            "bounds_max_m": [
+              4.4631,
+              1.6429,
+              3.0806
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Cloud_Cumulus_02_LOD2.fbx"
+        }
+      ]
+    },
+    {
+      "id": "Cloud_Cumulus_03",
+      "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Cloud_Cumulus_03.fbx",
+      "source": "game_assets/environment/release/Cloud_Cumulus_03_Detailed.fbx",
+      "stats": {
+        "meshes": 2,
+        "vertices": 2902,
+        "polygons": 3104,
+        "triangles": 5760,
+        "dimensions_m": [
+          8.95,
+          3.3,
+          4.5683
+        ],
+        "bounds_min_m": [
+          -4.5,
+          -1.65,
+          -1.4405
+        ],
+        "bounds_max_m": [
+          4.45,
+          1.65,
+          3.1278
+        ]
+      },
+      "detailed": {
+        "meshes": 11,
+        "vertices": 2902,
+        "polygons": 3104,
+        "triangles": 5760,
+        "dimensions_m": [
+          8.95,
+          3.3,
+          4.5683
+        ],
+        "bounds_min_m": [
+          -4.5,
+          -1.65,
+          -1.4405
+        ],
+        "bounds_max_m": [
+          4.45,
+          1.65,
+          3.1278
+        ]
+      },
+      "lods": [
+        {
+          "level": "LOD1",
+          "ratio": 0.55,
+          "stats": {
+            "meshes": 2,
+            "vertices": 1606,
+            "polygons": 3168,
+            "triangles": 3168,
+            "dimensions_m": [
+              8.9437,
+              3.3,
+              4.5683
+            ],
+            "bounds_min_m": [
+              -4.4966,
+              -1.65,
+              -1.4405
+            ],
+            "bounds_max_m": [
+              4.4471,
+              1.65,
+              3.1278
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Cloud_Cumulus_03_LOD1.fbx"
+        },
+        {
+          "level": "LOD2",
+          "ratio": 0.22,
+          "stats": {
+            "meshes": 2,
+            "vertices": 655,
+            "polygons": 1266,
+            "triangles": 1266,
+            "dimensions_m": [
+              8.9784,
+              3.2858,
+              4.5672
+            ],
+            "bounds_min_m": [
+              -4.5154,
+              -1.6429,
+              -1.4399
+            ],
+            "bounds_max_m": [
+              4.4631,
+              1.6429,
+              3.1272
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Cloud_Cumulus_03_LOD2.fbx"
+        }
+      ]
+    },
+    {
+      "id": "Welcome_Byteguru_Emblem",
+      "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Welcome_Byteguru_Emblem.fbx",
+      "source": "game_assets/environment/release/Welcome_Byteguru_Emblem_Detailed.fbx",
+      "stats": {
+        "meshes": 2,
+        "vertices": 1952,
+        "polygons": 1836,
+        "triangles": 3816,
+        "dimensions_m": [
+          2.84,
+          0.475,
+          2.84
+        ],
+        "bounds_min_m": [
+          -1.42,
+          -0.335,
+          -1.42
+        ],
+        "bounds_max_m": [
+          1.42,
+          0.14,
+          1.42
+        ]
+      },
+      "detailed": {
+        "meshes": 23,
+        "vertices": 800,
+        "polygons": 684,
+        "triangles": 1512,
+        "dimensions_m": [
+          2.84,
+          0.475,
+          2.84
+        ],
+        "bounds_min_m": [
+          -1.42,
+          -0.335,
+          -1.42
+        ],
+        "bounds_max_m": [
+          1.42,
+          0.14,
+          1.42
+        ]
+      },
+      "lods": [
+        {
+          "level": "LOD1",
+          "ratio": 0.55,
+          "stats": {
+            "meshes": 2,
+            "vertices": 1249,
+            "polygons": 2192,
+            "triangles": 2410,
+            "dimensions_m": [
+              2.84,
+              0.4729,
+              2.84
+            ],
+            "bounds_min_m": [
+              -1.42,
+              -0.3329,
+              -1.42
+            ],
+            "bounds_max_m": [
+              1.42,
+              0.14,
+              1.42
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Welcome_Byteguru_Emblem_LOD1.fbx"
+        },
+        {
+          "level": "LOD2",
+          "ratio": 0.22,
+          "stats": {
+            "meshes": 2,
+            "vertices": 640,
+            "polygons": 974,
+            "triangles": 1192,
+            "dimensions_m": [
+              2.824,
+              0.4664,
+              2.824
+            ],
+            "bounds_min_m": [
+              -1.412,
+              -0.3317,
+              -1.412
+            ],
+            "bounds_max_m": [
+              1.412,
+              0.1347,
+              1.412
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Welcome_Byteguru_Emblem_LOD2.fbx"
+        }
+      ]
+    },
+    {
+      "id": "Welcome_Heckercat_Emblem",
+      "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Welcome_Heckercat_Emblem.fbx",
+      "source": "game_assets/environment/release/Welcome_Heckercat_Emblem_Detailed.fbx",
+      "stats": {
+        "meshes": 4,
+        "vertices": 2808,
+        "polygons": 2764,
+        "triangles": 5520,
+        "dimensions_m": [
+          2.84,
+          0.7,
+          2.84
+        ],
+        "bounds_min_m": [
+          -1.42,
+          -0.56,
+          -1.42
+        ],
+        "bounds_max_m": [
+          1.42,
+          0.14,
+          1.42
+        ]
+      },
+      "detailed": {
+        "meshes": 26,
+        "vertices": 1720,
+        "polygons": 1676,
+        "triangles": 3344,
+        "dimensions_m": [
+          2.84,
+          0.7071,
+          2.84
+        ],
+        "bounds_min_m": [
+          -1.42,
+          -0.5671,
+          -1.42
+        ],
+        "bounds_max_m": [
+          1.42,
+          0.14,
+          1.42
+        ]
+      },
+      "lods": [
+        {
+          "level": "LOD1",
+          "ratio": 0.55,
+          "stats": {
+            "meshes": 4,
+            "vertices": 1564,
+            "polygons": 3032,
+            "triangles": 3032,
+            "dimensions_m": [
+              2.84,
+              0.6998,
+              2.84
+            ],
+            "bounds_min_m": [
+              -1.42,
+              -0.5598,
+              -1.42
+            ],
+            "bounds_max_m": [
+              1.42,
+              0.14,
+              1.42
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Welcome_Heckercat_Emblem_LOD1.fbx"
+        },
+        {
+          "level": "LOD2",
+          "ratio": 0.22,
+          "stats": {
+            "meshes": 4,
+            "vertices": 654,
+            "polygons": 1212,
+            "triangles": 1212,
+            "dimensions_m": [
+              2.824,
+              0.6915,
+              2.824
+            ],
+            "bounds_min_m": [
+              -1.412,
+              -0.5598,
+              -1.412
+            ],
+            "bounds_max_m": [
+              1.412,
+              0.1317,
+              1.412
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Welcome_Heckercat_Emblem_LOD2.fbx"
+        }
+      ]
+    },
+    {
+      "id": "Welcome_Workshop_Stage",
+      "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Welcome_Workshop_Stage.fbx",
+      "source": "game_assets/environment/release/Welcome_Workshop_Stage_Detailed.fbx",
+      "stats": {
+        "meshes": 8,
+        "vertices": 54640,
+        "polygons": 50742,
+        "triangles": 94832,
+        "dimensions_m": [
+          18.0,
+          11.0,
+          6.625
+        ],
+        "bounds_min_m": [
+          -9.0,
+          -5.5,
+          0.0
+        ],
+        "bounds_max_m": [
+          9.0,
+          5.5,
+          6.625
+        ]
+      },
+      "detailed": {
+        "meshes": 84,
+        "vertices": 50272,
+        "polygons": 46374,
+        "triangles": 86096,
+        "dimensions_m": [
+          18.0,
+          11.0,
+          6.625
+        ],
+        "bounds_min_m": [
+          -9.0,
+          -5.5,
+          0.0
+        ],
+        "bounds_max_m": [
+          9.0,
+          5.5,
+          6.625
+        ]
+      },
+      "lods": [
+        {
+          "level": "LOD1",
+          "ratio": 0.55,
+          "stats": {
+            "meshes": 8,
+            "vertices": 33226,
+            "polygons": 52190,
+            "triangles": 52352,
+            "dimensions_m": [
+              18.0,
+              11.0,
+              6.625
+            ],
+            "bounds_min_m": [
+              -9.0,
+              -5.5,
+              0.0
+            ],
+            "bounds_max_m": [
+              9.0,
+              5.5,
+              6.625
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Welcome_Workshop_Stage_LOD1.fbx"
+        },
+        {
+          "level": "LOD2",
+          "ratio": 0.22,
+          "stats": {
+            "meshes": 8,
+            "vertices": 15761,
+            "polygons": 20971,
+            "triangles": 21133,
+            "dimensions_m": [
+              17.9896,
+              10.9797,
+              6.6143
+            ],
+            "bounds_min_m": [
+              -9.0,
+              -5.4901,
+              0.0
+            ],
+            "bounds_max_m": [
+              8.9896,
+              5.4896,
+              6.6143
+            ]
+          },
+          "runtime": "unity-project/Assets/Resources/Environment/ReleaseKit/Welcome_Workshop_Stage_LOD2.fbx"
+        }
+      ]
+    }
+  ]
+}

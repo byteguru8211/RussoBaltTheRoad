@@ -738,7 +738,9 @@ public class TrackBuilder : MonoBehaviour
                 post.transform.localScale = new Vector3(0.16f, 4.65f, 0.16f);
                 post.GetComponent<MeshRenderer>().sharedMaterial = metalMaterial;
                 post.layer = CheckpointFrameLayer;
-                post.GetComponent<Collider>().enabled = false;
+                BoxCollider postCollider = post.GetComponent<BoxCollider>();
+                postCollider.enabled = true;
+                postCollider.isTrigger = false;
                 post.isStatic = true;
             }
         }

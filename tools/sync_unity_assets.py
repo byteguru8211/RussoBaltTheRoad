@@ -22,6 +22,8 @@ def main():
     copy_tree(ROOT / "game_assets" / "vehicles", TARGET / "Vehicles")
     copy_tree(ROOT / "game_assets" / "environment", TARGET / "Environment")
     copy_tree(ROOT / "game_assets" / "characters", TARGET / "Characters")
+    copy_tree(ROOT / "game_assets" / "vehicles" / "WheelDesigns_1912", UNITY / "Resources" / "Wheels")
+    copy_tree(ROOT / "game_assets" / "prerace", UNITY / "Resources" / "PreRace")
     copy_tree(ROOT / "game_assets" / "textures", TARGET / "Textures")
     copy_tree(ROOT / "audio", TARGET / "Audio")
     images = UNITY / "UI" / "Images"

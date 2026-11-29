@@ -7,6 +7,10 @@ public class MainMenuUI : MonoBehaviour
     private Canvas canvas;
     private Text profileName;
     private Text profileStats;
+    private RawImage heroImage;
+    private Texture2D heroTexture;
+    private Vector2 lastHeroResolution;
+    private Color menuFallbackColor;
     private float profileRefreshTimer;
 
     private void Start()
@@ -18,8 +22,10 @@ public class MainMenuUI : MonoBehaviour
 
     private void Build()
     {
+        menuFallbackColor = new Color(UITheme.Dark.r, UITheme.Dark.g, UITheme.Dark.b, 1f);
+        ConfigureMenuCamera();
         canvas = UIUtils.CreateCanvas("MainMenuCanvas", 20);
-        UIUtils.Background(canvas.transform, "UI/Hero", Color.white);
+        CreateHeroBackground(canvas.transform);
         UIUtils.Scrim(canvas.transform, "LeftScrim", new Color(0.015f, 0.032f, 0.025f, 0.86f), new Vector2(0f, 0f), new Vector2(0.66f, 1f), Vector2.zero, Vector2.zero);
         UIUtils.Scrim(canvas.transform, "BottomScrim", new Color(0.015f, 0.032f, 0.025f, 0.55f), new Vector2(0f, 0f), new Vector2(1f, 0.16f), Vector2.zero, Vector2.zero);
         UIUtils.Panel(canvas.transform, "TopRule", UITheme.Brass, new Vector2(0.07f, 0.93f), new Vector2(0.60f, 0.935f), Vector2.zero, Vector2.zero, false);
@@ -46,8 +52,58 @@ public class MainMenuUI : MonoBehaviour
         UIUtils.Text(canvas.transform, "Version", $"v{Application.version} · RELEASE · LAN", 17, UITheme.Muted, TextAnchor.MiddleLeft, new Vector2(0.07f, 0.025f), new Vector2(0.34f, 0.07f), Vector2.zero, Vector2.zero);
     }
 
+    private void ConfigureMenuCamera()
+    {
+        Camera main = Camera.main;
+        if (main == null)
+        {
+            GameObject cameraObject = new GameObject("Main Camera");
+            cameraObject.tag = "MainCamera";
+            main = cameraObject.AddComponent<Camera>();
+        }
+        main.clearFlags = CameraClearFlags.SolidColor;
+        main.backgroundColor = menuFallbackColor;
+    }
+
+    private void CreateHeroBackground(Transform parent)
+    {
+        RectTransform rect = UIUtils.Rect(parent, "HeroBackground", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+        heroImage = rect.gameObject.AddComponent<RawImage>();
+        heroImage.raycastTarget = false;
+        heroImage.color = menuFallbackColor;
+        heroTexture = Resources.Load<Texture2D>("UI/Hero");
+        heroImage.texture = heroTexture;
+        if (heroTexture != null)
+            heroImage.color = Color.white;
+        lastHeroResolution = Vector2.zero;
+        UpdateHeroCrop();
+    }
+
+    private void UpdateHeroCrop()
+    {
+        if (heroImage == null || heroTexture == null || Screen.width <= 0 || Screen.height <= 0)
+            return;
+        Vector2 resolution = new Vector2(Screen.width, Screen.height);
+        if (resolution == lastHeroResolution)
+            return;
+        lastHeroResolution = resolution;
+        float screenAspect = resolution.x / resolution.y;
+        float textureAspect = heroTexture.width / (float)heroTexture.height;
+        if (screenAspect > textureAspect)
+        {
+            float visibleHeight = textureAspect / screenAspect;
+            heroImage.uvRect = new Rect(0f, (1f - visibleHeight) * 0.5f, 1f, visibleHeight);
+        }
+        else
+        {
+            float visibleWidth = screenAspect / textureAspect;
+            heroImage.uvRect = new Rect((1f - visibleWidth) * 0.5f, 0f, visibleWidth, 1f);
+        }
+    }
+
     private void Update()
     {
+        UpdateHeroCrop();
         profileRefreshTimer -= Time.unscaledDeltaTime;
         if (profileRefreshTimer > 0f || GameManager.Instance == null || profileName == null || profileStats == null)
             return;
@@ -55,10 +111,5 @@ public class MainMenuUI : MonoBehaviour
         ProfileData profile = GameManager.Instance.Profile;
         profileName.text = profile.playerName;
         profileStats.text = $"Пройдено: {profile.totalDistanceKm:F1} км\nПобед: {profile.racesWon}\nРубли: {profile.credits:F0}";
-    }
-
-    private void StartExpedition()
-    {
-        RaceSelectionUI.Show(canvas);
     }
 }

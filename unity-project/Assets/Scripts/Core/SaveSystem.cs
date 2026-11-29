@@ -12,6 +12,8 @@ public static class SaveSystem
     private const string DefaultPlayerName = "Гонщик";
     private const string DefaultVehicleId = "russo_balt_c24_55";
     private const string DefaultTrackId = "winter_departure";
+    private const string StockWheelId = "stock";
+    private const int LoadoutSchemaVersion = 1;
     private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false, false);
 
     public static ProfileData LoadProfile()
@@ -20,7 +22,7 @@ public static class SaveSystem
         {
             string path = Path.Combine(Application.persistentDataPath, ProfileFile);
             if (!File.Exists(path))
-                return new ProfileData();
+                return RepairProfile(new ProfileData());
 
             string json = File.ReadAllText(path, Utf8);
             ProfileData profile = new ProfileData();
@@ -31,15 +33,15 @@ public static class SaveSystem
         {
             Debug.LogWarning($"Profile load failed: {e.Message}");
         }
-        return new ProfileData();
+        return RepairProfile(new ProfileData());
     }
 
-    public static void SaveProfile(ProfileData profile)
+    public static bool SaveProfile(ProfileData profile)
     {
         if (profile == null)
         {
             Debug.LogError("Profile save failed: profile is null.");
-            return;
+            return false;
         }
 
         try
@@ -47,10 +49,12 @@ public static class SaveSystem
             RepairProfile(profile);
             string path = Path.Combine(Application.persistentDataPath, ProfileFile);
             WriteAtomic(path, JsonUtility.ToJson(profile, true));
+            return true;
         }
         catch (Exception e)
         {
             Debug.LogError($"Profile save failed: {e.Message}");
+            return false;
         }
     }
 
@@ -176,7 +180,7 @@ public static class SaveSystem
     private static ProfileData RepairProfile(ProfileData profile)
     {
         if (profile == null)
-            return new ProfileData();
+            profile = new ProfileData();
 
         profile.playerName = NormalizePlayerName(profile.playerName);
         profile.totalDistanceKm = NonNegativeFinite(profile.totalDistanceKm);
@@ -185,6 +189,7 @@ public static class SaveSystem
         profile.racesFinished = Mathf.Max(0, profile.racesFinished);
         profile.racesWon = Mathf.Max(0, profile.racesWon);
         profile.repairs = Mathf.Max(0, profile.repairs);
+        profile.loadoutSchemaVersion = Mathf.Max(LoadoutSchemaVersion, profile.loadoutSchemaVersion);
 
         profile.unlockedVehicles = RepairIdentifierList(profile.unlockedVehicles, DefaultVehicleId);
         if (!profile.unlockedVehicles.Contains("ford_model_t_1912"))
@@ -192,6 +197,47 @@ public static class SaveSystem
         profile.unlockedTracks = RepairIdentifierList(profile.unlockedTracks, DefaultTrackId);
         profile.achievements = RepairIdentifierList(profile.achievements, null);
         profile.bestTimes = RepairBestTimes(profile.bestTimes);
+
+        // Nitro is never migrated or granted implicitly; only explicit purchases populate this list.
+        profile.nitroVehicles = RepairIdentifierList(profile.nitroVehicles, null);
+        profile.nitroVehicles.RemoveAll(id => VehicleCatalog.Find(id) == null);
+
+        profile.unlockedWheels = RepairIdentifierList(profile.unlockedWheels, StockWheelId);
+        HashSet<string> validWheels = new HashSet<string>(StringComparer.Ordinal) { StockWheelId };
+        var catalogWheels = WheelCatalog.All;
+        if (catalogWheels != null)
+        {
+            foreach (var wheel in catalogWheels)
+            {
+                string wheelId = wheel != null ? NormalizeIdentifier(wheel.id, null) : null;
+                if (wheelId != null)
+                    validWheels.Add(wheelId);
+            }
+        }
+        profile.unlockedWheels.RemoveAll(id => !validWheels.Contains(id));
+
+        Dictionary<string, string> equippedWheels = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (profile.equippedWheels != null)
+        {
+            foreach (KeyValuePair<string, string> entry in profile.equippedWheels)
+            {
+                string vehicleId = NormalizeIdentifier(entry.Key, null);
+                string wheelId = NormalizeIdentifier(entry.Value, null);
+                if (vehicleId == null || VehicleCatalog.Find(vehicleId) == null
+                    || wheelId == null || !validWheels.Contains(wheelId) || !profile.unlockedWheels.Contains(wheelId))
+                    continue;
+                equippedWheels[vehicleId] = wheelId;
+            }
+        }
+        foreach (VehicleCatalog.VehicleInfo vehicle in VehicleCatalog.All)
+        {
+            if (vehicle == null) continue;
+            string vehicleId = NormalizeIdentifier(vehicle.id, null);
+            if (vehicleId == null) continue;
+            if (!equippedWheels.TryGetValue(vehicleId, out string equippedWheel) || !profile.unlockedWheels.Contains(equippedWheel))
+                equippedWheels[vehicleId] = StockWheelId;
+        }
+        profile.equippedWheels = equippedWheels;
         return profile;
     }
 

@@ -18,6 +18,7 @@ public class GameManager : MonoBehaviour
 
     private const string RaceTypeSelectionKey = "russo_balt_selected_race_type";
     private const string CameraSelectionKey = "russo_balt_selected_camera";
+    private const string StockWheelId = "stock";
 
     private void Awake()
     {
@@ -101,7 +102,118 @@ public class GameManager : MonoBehaviour
 
     public bool IsVehicleUnlocked(string vehicleId)
     {
-        return !string.IsNullOrWhiteSpace(vehicleId) && Profile.unlockedVehicles.Contains(vehicleId);
+        return !string.IsNullOrWhiteSpace(vehicleId) && Profile != null
+            && Profile.unlockedVehicles != null && Profile.unlockedVehicles.Contains(vehicleId);
+    }
+
+    public bool HasNitro(string vehicleId)
+    {
+        return !string.IsNullOrWhiteSpace(vehicleId) && Profile != null
+            && Profile.nitroVehicles != null && Profile.nitroVehicles.Contains(vehicleId);
+    }
+
+    public bool TryPurchaseNitro(string vehicleId)
+    {
+        VehicleCatalog.VehicleInfo vehicle = VehicleCatalog.Find(vehicleId);
+        if (Profile == null || vehicle == null || !IsVehicleUnlocked(vehicleId)
+            || HasNitro(vehicleId) || vehicle.nitroPrice <= 0 || !CanAfford(vehicle.nitroPrice))
+            return false;
+
+        float previousCredits = Profile.credits;
+        if (Profile.nitroVehicles == null)
+            Profile.nitroVehicles = new List<string>();
+        Profile.credits -= vehicle.nitroPrice;
+        Profile.nitroVehicles.Add(vehicle.id);
+        if (!CommitProfile())
+        {
+            Profile.credits = previousCredits;
+            Profile.nitroVehicles.Remove(vehicle.id);
+            return false;
+        }
+        return true;
+    }
+
+    public bool TryPurchaseWheel(string wheelId)
+    {
+        return Profile != null && VehicleCatalog.Find(SelectedVehicleId) != null && IsVehicleUnlocked(SelectedVehicleId)
+            && PurchaseWheel(wheelId);
+    }
+
+    public bool TryPurchaseWheel(string vehicleId, string wheelId)
+    {
+        return Profile != null && VehicleCatalog.Find(vehicleId) != null && IsVehicleUnlocked(vehicleId)
+            && PurchaseWheel(wheelId);
+    }
+
+    private bool PurchaseWheel(string wheelId)
+    {
+        if (Profile == null || string.IsNullOrWhiteSpace(wheelId))
+            return false;
+        var wheel = WheelCatalog.Find(wheelId);
+        if (wheel == null || (Profile.unlockedWheels != null && Profile.unlockedWheels.Contains(wheelId))
+            || wheel.price < 0 || !CanAfford(wheel.price))
+            return false;
+
+        float previousCredits = Profile.credits;
+        if (Profile.unlockedWheels == null)
+            Profile.unlockedWheels = new List<string> { StockWheelId };
+        Profile.credits -= wheel.price;
+        Profile.unlockedWheels.Add(wheelId);
+        if (!CommitProfile())
+        {
+            Profile.credits = previousCredits;
+            Profile.unlockedWheels.Remove(wheelId);
+            return false;
+        }
+        return true;
+    }
+
+    public bool TryEquipWheel(string vehicleId, string wheelId)
+    {
+        if (Profile == null || VehicleCatalog.Find(vehicleId) == null || !IsVehicleUnlocked(vehicleId)
+            || string.IsNullOrWhiteSpace(wheelId)
+            || (wheelId != StockWheelId && WheelCatalog.Find(wheelId) == null)
+            || Profile.unlockedWheels == null || !Profile.unlockedWheels.Contains(wheelId))
+            return false;
+
+        string previousWheel = null;
+        bool hadPrevious = Profile.equippedWheels != null && Profile.equippedWheels.TryGetValue(vehicleId, out previousWheel);
+        if (Profile.equippedWheels == null)
+            Profile.equippedWheels = new Dictionary<string, string>(StringComparer.Ordinal);
+        Profile.equippedWheels[vehicleId] = wheelId;
+        if (!CommitProfile())
+        {
+            if (hadPrevious)
+                Profile.equippedWheels[vehicleId] = previousWheel;
+            else
+                Profile.equippedWheels.Remove(vehicleId);
+            return false;
+        }
+        return true;
+    }
+
+    public string GetEquippedWheel(string vehicleId)
+    {
+        if (Profile == null || string.IsNullOrWhiteSpace(vehicleId) || VehicleCatalog.Find(vehicleId) == null)
+            return StockWheelId;
+        if (Profile.equippedWheels != null && Profile.equippedWheels.TryGetValue(vehicleId, out string wheelId)
+            && Profile.unlockedWheels != null && Profile.unlockedWheels.Contains(wheelId)
+            && (wheelId == StockWheelId || WheelCatalog.Find(wheelId) != null))
+            return wheelId;
+        return StockWheelId;
+    }
+
+    private bool CommitProfile()
+    {
+        ReconcileTrackUnlocks();
+        ValidateSelections();
+        return SaveSystem.SaveProfile(Profile);
+    }
+
+    private bool CanAfford(float price)
+    {
+        return Profile != null && price >= 0f && !float.IsNaN(price) && !float.IsInfinity(price)
+            && !float.IsNaN(Profile.credits) && !float.IsInfinity(Profile.credits) && Profile.credits >= price;
     }
 
     public bool HasCompletedTrack(string trackId)
@@ -172,6 +284,26 @@ public class GameManager : MonoBehaviour
         SelectedTrackId = trackId;
         SelectedRaceType = raceType;
         Save();
+        return true;
+    }
+
+    public bool TryPurchaseVehicle(string vehicleId)
+    {
+        VehicleCatalog.VehicleInfo vehicle = VehicleCatalog.Find(vehicleId);
+        if (Profile == null || vehicle == null || IsVehicleUnlocked(vehicleId) || vehicle.price < 0 || !CanAfford(vehicle.price))
+            return false;
+
+        float previousCredits = Profile.credits;
+        if (Profile.unlockedVehicles == null)
+            Profile.unlockedVehicles = new List<string>();
+        Profile.credits -= vehicle.price;
+        Profile.unlockedVehicles.Add(vehicle.id);
+        if (!CommitProfile())
+        {
+            Profile.credits = previousCredits;
+            Profile.unlockedVehicles.Remove(vehicle.id);
+            return false;
+        }
         return true;
     }
 

@@ -10,7 +10,7 @@ public class EngineAudio1912 : MonoBehaviour
     public AudioSource gearSource;
     public AudioSource hornSource;
 
-    private readonly string[] clips =
+    private static readonly string[] clips =
     {
         "engine_synthetic_4cyl_600rpm",
         "engine_synthetic_4cyl_900rpm",
@@ -20,9 +20,13 @@ public class EngineAudio1912 : MonoBehaviour
         "engine_synthetic_4cyl_2100rpm"
     };
 
+    private const float AudioRange = 45f;
+    private const float AudioFadeRange = 9f;
     private AudioSource[] engineSources;
+    private AudioListener audioListener;
     private bool initialized;
     private bool spatialized;
+    private bool spatialModeOverridden;
 
     public bool IsSpatialized => spatialized;
 
@@ -52,12 +56,21 @@ public class EngineAudio1912 : MonoBehaviour
         starterSource = EnsureSource(starterSource, "starter_hand_crank", false);
         gearSource = EnsureSource(gearSource, "gear_lever_clack", false);
         hornSource = EnsureSource(hornSource, "horn_close_era", false);
+        if (roadSource != null) roadSource.priority = SourcePriority(false);
+        if (windSource != null) windSource.priority = SourcePriority(false);
+        StartLoop(roadSource);
+        StartLoop(windSource);
         UpdateSpatialMode();
     }
 
     private AudioSource CreateLoop(string resource)
     {
-        return EnsureSource(null, resource, true);
+        AudioSource source = EnsureSource(null, resource, true);
+        if (source == null)
+            return null;
+        source.Stop();
+        source.volume = 0f;
+        return source;
     }
 
     private AudioSource EnsureSource(AudioSource source, string resource, bool loop)
@@ -68,30 +81,41 @@ public class EngineAudio1912 : MonoBehaviour
         source.loop = loop;
         source.spatialBlend = 0f;
         source.minDistance = 3f;
-        source.maxDistance = 45f;
+        source.maxDistance = AudioRange;
         source.rolloffMode = AudioRolloffMode.Logarithmic;
         source.dopplerLevel = 0f;
+        source.priority = SourcePriority(false);
         if (source.clip == null)
             source.clip = Resources.Load<AudioClip>($"Audio/{resource}");
         if (source.clip == null)
         {
-            // Keep the created source alive even if an optional resource is missing;
-            // callers can still configure it and a later clip assignment can be used.
+            // Keep the source alive so a later clip assignment can still be used.
             Debug.LogWarning($"Engine audio resource 'Audio/{resource}' is missing.", this);
             source.volume = 0f;
             return source;
         }
         if (loop)
-        {
             source.volume = 0f;
-            if (!source.isPlaying) source.Play();
-        }
         return source;
+    }
+
+    private static void StartLoop(AudioSource source)
+    {
+        if (source != null && source.clip != null && !source.isPlaying)
+            source.Play();
     }
 
     public void SetSpatialMode(bool spatial)
     {
+        if (!initialized)
+            EnsureInitialized();
         spatialized = spatial;
+        spatialModeOverridden = true;
+        ApplySpatialMode();
+    }
+
+    private void ApplySpatialMode()
+    {
         ConfigureSpatialSource(roadSource);
         ConfigureSpatialSource(windSource);
         ConfigureSpatialSource(starterSource);
@@ -110,14 +134,40 @@ public class EngineAudio1912 : MonoBehaviour
             return;
         source.spatialBlend = spatialized ? 1f : 0f;
         source.minDistance = 3f;
-        source.maxDistance = 45f;
+        source.maxDistance = AudioRange;
         source.rolloffMode = AudioRolloffMode.Logarithmic;
         source.dopplerLevel = spatialized ? 1f : 0f;
+        source.priority = SourcePriority(false);
     }
 
     private void UpdateSpatialMode()
     {
-        SetSpatialMode(vehicle != null && !vehicle.isPlayer);
+        if (spatialModeOverridden)
+            return;
+        bool spatial = vehicle != null && !vehicle.isPlayer;
+        if (spatial == spatialized)
+            return;
+        spatialized = spatial;
+        ApplySpatialMode();
+    }
+
+    private int SourcePriority(bool external)
+    {
+        if (vehicle != null && vehicle.isPlayer)
+            return 32;
+        return external ? 96 : 72;
+    }
+
+    private float DistanceGain()
+    {
+        if (!spatialized)
+            return 1f;
+        if (audioListener == null)
+            audioListener = FindAnyObjectByType<AudioListener>();
+        if (audioListener == null)
+            return 1f;
+        float distance = Vector3.Distance(transform.position, audioListener.transform.position);
+        return Mathf.Clamp01((AudioRange - distance) / AudioFadeRange);
     }
 
     public void PlayStarter()
@@ -143,7 +193,7 @@ public class EngineAudio1912 : MonoBehaviour
         SettingsData settings = GameManager.Instance != null ? GameManager.Instance.Settings : null;
         float engineVolume = settings != null ? settings.engineVolume : 0.85f;
         bool audible = PersistentAudioService1912.Instance == null || PersistentAudioService1912.Instance.IsVehicleAudioAudible;
-        return Mathf.Clamp01(volume * engineVolume) * (audible ? 1f : 0f);
+        return Mathf.Clamp01(volume * engineVolume) * DistanceGain() * (audible ? 1f : 0f);
     }
 
     private void Update()
@@ -158,7 +208,6 @@ public class EngineAudio1912 : MonoBehaviour
     public void TickExternal(float deltaTime)
     {
         EnsureInitialized();
-        UpdateSpatialMode();
         Tick(deltaTime, true);
     }
 
@@ -172,15 +221,16 @@ public class EngineAudio1912 : MonoBehaviour
         float engineVolume = settings != null ? Mathf.Clamp01(settings.engineVolume) : 0.85f;
         float ambientVolume = settings != null ? Mathf.Clamp01(settings.ambientVolume) : 0.65f;
         bool serviceAllowsAudio = PersistentAudioService1912.Instance == null || PersistentAudioService1912.Instance.IsVehicleAudioAudible;
-        float audible = serviceAllowsAudio ? 1f : 0f;
+        float distanceGain = DistanceGain();
+        float audible = serviceAllowsAudio ? distanceGain : 0f;
         float speed = Mathf.Clamp01(Mathf.Abs(vehicle.SpeedKmh) / 110f);
         float rpm = vehicle.rpm;
-        bool engineAudible = vehicle.engineRunning;
+        bool engineRunning = vehicle.engineRunning;
         if (external)
         {
             float absoluteSpeed = Mathf.Abs(vehicle.SpeedKmh);
             rpm = Mathf.Max(rpm, 650f + absoluteSpeed * 16f);
-            engineAudible = engineAudible || absoluteSpeed > 1f;
+            engineRunning = engineRunning || absoluteSpeed > 1f;
         }
 
         float normalized = Mathf.InverseLerp(600f, 2100f, Mathf.Clamp(rpm, 600f, 2100f));
@@ -188,7 +238,9 @@ public class EngineAudio1912 : MonoBehaviour
         int lower = Mathf.Clamp(Mathf.FloorToInt(scaled), 0, engineSources.Length - 1);
         int upper = Mathf.Clamp(lower + 1, 0, engineSources.Length - 1);
         float blend = scaled - lower;
-        float smoothing = 1f - Mathf.Exp(-6f * Mathf.Max(0.0001f, deltaTime));
+        float smoothing = 1f - Mathf.Exp(-8f * Mathf.Max(0.0001f, deltaTime));
+        bool engineAudible = engineRunning && engineVolume > 0.0001f && audible > 0.0001f;
+        int priority = SourcePriority(external);
 
         for (int i = 0; i < engineSources.Length; i++)
         {
@@ -196,27 +248,72 @@ public class EngineAudio1912 : MonoBehaviour
             if (source == null)
                 continue;
             float weight = i == lower ? 1f - blend : i == upper ? blend : 0f;
-            float targetVolume = engineAudible ? weight * engineVolume * audible : 0f;
-            source.volume = Mathf.Lerp(source.volume, targetVolume, smoothing);
-            if (engineAudible && source.clip != null && !source.isPlaying)
-                source.Play();
-            source.pitch = Mathf.Clamp(0.97f + normalized * 0.06f + vehicle.Throttle * 0.025f, 0.9f, 1.12f);
+            bool layerActive = engineAudible && weight > 0.0001f && source.clip != null;
+            source.priority = priority;
+            if (layerActive)
+            {
+                float targetVolume = weight * engineVolume * audible;
+                source.volume = Mathf.Lerp(source.volume, targetVolume, smoothing);
+                source.pitch = Mathf.Clamp(0.97f + normalized * 0.06f + vehicle.Throttle * 0.025f, 0.9f, 1.12f);
+                if (!source.isPlaying)
+                    source.Play();
+            }
+            else
+            {
+                source.volume = Mathf.MoveTowards(source.volume, 0f, Mathf.Max(0.0001f, deltaTime) * 4f);
+                if (source.volume <= 0.001f)
+                {
+                    source.volume = 0f;
+                    if (source.isPlaying)
+                        source.Stop();
+                }
+            }
         }
 
         if (roadSource != null)
         {
-            roadSource.volume = Mathf.Lerp(roadSource.volume, speed * 0.38f * ambientVolume * audible, smoothing);
-            roadSource.pitch = 0.78f + speed * 0.42f;
+            UpdateAmbientLoop(roadSource, speed * 0.38f * ambientVolume * audible, 0.78f + speed * 0.42f, smoothing);
+            roadSource.priority = priority + 16;
         }
         if (windSource != null)
         {
-            windSource.volume = Mathf.Lerp(windSource.volume, speed * speed * 0.5f * ambientVolume * audible, smoothing);
-            windSource.pitch = 0.82f + speed * 0.32f;
+            UpdateAmbientLoop(windSource, speed * speed * 0.5f * ambientVolume * audible, 0.82f + speed * 0.32f, smoothing);
+            windSource.priority = priority + 16;
         }
 
-        float oneShotTarget = serviceAllowsAudio ? 1f : 0f;
-        if (starterSource != null) starterSource.volume = Mathf.Lerp(starterSource.volume, oneShotTarget, smoothing);
-        if (gearSource != null) gearSource.volume = Mathf.Lerp(gearSource.volume, oneShotTarget, smoothing);
-        if (hornSource != null) hornSource.volume = Mathf.Lerp(hornSource.volume, oneShotTarget, smoothing);
+        float oneShotTarget = serviceAllowsAudio ? distanceGain : 0f;
+        if (starterSource != null)
+        {
+            starterSource.volume = Mathf.Lerp(starterSource.volume, oneShotTarget, smoothing);
+            starterSource.priority = priority;
+        }
+        if (gearSource != null)
+        {
+            gearSource.volume = Mathf.Lerp(gearSource.volume, oneShotTarget, smoothing);
+            gearSource.priority = priority;
+        }
+        if (hornSource != null)
+        {
+            hornSource.volume = Mathf.Lerp(hornSource.volume, oneShotTarget, smoothing);
+            hornSource.priority = priority;
+        }
+    }
+
+    private static void UpdateAmbientLoop(AudioSource source, float targetVolume, float pitch, float smoothing)
+    {
+        source.volume = Mathf.Lerp(source.volume, targetVolume, smoothing);
+        source.pitch = pitch;
+        if (targetVolume > 0.0001f)
+        {
+            if (!source.isPlaying)
+                source.Play();
+            return;
+        }
+        if (source.volume <= 0.001f)
+        {
+            source.volume = 0f;
+            if (source.isPlaying)
+                source.Stop();
+        }
     }
 }

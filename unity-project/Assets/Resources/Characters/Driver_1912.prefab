@@ -94,7 +94,7 @@ MonoBehaviour:
   spine: {fileID: 0}
   chest: {fileID: 0}
   neck: {fileID: 0}
-  head: {fileID: 0}
+  head: {fileID: 5083592818552431433}
   leftClavicle: {fileID: 0}
   rightClavicle: {fileID: 0}
   leftUpperArm: {fileID: 0}
@@ -111,8 +111,12 @@ MonoBehaviour:
   rightFoot: {fileID: 0}
   seatAnchor: {fileID: 0}
   steeringWheel: {fileID: 0}
+  steeringWheelRim: {fileID: 0}
   gearLever: {fileID: 0}
+  gearGrip: {fileID: 0}
   useSeatAnchor: 1
+  autoShiftHand: 1
+  shiftHand: 0
   leftHandTarget: {fileID: 0}
   rightHandTarget: {fileID: 0}
   leftKneeTarget: {fileID: 0}
@@ -121,22 +125,25 @@ MonoBehaviour:
   rightFootTarget: {fileID: 0}
   staticSeatedPose: 1
   seatedClip: {fileID: 6485775451280033829, guid: 255f552ab376fb74b9730096981d55f0, type: 3}
-  boneAxis: {x: 0, y: 1, z: 0}
-  leftGripLocal: {x: -0.22, y: 0, z: 0}
-  rightGripLocal: {x: 0.22, y: 0, z: 0}
+  leftGripLocal: {x: -0.18, y: 0, z: 0}
+  rightGripLocal: {x: 0.18, y: 0, z: 0}
   leftElbowPoleLocal: {x: -0.85, y: -0.3, z: 0.2}
   rightElbowPoleLocal: {x: 0.85, y: -0.3, z: 0.2}
   leftKneeLocal: {x: -0.17, y: 0.64, z: -0.22}
   rightKneeLocal: {x: 0.17, y: 0.64, z: -0.22}
   leftFootLocal: {x: -0.18, y: 0.24, z: 0.24}
   rightFootLocal: {x: 0.18, y: 0.24, z: 0.24}
-  gearGripLocal: {x: 0, y: 0.12, z: 0}
   armResponse: 12
   bodyResponse: 6
   shiftDuration: 0.42
   maximumSteerAngle: 30
   headRenderer: {fileID: 0}
   hideHeadInCockpit: 0
+--- !u!4 &5083592818552431433 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 478045328456772242, guid: 255f552ab376fb74b9730096981d55f0, type: 3}
+  m_PrefabInstance: {fileID: 4624870320366946779}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &5543859520124826762 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 255f552ab376fb74b9730096981d55f0, type: 3}

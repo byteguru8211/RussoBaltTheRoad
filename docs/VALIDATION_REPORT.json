@@ -2,13 +2,13 @@
   "validated": "2026-11-24",
   "status": "passed",
   "counts": {
-    "fbx": 114,
-    "blend": 17,
-    "png": 93,
+    "fbx": 117,
+    "blend": 18,
+    "png": 95,
     "wav": 18,
-    "manifest_files": 367
+    "manifest_files": 373
   },
-  "total_bytes": 396841485,
+  "total_bytes": 420208582,
   "errors": [],
   "warnings": [],
   "wav_stats": {
@@ -1082,6 +1082,30 @@
     },
     {
       "ok": true,
+      "message": "FBX header: game_assets\\vehicles\\WheelDesigns_1912\\Wheel_SteelDisc_1912.fbx"
+    },
+    {
+      "ok": true,
+      "message": "FBX non-empty: game_assets\\vehicles\\WheelDesigns_1912\\Wheel_SteelDisc_1912.fbx"
+    },
+    {
+      "ok": true,
+      "message": "FBX header: game_assets\\vehicles\\WheelDesigns_1912\\Wheel_WireSpoke_1912.fbx"
+    },
+    {
+      "ok": true,
+      "message": "FBX non-empty: game_assets\\vehicles\\WheelDesigns_1912\\Wheel_WireSpoke_1912.fbx"
+    },
+    {
+      "ok": true,
+      "message": "FBX header: game_assets\\vehicles\\WheelDesigns_1912\\Wheel_WoodenSport_1912.fbx"
+    },
+    {
+      "ok": true,
+      "message": "FBX non-empty: game_assets\\vehicles\\WheelDesigns_1912\\Wheel_WoodenSport_1912.fbx"
+    },
+    {
+      "ok": true,
       "message": "BLEND header: game_assets\\characters\\Historical_Characters.blend"
     },
     {
@@ -1147,6 +1171,10 @@
     {
       "ok": true,
       "message": "BLEND header: game_assets\\vehicles\\RussoBalt_C24_55\\RussoBalt_C24_55.blend"
+    },
+    {
+      "ok": true,
+      "message": "BLEND header: game_assets\\vehicles\\WheelDesigns_1912\\WheelDesigns_1912.blend"
     },
     {
       "ok": true,
@@ -1446,10 +1474,6 @@
     },
     {
       "ok": true,
-      "message": "PNG resolution: previews\\QA_v082_Headlights_Cinematic.png 2560x1440"
-    },
-    {
-      "ok": true,
       "message": "PNG resolution: previews\\QA_v082_Headlights_Front.png 2560x1440"
     },
     {
@@ -1467,6 +1491,14 @@
     {
       "ok": true,
       "message": "PNG resolution: previews\\QA_v082_Transmission_Climb.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v090_Garage_3D.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v090_Garage_3D_fixed.png 2560x1440"
     },
     {
       "ok": true,
@@ -1519,6 +1551,10 @@
     {
       "ok": true,
       "message": "PNG resolution: previews\\Unity_Contact_Sheet.png 1600x1000"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\WheelDesigns_1912_preview.png 1248x702"
     },
     {
       "ok": true,

@@ -1,10 +1,19 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum ShiftHand
+{
+    Auto,
+    Left,
+    Right
+}
+
 [DefaultExecutionOrder(100)]
 [DisallowMultipleComponent]
 public class DriverRigController : MonoBehaviour
 {
+    public const float MaximumGearReach = 0.38f;
+
     public static readonly string[] ExpectedBoneNames =
     {
         "Root", "Pelvis", "Spine", "Chest", "Neck", "Head",
@@ -46,7 +55,10 @@ public class DriverRigController : MonoBehaviour
     public Transform steeringWheel;
     public Transform steeringWheelRim;
     public Transform gearLever;
+    public Transform gearGrip;
     public bool useSeatAnchor = true;
+    public bool autoShiftHand = true;
+    public ShiftHand shiftHand = ShiftHand.Auto;
 
     [Header("Optional IK targets")]
     public Transform leftHandTarget;
@@ -59,16 +71,14 @@ public class DriverRigController : MonoBehaviour
     [Header("Seated pose")]
     public bool staticSeatedPose = true;
     public AnimationClip seatedClip;
-    public Vector3 boneAxis = Vector3.up;
-    public Vector3 leftGripLocal = new Vector3(-0.22f, 0f, 0f);
-    public Vector3 rightGripLocal = new Vector3(0.22f, 0f, 0f);
+    public Vector3 leftGripLocal = new Vector3(-0.18f, 0f, 0f);
+    public Vector3 rightGripLocal = new Vector3(0.18f, 0f, 0f);
     public Vector3 leftElbowPoleLocal = new Vector3(-0.85f, -0.3f, 0.2f);
     public Vector3 rightElbowPoleLocal = new Vector3(0.85f, -0.3f, 0.2f);
-    public Vector3 leftKneeLocal = new Vector3(-0.17f, 0.56f, 0.42f);
-    public Vector3 rightKneeLocal = new Vector3(0.17f, 0.56f, 0.42f);
-    public Vector3 leftFootLocal = new Vector3(-0.18f, 0.2f, 0.82f);
-    public Vector3 rightFootLocal = new Vector3(0.18f, 0.2f, 0.82f);
-    public Vector3 gearGripLocal = new Vector3(0f, 0.12f, 0f);
+    public Vector3 leftKneeLocal = new Vector3(-0.17f, 0.64f, -0.22f);
+    public Vector3 rightKneeLocal = new Vector3(0.17f, 0.64f, -0.22f);
+    public Vector3 leftFootLocal = new Vector3(-0.18f, 0.24f, 0.24f);
+    public Vector3 rightFootLocal = new Vector3(0.18f, 0.24f, 0.24f);
     public float armResponse = 12f;
     public float bodyResponse = 6f;
     public float shiftDuration = 0.42f;
@@ -92,13 +102,107 @@ public class DriverRigController : MonoBehaviour
     private bool handPositionsInitialized;
     private int lastGear;
     private float shiftTimer;
+    private bool shiftHandCached;
     private bool staticPoseApplied;
     private CameraController1912 viewCamera;
+    private readonly Dictionary<Transform, BoneBind> boneBinds = new Dictionary<Transform, BoneBind>();
+
+    private struct BoneBind
+    {
+        public Quaternion localRotation;
+        public Vector3 localDirection;
+    }
 
     public bool CanPoseArms => leftUpperArm != null && leftForearm != null && leftHand != null
         && rightUpperArm != null && rightForearm != null && rightHand != null;
     public bool CanPoseLegs => leftThigh != null && leftShin != null && leftFoot != null
         && rightThigh != null && rightShin != null && rightFoot != null;
+
+    public ShiftHand ActiveShiftHand { get; private set; } = ShiftHand.Right;
+    public Transform ShiftHandTransform => ActiveShiftHand == ShiftHand.Left ? leftHand : rightHand;
+    public Transform ShiftShoulderTransform => ActiveShiftHand == ShiftHand.Left ? leftUpperArm : rightUpperArm;
+    public bool ShiftHandSelectionCached => shiftHandCached;
+
+    public bool CacheShiftHandSelection()
+    {
+        if (gearGrip == null || !IsFiniteVector(gearGrip.position))
+            return false;
+        ActiveShiftHand = ChooseShiftHand(autoShiftHand ? ShiftHand.Auto : shiftHand,
+            gearGrip.position, leftUpperArm, rightUpperArm);
+        shiftHandCached = true;
+        return true;
+    }
+
+    public static ShiftHand ChooseShiftHand(ShiftHand mode, Vector3 gripPosition,
+        Transform leftShoulder, Transform rightShoulder)
+    {
+        if (mode == ShiftHand.Left && leftShoulder != null) return ShiftHand.Left;
+        if (mode == ShiftHand.Right && rightShoulder != null) return ShiftHand.Right;
+        if (leftShoulder == null) return ShiftHand.Right;
+        if (rightShoulder == null) return ShiftHand.Left;
+        if (!IsFiniteVector(gripPosition) || !IsFiniteVector(leftShoulder.position) || !IsFiniteVector(rightShoulder.position))
+            return ShiftHand.Left;
+
+        float leftDistance = (leftShoulder.position - gripPosition).sqrMagnitude;
+        float rightDistance = (rightShoulder.position - gripPosition).sqrMagnitude;
+        return leftDistance <= rightDistance ? ShiftHand.Left : ShiftHand.Right;
+    }
+
+    public bool TryGetSteeringTargets(out Vector3 leftTarget, out Vector3 rightTarget)
+    {
+        leftTarget = Vector3.zero;
+        rightTarget = Vector3.zero;
+        Transform gripReference = steeringWheelRim != null ? steeringWheelRim : steeringWheel;
+        if (gripReference == null && (leftHandTarget == null || rightHandTarget == null))
+            return false;
+        BuildSteeringTargets(gripReference, out leftTarget, out rightTarget);
+        return IsFiniteVector(leftTarget) && IsFiniteVector(rightTarget);
+    }
+
+    public bool TryGetMaximumGearReachDistance(out float maximumReach)
+    {
+        maximumReach = 0f;
+        if (gearLever == null || gearGrip == null || leftUpperArm == null || rightUpperArm == null)
+            return false;
+        bool found = false;
+        for (int gear = -1; gear <= 4; gear++)
+        {
+            Vector3 gripPosition = GetGearGripPositionForGear(gear);
+            if (!IsFiniteVector(gripPosition)) return false;
+            float leftReach = IsFiniteVector(leftUpperArm.position)
+                ? Vector3.Distance(leftUpperArm.position, gripPosition) : float.PositiveInfinity;
+            float rightReach = IsFiniteVector(rightUpperArm.position)
+                ? Vector3.Distance(rightUpperArm.position, gripPosition) : float.PositiveInfinity;
+            float reach = Mathf.Min(leftReach, rightReach);
+            if (!float.IsInfinity(reach) && !float.IsNaN(reach))
+            {
+                maximumReach = Mathf.Max(maximumReach, reach);
+                found = true;
+            }
+        }
+        return found && !float.IsInfinity(maximumReach) && !float.IsNaN(maximumReach);
+    }
+
+    public static bool IsFiniteVector(Vector3 value)
+    {
+        return IsFiniteFloat(value.x) && IsFiniteFloat(value.y) && IsFiniteFloat(value.z);
+    }
+
+    public static bool IsFiniteQuaternion(Quaternion value)
+    {
+        return IsFiniteFloat(value.x) && IsFiniteFloat(value.y) && IsFiniteFloat(value.z) && IsFiniteFloat(value.w);
+    }
+
+    public static bool IsFiniteScale(Vector3 value)
+    {
+        return IsFiniteVector(value) && Mathf.Abs(value.x) > 0.000001f
+            && Mathf.Abs(value.y) > 0.000001f && Mathf.Abs(value.z) > 0.000001f;
+    }
+
+    private static bool IsFiniteFloat(float value)
+    {
+        return !float.IsNaN(value) && !float.IsInfinity(value);
+    }
 
     private void Awake()
     {
@@ -189,6 +293,8 @@ public class DriverRigController : MonoBehaviour
             }
             if (gearLever == null)
                 gearLever = FindContains(vehicleParts, "GearLever_Pivot");
+            if (gearGrip == null)
+                gearGrip = FindGearGrip(gearLever);
             if (seatAnchor == null)
                 seatAnchor = FindExact(vehicleParts, "RB_DriverSeat") ?? FindExact(vehicleParts, "DriverSeat") ?? FindExact(vehicleParts, "SeatAnchor");
             if (useSeatAnchor && seatAnchor != null)
@@ -214,6 +320,10 @@ public class DriverRigController : MonoBehaviour
         ApplyStaticSeatedPose();
         CacheRestPose();
         handPositionsInitialized = false;
+        shiftTimer = 0f;
+        shiftHandCached = false;
+        lastGear = vehicle != null ? vehicle.gear : 0;
+        ActiveShiftHand = ShiftHand.Right;
         float initialSteer = input != null ? input.SteeringVisualAngle : vehicle != null && vehicle.frontLeft != null ? vehicle.frontLeft.steerAngle : 0f;
         initialSteer = Mathf.Clamp(initialSteer, -maximumSteerAngle, maximumSteerAngle) / Mathf.Max(1f, maximumSteerAngle);
         if (CanPoseArms && (steeringWheel != null || (leftHandTarget != null && rightHandTarget != null)))
@@ -230,7 +340,42 @@ public class DriverRigController : MonoBehaviour
         if (head != null) headRest = head.localRotation;
         if (leftClavicle != null) leftClavicleRest = leftClavicle.localRotation;
         if (rightClavicle != null) rightClavicleRest = rightClavicle.localRotation;
-        if (gearLever != null) gearLeverRest = gearLever.localRotation;
+        if (gearLever != null && IsFiniteQuaternion(gearLever.localRotation))
+            gearLeverRest = gearLever.localRotation.normalized;
+
+        boneBinds.Clear();
+        CacheBoneBind(leftUpperArm, leftForearm, Vector3.zero);
+        CacheBoneBind(leftForearm, leftHand, Vector3.zero);
+        CacheBoneBind(leftHand, null, leftHand != null && leftForearm != null ? leftHand.position - leftForearm.position : Vector3.down);
+        CacheBoneBind(rightUpperArm, rightForearm, Vector3.zero);
+        CacheBoneBind(rightForearm, rightHand, Vector3.zero);
+        CacheBoneBind(rightHand, null, rightHand != null && rightForearm != null ? rightHand.position - rightForearm.position : Vector3.down);
+        CacheBoneBind(leftThigh, leftShin, Vector3.zero);
+        CacheBoneBind(leftShin, leftFoot, Vector3.zero);
+        CacheBoneBind(leftFoot, null, leftFoot != null && leftShin != null ? leftFoot.position - leftShin.position : Vector3.forward);
+        CacheBoneBind(rightThigh, rightShin, Vector3.zero);
+        CacheBoneBind(rightShin, rightFoot, Vector3.zero);
+        CacheBoneBind(rightFoot, null, rightFoot != null && rightShin != null ? rightFoot.position - rightShin.position : Vector3.forward);
+    }
+
+    private void CacheBoneBind(Transform bone, Transform tip, Vector3 fallbackWorldDirection)
+    {
+        if (bone == null || !IsFiniteVector(bone.position) || !IsFiniteQuaternion(bone.localRotation))
+            return;
+        Vector3 worldDirection = tip != null ? tip.position - bone.position : fallbackWorldDirection;
+        if (!IsFiniteVector(worldDirection) || worldDirection.sqrMagnitude < 0.000001f)
+            worldDirection = bone.up;
+        worldDirection.Normalize();
+        Quaternion localRotation = bone.localRotation.normalized;
+        Quaternion parentRotation = bone.parent != null ? bone.parent.rotation : Quaternion.identity;
+        Vector3 localDirection = Quaternion.Inverse(localRotation) * Quaternion.Inverse(parentRotation) * worldDirection;
+        if (!IsFiniteVector(localDirection) || localDirection.sqrMagnitude < 0.000001f)
+            localDirection = Vector3.forward;
+        boneBinds[bone] = new BoneBind
+        {
+            localRotation = localRotation,
+            localDirection = localDirection.normalized
+        };
     }
 
     private void LateUpdate()
@@ -249,6 +394,7 @@ public class DriverRigController : MonoBehaviour
         {
             lastGear = vehicle.gear;
             shiftTimer = shiftDuration;
+            CacheShiftHandSelection();
         }
         shiftTimer = Mathf.Max(0f, shiftTimer - deltaTime);
 
@@ -265,9 +411,10 @@ public class DriverRigController : MonoBehaviour
             if (body != null)
                 previousVelocity = body.linearVelocity;
         }
+        // Move the real knob before solving the hands so the shift target is the current knob position.
+        ApplyGearLever(deltaTime);
         if (CanPoseArms && (steeringWheel != null || (leftHandTarget != null && rightHandTarget != null)))
             ApplyArms(deltaTime, steerNormalized, speedRatio);
-        ApplyGearLever(deltaTime);
     }
 
     private void ApplyBodyMotion(float deltaTime, float steer, float speedRatio)
@@ -312,58 +459,61 @@ public class DriverRigController : MonoBehaviour
 
     private void SolveLeg(Transform thigh, Transform shin, Transform foot, Transform kneeTarget, Vector3 footPosition, Vector3 pole)
     {
-        if (kneeTarget != null)
-        {
-            AimBone(thigh, kneeTarget.position - thigh.position);
-            AimBone(shin, footPosition - shin.position);
-            return;
-        }
-        SolveTwoBone(thigh, shin, foot, footPosition, pole);
+        // An explicit knee target is a pole for the same clamped two-bone solve, not a second unclamped solve.
+        SolveTwoBone(thigh, shin, foot, footPosition, kneeTarget != null ? kneeTarget.position : pole);
     }
 
     private void ApplyArms(float deltaTime, float steer, float speedRatio)
     {
-        Transform gripReference = steeringWheelRim != null ? steeringWheelRim : steeringWheel;
-        Vector3 gripNormal = gripReference.forward.normalized;
-        Vector3 toChest = chest != null ? chest.position - gripReference.position : vehicle.transform.position - gripReference.position;
-        if (Vector3.Dot(gripNormal, toChest) < 0f) gripNormal = -gripNormal;
-        Vector3 gripRight = vehicle != null ? vehicle.transform.right.normalized : gripReference.right.normalized;
-        gripRight -= gripNormal * Vector3.Dot(gripRight, gripNormal);
-        if (gripRight.sqrMagnitude < 0.0001f) gripRight = gripReference.right.normalized;
-        else gripRight.Normalize();
-        if (vehicle != null && Vector3.Dot(gripRight, vehicle.transform.right) < 0f) gripRight = -gripRight;
-        Vector3 leftTarget = leftHandTarget != null
-            ? leftHandTarget.position
-            : gripReference.position + gripRight * leftGripLocal.x + gripReference.up.normalized * leftGripLocal.y + gripNormal * 0.12f;
-        Vector3 rightTarget = rightHandTarget != null
-            ? rightHandTarget.position
-            : gripReference.position + gripRight * rightGripLocal.x + gripReference.up.normalized * rightGripLocal.y + gripNormal * 0.12f;
+        BuildSteeringTargets(steeringWheelRim != null ? steeringWheelRim : steeringWheel,
+            out Vector3 leftTarget, out Vector3 rightTarget);
 
-        if (gearLever != null && shiftTimer > 0f)
+        bool shifting = shiftTimer > 0f && gearGrip != null && IsFiniteVector(gearGrip.position);
+        if (shifting && !shiftHandCached)
+            CacheShiftHandSelection();
+        Transform shiftUpper = ActiveShiftHand == ShiftHand.Left ? leftUpperArm : rightUpperArm;
+        Transform shiftLower = ActiveShiftHand == ShiftHand.Left ? leftForearm : rightForearm;
+        Transform shiftEnd = ActiveShiftHand == ShiftHand.Left ? leftHand : rightHand;
+        shifting = shifting && shiftUpper != null && shiftLower != null && shiftEnd != null;
+        float shiftReach = 0f;
+        if (shifting)
         {
             float progress = 1f - shiftTimer / Mathf.Max(0.001f, shiftDuration);
-            float reach = Mathf.Sin(progress * Mathf.PI);
-            rightTarget = Vector3.Lerp(rightTarget, MeterOffset(gearLever, gearGripLocal), reach);
+            shiftReach = Mathf.Clamp01(Mathf.Sin(progress * Mathf.PI));
+            if (ActiveShiftHand == ShiftHand.Left)
+                leftTarget = Vector3.Lerp(leftTarget, gearGrip.position, shiftReach);
+            else
+                rightTarget = Vector3.Lerp(rightTarget, gearGrip.position, shiftReach);
         }
 
-        float response = 1f - Mathf.Exp(-armResponse * deltaTime);
-        if (!handPositionsInitialized)
+        float response = 1f - Mathf.Exp(-Mathf.Max(0f, armResponse) * deltaTime);
+        if (!handPositionsInitialized || !IsFiniteVector(leftHandPosition) || !IsFiniteVector(rightHandPosition))
         {
             leftHandPosition = leftTarget;
             rightHandPosition = rightTarget;
             handPositionsInitialized = true;
         }
-        leftHandPosition = Vector3.Lerp(leftHandPosition, leftTarget, response);
-        rightHandPosition = Vector3.Lerp(rightHandPosition, rightTarget, response);
-        Transform poleReference = chest != null ? chest : vehicle.transform;
+        if (IsFiniteVector(leftTarget))
+            leftHandPosition = Vector3.Lerp(leftHandPosition, leftTarget, response);
+        if (IsFiniteVector(rightTarget))
+            rightHandPosition = Vector3.Lerp(rightHandPosition, rightTarget, response);
+        Transform poleReference = chest != null ? chest : transform;
         Vector3 leftPole = MeterOffset(poleReference, leftElbowPoleLocal);
         Vector3 rightPole = MeterOffset(poleReference, rightElbowPoleLocal);
 
         SolveTwoBone(leftUpperArm, leftForearm, leftHand, leftHandPosition, leftPole);
         SolveTwoBone(rightUpperArm, rightForearm, rightHand, rightHandPosition, rightPole);
-        Vector3 wheelCenter = steeringWheel != null ? steeringWheel.position : leftHandPosition + vehicle.transform.forward;
-        AimBone(leftHand, wheelCenter - leftHand.position);
-        AimBone(rightHand, (shiftTimer > 0f && gearLever != null ? gearLever.position : wheelCenter) - rightHand.position);
+        Vector3 wheelCenter = steeringWheel != null ? steeringWheel.position : (leftHandPosition + rightHandPosition) * 0.5f;
+        if (IsFiniteVector(wheelCenter))
+        {
+            AimBone(leftHand, wheelCenter - leftHand.position);
+            AimBone(rightHand, wheelCenter - rightHand.position);
+        }
+        if (shifting && shiftEnd != null && IsFiniteVector(gearGrip.position))
+        {
+            Vector3 knobAim = Vector3.Lerp(wheelCenter, gearGrip.position, shiftReach);
+            AimBone(shiftEnd, knobAim - shiftEnd.position);
+        }
 
         if (leftClavicle != null)
             leftClavicle.localRotation = Quaternion.Slerp(leftClavicle.localRotation, leftClavicleRest * Quaternion.Euler(0f, 0f, -steer * 1.2f - speedRatio * 1.5f), response);
@@ -371,59 +521,164 @@ public class DriverRigController : MonoBehaviour
             rightClavicle.localRotation = Quaternion.Slerp(rightClavicle.localRotation, rightClavicleRest * Quaternion.Euler(0f, 0f, steer * 1.2f - speedRatio * 1.5f), response);
     }
 
+    private void BuildSteeringTargets(Transform gripReference, out Vector3 leftTarget, out Vector3 rightTarget)
+    {
+        leftTarget = leftHandTarget != null ? leftHandTarget.position : Vector3.zero;
+        rightTarget = rightHandTarget != null ? rightHandTarget.position : Vector3.zero;
+        bool generatedLeft = leftHandTarget == null;
+        bool generatedRight = rightHandTarget == null;
+        if (gripReference != null)
+        {
+            Vector3 gripNormal = SafeNormalized(gripReference.forward, transform.forward);
+            Vector3 toChest = chest != null ? chest.position - gripReference.position : transform.position - gripReference.position;
+            if (IsFiniteVector(toChest) && Vector3.Dot(gripNormal, toChest) < 0f)
+                gripNormal = -gripNormal;
+            Vector3 gripRight = SafeNormalized(vehicle != null ? vehicle.transform.right : gripReference.right, transform.right);
+            gripRight -= gripNormal * Vector3.Dot(gripRight, gripNormal);
+            gripRight = SafeNormalized(gripRight, transform.right);
+            if (vehicle != null && Vector3.Dot(gripRight, vehicle.transform.right) < 0f)
+                gripRight = -gripRight;
+            Vector3 gripUp = SafeNormalized(gripReference.up, transform.up);
+            if (generatedLeft)
+                leftTarget = gripReference.position + gripRight * leftGripLocal.x + gripUp * leftGripLocal.y + gripNormal * 0.06f;
+            if (generatedRight)
+                rightTarget = gripReference.position + gripRight * rightGripLocal.x + gripUp * rightGripLocal.y + gripNormal * 0.06f;
+        }
+
+        // FBX imports can mirror the authored side names. Order generated targets by the actual shoulders.
+        if (generatedLeft && generatedRight && leftUpperArm != null && rightUpperArm != null
+            && IsFiniteVector(leftUpperArm.position) && IsFiniteVector(rightUpperArm.position)
+            && IsFiniteVector(leftTarget) && IsFiniteVector(rightTarget))
+        {
+            Vector3 shoulderOrder = rightUpperArm.position - leftUpperArm.position;
+            if (Vector3.Dot(leftTarget - rightTarget, shoulderOrder) > 0f)
+            {
+                Vector3 swap = leftTarget;
+                leftTarget = rightTarget;
+                rightTarget = swap;
+            }
+        }
+    }
+
+    private static Vector3 SafeNormalized(Vector3 value, Vector3 fallback)
+    {
+        if (IsFiniteVector(value) && value.sqrMagnitude > 0.000001f)
+            return value.normalized;
+        return IsFiniteVector(fallback) && fallback.sqrMagnitude > 0.000001f ? fallback.normalized : Vector3.forward;
+    }
+
     private static Vector3 MeterOffset(Transform reference, Vector3 localOffset)
     {
         if (reference == null)
             return localOffset;
-        // These offsets are authored in meters. TransformPoint/TransformDirection would inherit model scale.
+        // Body offsets are authored in meters. TransformPoint/TransformDirection would inherit model scale.
         return reference.position
-            + reference.right.normalized * localOffset.x
-            + reference.up.normalized * localOffset.y
-            + reference.forward.normalized * localOffset.z;
+            + SafeNormalized(reference.right, Vector3.right) * localOffset.x
+            + SafeNormalized(reference.up, Vector3.up) * localOffset.y
+            + SafeNormalized(reference.forward, Vector3.forward) * localOffset.z;
     }
 
     private void SolveTwoBone(Transform upper, Transform lower, Transform end, Vector3 target, Vector3 pole)
     {
+        if (upper == null || lower == null || end == null || !IsFiniteVector(target) || !IsFiniteVector(pole)
+            || !IsFiniteVector(upper.position) || !IsFiniteVector(lower.position) || !IsFiniteVector(end.position))
+            return;
+
         Vector3 start = upper.position;
-        float upperLength = Mathf.Max(0.001f, Vector3.Distance(start, lower.position));
-        float lowerLength = Mathf.Max(0.001f, Vector3.Distance(lower.position, end.position));
-        Vector3 direction = target - start;
-        float distance = Mathf.Clamp(direction.magnitude, 0.001f, upperLength + lowerLength - 0.0005f);
-        direction.Normalize();
+        float upperLength = Vector3.Distance(start, lower.position);
+        float lowerLength = Vector3.Distance(lower.position, end.position);
+        if (!IsFiniteFloat(upperLength) || !IsFiniteFloat(lowerLength) || upperLength < 0.0001f || lowerLength < 0.0001f)
+            return;
+        upperLength = Mathf.Max(0.0001f, upperLength);
+        lowerLength = Mathf.Max(0.0001f, lowerLength);
+
+        Vector3 targetDelta = target - start;
+        float targetDistance = targetDelta.magnitude;
+        if (!IsFiniteFloat(targetDistance))
+            return;
+        Vector3 direction;
+        if (targetDistance > 0.000001f)
+        {
+            direction = targetDelta / targetDistance;
+        }
+        else
+        {
+            direction = Vector3.forward;
+            if (boneBinds.TryGetValue(upper, out BoneBind upperBind) && upper.parent != null)
+                direction = upper.parent.rotation * upperBind.localRotation * upperBind.localDirection;
+            direction = SafeNormalized(direction, Vector3.forward);
+            targetDistance = 0f;
+        }
+
+        // Clamp once, then use the same reachable target for both bones. This prevents over-extension and NaNs.
+        float minimumDistance = Mathf.Abs(upperLength - lowerLength) + 0.0001f;
+        float maximumDistance = upperLength + lowerLength - 0.0001f;
+        minimumDistance = Mathf.Min(minimumDistance, maximumDistance);
+        float distance = Mathf.Clamp(targetDistance, minimumDistance, maximumDistance);
+        Vector3 clampedTarget = start + direction * distance;
+
         Vector3 bendDirection = pole - start;
         bendDirection -= direction * Vector3.Dot(bendDirection, direction);
-        if (bendDirection.sqrMagnitude < 0.00001f)
-            bendDirection = Vector3.Cross(direction, Mathf.Abs(direction.y) > 0.95f ? Vector3.forward : Vector3.up);
-        bendDirection.Normalize();
+        Vector3 helper = Mathf.Abs(direction.x) < 0.9f ? Vector3.right : Vector3.forward;
+        Vector3 fallbackBend = Vector3.Cross(direction, helper);
+        if (!IsFiniteVector(bendDirection) || bendDirection.sqrMagnitude < 0.00001f)
+            bendDirection = fallbackBend;
+        bendDirection = SafeNormalized(bendDirection, fallbackBend);
 
         float along = (upperLength * upperLength - lowerLength * lowerLength + distance * distance) / (2f * distance);
-        float height = Mathf.Sqrt(Mathf.Max(0f, upperLength * upperLength - along * along));
+        along = Mathf.Clamp(along, 0f, upperLength);
+        float heightSquared = upperLength * upperLength - along * along;
+        float height = Mathf.Sqrt(Mathf.Max(0f, heightSquared));
         Vector3 joint = start + direction * along + bendDirection * height;
+        if (!IsFiniteVector(joint) || !IsFiniteVector(clampedTarget))
+            return;
+
         AimBone(upper, joint - start);
-        AimBone(lower, target - lower.position);
+        AimBone(lower, clampedTarget - lower.position);
     }
 
     private void AimBone(Transform bone, Vector3 worldDirection)
     {
-        if (bone == null || worldDirection.sqrMagnitude < 0.000001f)
+        if (bone == null || !IsFiniteVector(worldDirection) || worldDirection.sqrMagnitude < 0.000001f
+            || !boneBinds.TryGetValue(bone, out BoneBind bind))
             return;
-        Vector3 axis = boneAxis.sqrMagnitude > 0.0001f ? boneAxis.normalized : Vector3.up;
-        Transform tip = bone.childCount > 0 ? bone.GetChild(0) : null;
-        Vector3 currentDirection = tip != null ? tip.position - bone.position : bone.rotation * axis;
-        if (currentDirection.sqrMagnitude < 0.000001f)
-            currentDirection = bone.rotation * axis;
-        Quaternion delta = Quaternion.FromToRotation(currentDirection.normalized, worldDirection.normalized);
-        bone.rotation = delta * bone.rotation;
+        Quaternion parentRotation = bone.parent != null ? bone.parent.rotation : Quaternion.identity;
+        if (!IsFiniteQuaternion(parentRotation) || !IsFiniteQuaternion(bone.rotation))
+            return;
+        Vector3 currentWorldDirection = bone.rotation * bind.localDirection;
+        if (!IsFiniteVector(currentWorldDirection) || currentWorldDirection.sqrMagnitude < 0.000001f)
+            return;
+        Quaternion worldDelta = Quaternion.FromToRotation(currentWorldDirection.normalized, worldDirection.normalized);
+        Quaternion worldRotation = worldDelta * bone.rotation;
+        Quaternion localRotation = Quaternion.Inverse(parentRotation) * worldRotation;
+        if (IsFiniteQuaternion(localRotation))
+            bone.localRotation = localRotation.normalized;
+    }
+
+    private static Quaternion GetGearLeverTargetRotation(int gear)
+    {
+        float pitch = gear < 0 ? 24f : gear == 0 ? 0f : gear <= 2 ? -19f : 4f;
+        float yaw = gear == 1 || gear == 3 ? -15f : gear == 2 || gear == 4 ? 15f : 0f;
+        return Quaternion.Euler(pitch, yaw, 0f);
+    }
+
+    private Vector3 GetGearGripPositionForGear(int gear)
+    {
+        if (gearLever == null || gearGrip == null || !IsFiniteVector(gearLever.position) || !IsFiniteVector(gearGrip.position))
+            return Vector3.zero;
+        Vector3 gripLocal = gearLever.InverseTransformPoint(gearGrip.position);
+        Quaternion targetRotation = gearLeverRest * GetGearLeverTargetRotation(gear);
+        Vector3 shiftedLocal = gearLever.localPosition + targetRotation * gripLocal;
+        return gearLever.parent != null ? gearLever.parent.TransformPoint(shiftedLocal) : shiftedLocal;
     }
 
     private void ApplyGearLever(float deltaTime)
     {
-        if (gearLever == null)
+        if (vehicle == null || gearLever == null || !IsFiniteQuaternion(gearLeverRest))
             return;
-        float pitch = vehicle.gear < 0 ? 24f : vehicle.gear == 0 ? 0f : vehicle.gear <= 2 ? -19f : 4f;
-        float yaw = vehicle.gear == 1 || vehicle.gear == 3 ? -15f : vehicle.gear == 2 || vehicle.gear == 4 ? 15f : 0f;
-        Quaternion target = gearLeverRest * Quaternion.Euler(pitch, yaw, 0f);
-        gearLever.localRotation = Quaternion.Slerp(gearLever.localRotation, target, 1f - Mathf.Exp(-10f * deltaTime));
+        Quaternion target = gearLeverRest * GetGearLeverTargetRotation(vehicle.gear);
+        float response = 1f - Mathf.Exp(-10f * Mathf.Max(0f, deltaTime));
+        gearLever.localRotation = Quaternion.Slerp(gearLever.localRotation, target, response);
     }
 
     private void UpdateHeadVisibility()
@@ -525,6 +780,29 @@ public class DriverRigController : MonoBehaviour
     private static Transform FindExact(Dictionary<string, Transform> transforms, string name)
     {
         return transforms.TryGetValue(name, out Transform value) ? value : null;
+    }
+
+    private static Transform FindGearGrip(Transform gearLever)
+    {
+        if (gearLever == null)
+            return null;
+        Transform[] children = gearLever.GetComponentsInChildren<Transform>(true);
+        foreach (Transform child in children)
+        {
+            if (child.name.IndexOf("GearKnob", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return child;
+        }
+        foreach (Transform child in children)
+        {
+            if (child.name.IndexOf("Knob", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return child;
+        }
+        foreach (Transform child in children)
+        {
+            if (string.Equals(child.name, "GearGrip", System.StringComparison.OrdinalIgnoreCase))
+                return child;
+        }
+        return null;
     }
 
     private static Transform FindContains(Dictionary<string, Transform> transforms, string namePart)

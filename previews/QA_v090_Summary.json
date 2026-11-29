@@ -1,0 +1,57 @@
+{
+  "version": "0.9.0",
+  "date": "2026-11-29",
+  "release_validation": "passed",
+  "fbx_validation": {
+    "status": "passed",
+    "count": 154,
+    "errors": 0
+  },
+  "driver_validation": {
+    "torso_arm_weight_leaks": 0,
+    "steering_hand_error_m": 0.0000038,
+    "shift_hand_error_m": 0.0017,
+    "maximum_gear_reach_m": 0.217,
+    "spine_and_chest_scale_changes": 0
+  },
+  "track_validation": {
+    "tracks": 8,
+    "checkpoints_per_track": 12,
+    "solid_frame_colliders_per_track": 22,
+    "ai_completed_laps_without_stalls": 3
+  },
+  "garage": {
+    "interactive_3d_viewer": true,
+    "mouse_rotation": true,
+    "wheel_designs": 3,
+    "nitro_purchase_per_vehicle": true,
+    "editor_average_frame_ms": 16.611,
+    "editor_estimated_fps": 60.2
+  },
+  "weather": {
+    "fog_enabled": true,
+    "rain_max_particles": 600,
+    "rain_rate_per_second": 220,
+    "rain_collision_quality": "Low",
+    "editor_average_frame_ms": 17.314,
+    "editor_estimated_fps": 57.76
+  },
+  "effects": {
+    "exhaust_particles_observed": 37,
+    "debris_mesh_triangles": 20,
+    "debris_max_particles": 16,
+    "console_errors": 0
+  },
+  "standalone_qa": {
+    "success": true,
+    "errors": 0,
+    "warnings": 0,
+    "fullscreen_native_1920x1080": true,
+    "intro_frames_captured": 4,
+    "driving_and_cameras": true
+  },
+  "build": {
+    "executable": "Builds/RussoBaltTheRoad.exe",
+    "size_mb": 176
+  }
+}

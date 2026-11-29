@@ -20,10 +20,10 @@
     ]
   },
   "stats_detailed": {
-    "meshes": 126,
-    "vertices": 7306,
-    "polygons": 6568,
-    "triangles": 14080,
+    "meshes": 128,
+    "vertices": 7444,
+    "polygons": 6710,
+    "triangles": 14348,
     "dimensions_m": [
       1.68,
       3.555,

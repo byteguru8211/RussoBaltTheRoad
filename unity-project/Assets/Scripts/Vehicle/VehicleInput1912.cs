@@ -60,6 +60,7 @@ public class VehicleInput1912 : MonoBehaviour
             steer = Mathf.Clamp(steer + pad.leftStick.x.ReadValue(), -1f, 1f);
             clutch = Mathf.Max(clutch, pad.leftShoulder.isPressed ? 1f : 0f);
             handbrake = Mathf.Max(handbrake, pad.buttonSouth.isPressed ? 1f : 0f);
+            boost = boost || pad.buttonWest.isPressed;
             cameraController?.SetOrbitInput(pad.rightStick.ReadValue());
         }
         else

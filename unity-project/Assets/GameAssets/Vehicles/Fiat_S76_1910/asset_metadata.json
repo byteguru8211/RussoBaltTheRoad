@@ -21,10 +21,10 @@
     "mass_kg": 1650
   },
   "stats_detailed": {
-    "meshes": 141,
-    "vertices": 7934,
-    "polygons": 7024,
-    "triangles": 15284,
+    "meshes": 143,
+    "vertices": 8072,
+    "polygons": 7166,
+    "triangles": 15552,
     "dimensions_m": [
       1.6499,
       4.65,

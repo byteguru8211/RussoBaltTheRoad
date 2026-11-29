@@ -1,0 +1,30 @@
+Tracks: 8
+  alps_pass: 886,2 m, width 9,0 m, AI 5, limit 900s
+  crimean_coast: 995,3 m, width 8,5 m, AI 5, limit 1080s
+  finland_coast: 1098,6 m, width 9,0 m, AI 3, limit 1200s
+  monaco_finish: 588,9 m, width 9,0 m, AI 6, limit 720s
+  moscow_highway: 862,9 m, width 10,0 m, AI 4, limit 900s
+  riga_speedway: 1057,4 m, width 12,0 m, AI 6, limit 1200s
+  tver_forest: 794,4 m, width 8,5 m, AI 5, limit 900s
+  winter_departure: 636,3 m, width 9,0 m, AI 4, limit 600s
+  alps_pass: checkpoint frames validated
+  crimean_coast: checkpoint frames validated
+  finland_coast: checkpoint frames validated
+  monaco_finish: checkpoint frames validated
+  moscow_highway: checkpoint frames validated
+  riga_speedway: checkpoint frames validated
+  tver_forest: checkpoint frames validated
+  winter_departure: checkpoint frames validated
+Vehicle prefabs: 6
+  benz_1912_racer_concept: wheel pivots 6, LOD nodes 18, driver yes, shift Right, gear reach 0,217 m
+  fiat_s76_1910: wheel pivots 6, LOD nodes 18, driver yes, shift Left, gear reach 0,217 m
+  ford_model_t_1912: wheel pivots 6, LOD nodes 18, driver yes, shift Left, gear reach 0,217 m
+  mercedes_37_90_1912: wheel pivots 6, LOD nodes 18, driver yes, shift Left, gear reach 0,217 m
+  network_russo_balt: wheel pivots 6, LOD nodes 18, driver yes, shift Left, gear reach 0,217 m
+  russo_balt_c24_55: wheel pivots 6, LOD nodes 18, driver yes, shift Left, gear reach 0,217 m
+Regional models: 20
+  Audio engine_synthetic_4cyl_600rpm: 4,00s, 48000 Hz
+  Audio engine_synthetic_4cyl_2100rpm: 4,00s, 48000 Hz
+  Audio rain_soft_loop: 6,00s, 48000 Hz
+  Audio logo_chime_1912: 4,00s, 48000 Hz
+VALIDATION_OK

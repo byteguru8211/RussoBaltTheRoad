@@ -32,6 +32,7 @@ public class PreRaceController : MonoBehaviour
     private Button lapsButton;
     private Button difficultyButton;
     private AsyncOperation loadOperation;
+    private PreRaceIntroController introController;
     private float yaw = 0.58f;
     private float orbitDirection = 1f;
     private float cameraHeight = 2.55f;
@@ -249,19 +250,43 @@ public class PreRaceController : MonoBehaviour
         GameObject vehicleObject = Instantiate(prefab, new Vector3(0f, 0.27f, 0f), Quaternion.identity);
         vehicleObject.name = "ShowcaseCar";
         showcaseVehicle = vehicleObject.GetComponent<VehicleController1912>();
+        if (showcaseVehicle == null)
+        {
+            Debug.LogError("Showcase vehicle prefab is missing VehicleController1912.", vehicleObject);
+            return;
+        }
         showcaseVehicle.enabled = false;
+        showcaseVehicle.isPlayer = false;
         showcaseVehicle.engineRunning = true;
         showcaseVehicle.rpm = 650f;
         showcaseVehicle.fuel = 100f;
         showcaseVehicle.temperature = 24f;
         showcaseVehicle.damage = 0f;
         showcaseVehicle.gear = 1;
-        vehicleObject.GetComponent<VehicleInput1912>().enabled = false;
+        VehicleInput1912 vehicleInput = vehicleObject.GetComponent<VehicleInput1912>();
+        if (vehicleInput != null) vehicleInput.enabled = false;
         Rigidbody body = vehicleObject.GetComponent<Rigidbody>();
-        body.isKinematic = true;
-        body.useGravity = false;
+        if (body != null)
+        {
+            body.isKinematic = true;
+            body.useGravity = false;
+        }
         foreach (Collider collider in vehicleObject.GetComponentsInChildren<Collider>())
             collider.enabled = false;
+
+        WheelCosmetics1912 wheelCosmetics = showcaseVehicle.GetComponent<WheelCosmetics1912>();
+        if (wheelCosmetics == null)
+            wheelCosmetics = showcaseVehicle.gameObject.AddComponent<WheelCosmetics1912>();
+        wheelCosmetics.ApplyWheelDesign(GameManager.Instance.GetEquippedWheel(vehicleId), showcaseVehicle.wheelRadius);
+
+        EngineAudio1912 engineAudio = showcaseVehicle.GetComponent<EngineAudio1912>();
+        if (engineAudio == null)
+        {
+            engineAudio = showcaseVehicle.gameObject.AddComponent<EngineAudio1912>();
+            engineAudio.vehicle = showcaseVehicle;
+        }
+        engineAudio.EnsureInitialized();
+        engineAudio.SetSpatialMode(true);
     }
 
     private void SetupUI()
@@ -434,6 +459,7 @@ public class PreRaceController : MonoBehaviour
 
     private void Update()
     {
+        if (introController != null) return;
         if (Keyboard.current == null) return;
         if (phase == Phase.Selecting && Keyboard.current.enterKey.wasPressedThisFrame)
             BeginStart();
@@ -457,7 +483,7 @@ public class PreRaceController : MonoBehaviour
             }
             UpdateShowroomCamera(Time.unscaledDeltaTime);
         }
-        if (showcaseVehicle != null)
+        if (showcaseVehicle != null && introController == null)
         {
             float targetRpm = phase == Phase.Selecting ? 650f : 900f + Mathf.Sin(Time.unscaledTime * 5f) * 180f;
             showcaseVehicle.rpm = Mathf.Lerp(showcaseVehicle.rpm, targetRpm, Time.unscaledDeltaTime * 3f);
@@ -496,22 +522,12 @@ public class PreRaceController : MonoBehaviour
         // PreRace owns only the cinematic and loading screen. RaceManager owns the
         // expedition story and the single visible countdown in the race scene.
         phase = Phase.Loading;
+        dragging = false;
         orbitSurface.raycastTarget = false;
         selectionPanel.SetActive(false);
-        Vector3 startPosition = stageCamera.transform.position;
-        Quaternion startRotation = stageCamera.transform.rotation;
-        Vector3 endPosition = new Vector3(-4.9f, 2.45f, -6.9f);
-        Quaternion endRotation = Quaternion.LookRotation(new Vector3(0f, 1f, 3f) - endPosition, Vector3.up);
-        float duration = 1.8f;
-        float elapsed = 0f;
-        while (elapsed < duration)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            float t = Mathf.SmoothStep(0f, 1f, elapsed / duration);
-            stageCamera.transform.position = Vector3.Lerp(startPosition, endPosition, t);
-            stageCamera.transform.rotation = Quaternion.Slerp(startRotation, endRotation, t);
-            yield return null;
-        }
+        introController = gameObject.AddComponent<PreRaceIntroController>();
+        yield return introController.Play(stageCamera, showcaseVehicle);
+        introController = null;
 
         loadingPanel.SetActive(true);
         loadingText.text = $"{RaceTypeInfo.DisplayName(GameManager.Instance.SelectedRaceType)}  ·  {track.displayName}";

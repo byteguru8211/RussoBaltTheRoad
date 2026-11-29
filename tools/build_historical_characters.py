@@ -1,6 +1,9 @@
 import bpy
 import math
+from pathlib import Path
 from mathutils import Vector, Matrix
+
+ASSET_DIR = Path(__file__).resolve().parents[1] / "game_assets" / "characters"
 
 
 def material(name, color, roughness=0.7, metallic=0.0):
@@ -174,6 +177,48 @@ def head_parts(prefix, mats, female=False):
     return parts
 
 
+def ensure_character_rig(prefix):
+    root = bpy.data.objects.get(prefix + "_Root")
+    if root is None:
+        root = bpy.data.objects.new(prefix + "_Root", None)
+        bpy.context.scene.collection.objects.link(root)
+    rig = bpy.data.objects.get(prefix + "_Rig")
+    if rig is not None:
+        return root, rig
+
+    data = bpy.data.armatures.new(prefix + "_Armature")
+    rig = bpy.data.objects.new(prefix + "_Rig", data)
+    bpy.context.scene.collection.objects.link(rig)
+    rig.parent = root
+    rig.show_in_front = True
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    bones = {
+        "Root": ((0, 0, 0), (0, 0, 0.20), None),
+        "Pelvis": ((0, 0, 0.90), (0, 0, 1.05), "Root"),
+        "Spine": ((0, 0, 1.05), (0, 0, 1.30), "Pelvis"),
+        "Chest": ((0, 0, 1.30), (0, 0, 1.50), "Spine"),
+        "Neck": ((0, 0, 1.50), (0, 0, 1.61), "Chest"),
+        "Head": ((0, 0, 1.61), (0, 0, 1.88), "Neck"),
+    }
+    for side, sign in (("L", 1), ("R", -1)):
+        bones[f"Clavicle.{side}"] = ((0, 0, 1.45), (sign * 0.22, 0, 1.45), "Chest")
+        bones[f"UpperArm.{side}"] = ((sign * 0.22, 0, 1.45), (sign * 0.275, -0.015, 1.17), f"Clavicle.{side}")
+        bones[f"Forearm.{side}"] = ((sign * 0.275, -0.015, 1.17), (sign * 0.255, -0.075, 0.95), f"UpperArm.{side}")
+        bones[f"Hand.{side}"] = ((sign * 0.255, -0.075, 0.95), (sign * 0.252, -0.085, 0.86), f"Forearm.{side}")
+        bones[f"Thigh.{side}"] = ((sign * 0.095, 0.01, 0.99), (sign * 0.11, -0.015, 0.60), "Pelvis")
+        bones[f"Shin.{side}"] = ((sign * 0.11, -0.015, 0.60), (sign * 0.11, -0.025, 0.19), f"Thigh.{side}")
+        bones[f"Foot.{side}"] = ((sign * 0.11, -0.025, 0.19), (sign * 0.11, -0.095, 0.105), f"Shin.{side}")
+    for name, (head, tail, parent) in bones.items():
+        bone = data.edit_bones.new(name)
+        bone.head = head
+        bone.tail = tail
+        if parent:
+            bone.parent = data.edit_bones[parent]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return root, rig
+
+
 def driver(prefix, rig_name, root_name):
     mats = {
         "skin": material("CHR_Skin_HD", (0.58, 0.37, 0.24), 0.64),
@@ -325,24 +370,48 @@ def attach_rig(body, rig_name, original_name):
     body.vertex_groups.clear()
     bones = list(rig.data.bones)
     groups = {bone.name: body.vertex_groups.new(name=bone.name) for bone in bones}
-    segments = []
+    segments = {}
     for bone in bones:
         start = bone.head_local
         delta = bone.tail_local - start
-        segments.append((start, delta, max(1e-8, delta.length_squared)))
+        segments[bone.name] = (start, delta, max(1e-8, delta.length_squared))
+
+    def distance_to_bone(point, name):
+        start, delta, denominator = segments[name]
+        t = max(0.0, min(1.0, (point - start).dot(delta) / denominator))
+        return (point - (start + delta * t)).length
+
+    def add_adjacent_weights(vertex, chain, available):
+        ordered = [name for name in chain if name in available]
+        if not ordered:
+            return
+        distances = [distance_to_bone(vertex.co, name) for name in ordered]
+        best = min(range(len(ordered)), key=lambda index: (distances[index], index))
+        candidates = range(max(0, best - 1), min(len(ordered), best + 2))
+        raw = [(ordered[index], 1.0 / max(0.008, distances[index]) ** 4) for index in candidates]
+        total = sum(weight for _, weight in raw)
+        if total <= 0.0:
+            return
+        for name, weight in raw:
+            normalized = weight / total
+            if normalized > 0.00001:
+                groups[name].add([vertex.index], normalized, "REPLACE")
+
     for vertex in body.data.vertices:
-        scored = []
-        for bone, (start, delta, denominator) in zip(bones, segments):
-            t = max(0.0, min(1.0, (vertex.co - start).dot(delta) / denominator))
-            closest = start + delta * t
-            scored.append(((vertex.co - closest).length, bone.name))
-        scored.sort(key=lambda item: item[0])
-        nearest = scored[:2]
-        weights = [1.0 / max(0.008, distance) ** 4 for distance, _ in nearest]
-        total = sum(weights)
-        for (_, name), weight in zip(nearest, weights):
-            if weight / total > 0.001:
-                groups[name].add([vertex.index], weight / total, "REPLACE")
+        x, y, z = vertex.co
+        side = "L" if x >= 0.0 else "R"
+        # Classify anatomy before scoring. Central torso vertices can never leak to arm bones.
+        if z >= 1.60:
+            chain = ["Neck", "Head"]
+        elif z >= 1.47:
+            chain = ["Chest", "Neck", "Head"]
+        elif abs(x) >= 0.19 and 0.84 <= z <= 1.50:
+            chain = [f"Clavicle.{side}", f"UpperArm.{side}", f"Forearm.{side}", f"Hand.{side}"]
+        elif z < 0.96 and (abs(x) >= 0.045 or z < 0.90):
+            chain = ["Pelvis", f"Thigh.{side}", f"Shin.{side}", f"Foot.{side}"]
+        else:
+            chain = ["Pelvis", "Spine", "Chest"]
+        add_adjacent_weights(vertex, chain, groups)
     if not any(mod.type == "ARMATURE" for mod in body.modifiers):
         modifier = body.modifiers.new("CharacterRig", "ARMATURE")
         modifier.object = rig
@@ -361,8 +430,10 @@ def animate_rig(rig):
             bone.rotation_mode = "XYZ"
             bone.rotation_euler = (0, 0, 0)
             bone.location = (0, 0, 0)
+            bone.scale = (1, 1, 1)
 
     def action(name, frames):
+        frames = sorted(frames, key=lambda item: item[0])
         reset()
         data = bpy.data.actions.new(rig.name + "_" + name)
         data.use_fake_user = True
@@ -373,7 +444,19 @@ def animate_rig(rig):
             reset()
             for bone_name, rotation in pose.items():
                 rig.pose.bones[bone_name].rotation_euler = rotation
-                rig.pose.bones[bone_name].keyframe_insert(data_path="rotation_euler", frame=frame)
+            # Key every channel on every authored frame, especially both clip endpoints.
+            for bone in rig.pose.bones:
+                bone.keyframe_insert(data_path="rotation_euler", frame=frame)
+                bone.keyframe_insert(data_path="location", frame=frame)
+                bone.keyframe_insert(data_path="scale", frame=frame)
+        data.frame_start = frames[0][0]
+        data.frame_end = frames[-1][0]
+        if hasattr(data, "use_frame_range"):
+            data.use_frame_range = True
+        if hasattr(data, "fcurves"):
+            for curve in data.fcurves:
+                for keyframe in curve.keyframe_points:
+                    keyframe.interpolation = "LINEAR"
         return data
 
     clips = [action("Idle", [(1, {}), (31, {"Chest": (0.018, 0.0, 0.012), "Head": (0.0, 0.018, -0.008)})])]
@@ -410,21 +493,67 @@ def animate_rig(rig):
     for index, clip in enumerate(clips):
         track = rig.animation_data.nla_tracks.new()
         track.name = clip.name
+        track.mute = False
         start = 1 + index * 40
         strip = track.strips.new(clip.name, start, clip)
-        strip.frame_end = start + 30
+        strip.frame_start = start
+        strip.frame_end = start + clip.frame_end - clip.frame_start
+        strip.influence = 1.0
+        strip.blend_type = "REPLACE"
         strip.extrapolation = "NOTHING"
     rig.animation_data.action = None
+    bpy.context.scene.frame_start = 1
+    bpy.context.scene.frame_end = 1 + len(clips) * 40
     bpy.context.scene.frame_set(1)
     reset()
 
 
+def export_character(root, filepath):
+    filepath = Path(filepath)
+    filepath.parent.mkdir(parents=True, exist_ok=True)
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in [root] + list(root.children_recursive):
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = root
+    bpy.ops.export_scene.fbx(
+        filepath=str(filepath),
+        use_selection=True,
+        apply_unit_scale=True,
+        global_scale=1.0,
+        axis_forward="-Z",
+        axis_up="Y",
+        object_types={"EMPTY", "MESH", "ARMATURE"},
+        mesh_smooth_type="FACE",
+        use_mesh_modifiers=True,
+        add_leaf_bones=True,
+        path_mode="COPY",
+        embed_textures=True,
+        bake_anim=True,
+        bake_anim_use_all_bones=True,
+        bake_anim_use_nla_strips=True,
+        bake_anim_use_all_actions=False,
+        bake_anim_force_startend_keying=True,
+        bake_anim_step=1,
+        bake_anim_simplify_factor=0.0,
+    )
+    bpy.ops.object.select_all(action="DESELECT")
+    return filepath
+
+
 def main():
+    characters = (
+        ("CHR_Driver_1912", "Driver_1912"),
+        ("CHR_Mechanic_1912", "Mechanic_1912"),
+        ("CHR_Lady_1912", "Lady_1912"),
+    )
+    for prefix, _ in characters:
+        ensure_character_rig(prefix)
     driver("CHR_Driver_1912", "CHR_Driver_1912_Rig", "CHR_Driver_1912_Root")
     mechanic("CHR_Mechanic_1912", "CHR_Mechanic_1912_Rig")
     lady("CHR_Lady_1912", "CHR_Lady_1912_Rig")
-    for prefix in ("CHR_Driver_1912", "CHR_Mechanic_1912", "CHR_Lady_1912"):
+    for prefix, slug in characters:
         animate_rig(bpy.data.objects[prefix + "_Rig"])
+        export_character(bpy.data.objects[prefix + "_Root"], ASSET_DIR / (slug + ".fbx"))
     for obj in bpy.data.objects:
         if obj.name.startswith("CHR_") and obj.type == "MESH" and not obj.name.endswith("_Legacy"):
             obj.hide_render = False
@@ -433,8 +562,10 @@ def main():
     if test is not None:
         bpy.data.objects.remove(test, do_unlink=True)
     bpy.context.scene.render.engine = "BLENDER_EEVEE"
+    bpy.context.scene.render.fps = 30
+    bpy.context.scene.frame_set(1)
     print("Historical characters rebuilt")
 
 
 main()
-bpy.ops.wm.save_as_mainfile(filepath=r"D:/programming/RussoBaltTheRoad/game_assets/characters/Historical_Characters.blend")
+bpy.ops.wm.save_as_mainfile(filepath=str(ASSET_DIR / "Historical_Characters.blend"))

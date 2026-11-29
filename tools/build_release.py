@@ -61,6 +61,22 @@ def verify_fullscreen_settings(project):
         )
 
 
+def verify_fog_settings(project):
+    settings_file = project / "ProjectSettings" / "GraphicsSettings.asset"
+    if not settings_file.is_file():
+        raise FileNotFoundError(settings_file)
+    values = {}
+    for line in settings_file.read_text(encoding="utf-8", errors="replace").splitlines():
+        if ":" in line:
+            key, value = line.split(":", 1)
+            values[key.strip()] = value.strip()
+    if values.get("m_FogStripping") == "0":
+        raise RuntimeError("Refusing build: automatic fog stripping can remove runtime fog variants")
+    for key in ("m_FogKeepLinear", "m_FogKeepExp", "m_FogKeepExp2"):
+        if values.get(key) != "1":
+            raise RuntimeError(f"Refusing build: {key} must retain fog shader variants")
+
+
 def verify_release(executable, data, unity_player, log, returncode, log_text):
     problems = []
     if returncode != 0:
@@ -105,6 +121,7 @@ def build_release(args):
     if not unity.is_file():
         raise FileNotFoundError(unity)
     verify_fullscreen_settings(project)
+    verify_fog_settings(project)
     if unity_is_running():
         raise RuntimeError("Close the Unity Editor before cleaning Builds and starting a release build")
 

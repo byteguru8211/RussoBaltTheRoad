@@ -137,6 +137,7 @@ public class VehicleController1912 : MonoBehaviour
     public bool SimulationEnabled => simulationEnabled;
     public float BoostCharge => Mathf.Clamp01(Finite(boostCharge));
     public bool BoostActive => boostActive;
+    public bool NitroInstalled { get; private set; } = false;
     public int ShiftRequestId { get; private set; }
     public int RequestedGear => requestedGear;
     public int StartRequestId { get; private set; }
@@ -288,6 +289,24 @@ public class VehicleController1912 : MonoBehaviour
         ConfigureWheels();
     }
 
+    public void SetNitroInstalled(bool installed)
+    {
+        NitroInstalled = installed;
+        if (!installed)
+        {
+            boostActive = false;
+            boostRechargeTimer = 0f;
+        }
+    }
+
+    public void ApplyWheelDesign(string wheelId)
+    {
+        WheelCosmetics1912 cosmetics = GetComponent<WheelCosmetics1912>();
+        if (cosmetics == null)
+            cosmetics = gameObject.AddComponent<WheelCosmetics1912>();
+        cosmetics.ApplyWheelDesign(wheelId, wheelRadius);
+    }
+
     public void SetInput(VehicleInput value)
     {
         input = new VehicleInput
@@ -341,7 +360,7 @@ public class VehicleController1912 : MonoBehaviour
         damage = Mathf.Clamp(networkDamage, 0f, 100f);
         distanceSinceReset = Mathf.Max(0f, networkDistance);
         boostCharge = Mathf.Clamp01(Finite(networkBoostCharge));
-        boostActive = networkBoostActive && boostCharge > 0f;
+        boostActive = NitroInstalled && networkBoostActive && boostCharge > 0f;
         boostRechargeTimer = 0f;
         if (running)
             handCrankTimer = 0f;
@@ -579,7 +598,7 @@ public class VehicleController1912 : MonoBehaviour
 
     private void UpdateBoost(float dt)
     {
-        bool canBoost = input.boost && engineRunning && input.throttle > 0.05f && gear > 0
+        bool canBoost = NitroInstalled && input.boost && engineRunning && input.throttle > 0.05f && gear > 0
             && input.brake <= 0.05f && input.handbrake <= 0.05f && shiftCooldown <= 0f
             && simulationEnabled && body != null && !body.isKinematic && boostCharge > 0f;
         boostActive = canBoost;
@@ -746,15 +765,30 @@ public class VehicleController1912 : MonoBehaviour
     {
         float impact = collision.relativeVelocity.magnitude;
         if (impact > 4f && simulationEnabled)
+        {
             damage = Mathf.Clamp(damage + (impact - 4f) * 1.8f, 0f, 100f);
+            if (collision.contactCount > 0)
+            {
+                ContactPoint contact = collision.GetContact(0);
+                GetComponent<VehicleEffects1912>()?.EmitImpact(contact.point, contact.normal, impact);
+            }
+        }
     }
 
     private void UpdateVisuals(float dt)
     {
-        RotateWheels(frontLeftSpinVisuals, frontLeft != null ? frontLeft.rpm : 0f, dt);
-        RotateWheels(frontRightSpinVisuals, frontRight != null ? frontRight.rpm : 0f, dt);
-        RotateWheels(rearLeftSpinVisuals, rearLeft != null ? rearLeft.rpm : 0f, dt);
-        RotateWheels(rearRightSpinVisuals, rearRight != null ? rearRight.rpm : 0f, dt);
+        bool mirrorVelocity = !simulationEnabled || body == null || body.isKinematic;
+        float replicatedWheelRpm = body != null
+            ? ForwardSpeedMps / Mathf.Max(0.1f, wheelRadius) * 60f / (2f * Mathf.PI)
+            : 0f;
+        float leftRpm = !mirrorVelocity && frontLeft != null ? frontLeft.rpm : replicatedWheelRpm;
+        float rightRpm = !mirrorVelocity && frontRight != null ? frontRight.rpm : replicatedWheelRpm;
+        float rearLeftRpm = !mirrorVelocity && rearLeft != null ? rearLeft.rpm : replicatedWheelRpm;
+        float rearRightRpm = !mirrorVelocity && rearRight != null ? rearRight.rpm : replicatedWheelRpm;
+        RotateWheels(frontLeftSpinVisuals, leftRpm, dt);
+        RotateWheels(frontRightSpinVisuals, rightRpm, dt);
+        RotateWheels(rearLeftSpinVisuals, rearLeftRpm, dt);
+        RotateWheels(rearRightSpinVisuals, rearRightRpm, dt);
         foreach (Transform visual in frontLeftSteerVisuals)
             if (visual != null) visual.localRotation = Quaternion.Euler(0f, 0f, steeringVisualAngle);
         foreach (Transform visual in frontRightSteerVisuals)

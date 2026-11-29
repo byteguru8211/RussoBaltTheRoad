@@ -1,0 +1,38 @@
+{
+  "asset_set": "WheelDesigns_1912",
+  "authoring": "Blender 5.2",
+  "coordinate_system": {
+    "blender": "meters, Z up, axle X",
+    "unity": "Y up, axle X",
+    "normalized_radius": 1.0,
+    "runtime_scale": "vehicle wheelRadius * 0.73"
+  },
+  "designs": [
+    {
+      "id": "wheel_wire",
+      "name": "Проволочные спицы",
+      "source": "Wheel_WireSpoke_1912.fbx",
+      "price_rubles": 900,
+      "meshes": 2,
+      "faces": 3796
+    },
+    {
+      "id": "wheel_wood_sport",
+      "name": "Спортивные деревянные",
+      "source": "Wheel_WoodenSport_1912.fbx",
+      "price_rubles": 1600,
+      "meshes": 3,
+      "faces": 4220
+    },
+    {
+      "id": "wheel_steel_disc",
+      "name": "Стальные диски",
+      "source": "Wheel_SteelDisc_1912.fbx",
+      "price_rubles": 2400,
+      "meshes": 3,
+      "faces": 2926
+    }
+  ],
+  "validation": "tools/validate_wheel_designs.py",
+  "notes": "Cosmetic rim only. Original tires, WheelColliders and steering/spin pivots remain unchanged."
+}

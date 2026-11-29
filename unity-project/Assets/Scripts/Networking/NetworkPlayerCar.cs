@@ -91,6 +91,8 @@ public class NetworkPlayerCar : NetworkBehaviour
     public NetworkVariable<bool> FinishSettled = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<VehicleNetworkState> State = new NetworkVariable<VehicleNetworkState>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<FixedString32Bytes> DisplayName = new NetworkVariable<FixedString32Bytes>(new FixedString32Bytes("Гонщик"), NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+    public NetworkVariable<bool> NetworkNitroInstalled = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+    public NetworkVariable<FixedString32Bytes> NetworkWheelId = new NetworkVariable<FixedString32Bytes>(new FixedString32Bytes("stock"), NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     private Rigidbody body;
     private NetworkTransform networkTransform;
@@ -157,6 +159,10 @@ public class NetworkPlayerCar : NetworkBehaviour
         if (engineAudio != null)
             engineAudio.enabled = IsOwner;
         networkRigidbody.SetIsKinematic(true);
+        NetworkNitroInstalled.OnValueChanged += OnNitroChanged;
+        NetworkWheelId.OnValueChanged += OnWheelChanged;
+        OnNitroChanged(false, NetworkNitroInstalled.Value);
+        OnWheelChanged(default, NetworkWheelId.Value);
 
         if (!IsServer)
         {
@@ -165,6 +171,12 @@ public class NetworkPlayerCar : NetworkBehaviour
         }
         if (IsOwner)
         {
+            if (GameManager.Instance != null)
+            {
+                const string vehicleId = "russo_balt_c24_55";
+                SubmitLoadoutServerRpc(GameManager.Instance.HasNitro(vehicleId),
+                    new FixedString32Bytes(GameManager.Instance.GetEquippedWheel(vehicleId)));
+            }
             Camera main = Camera.main;
             if (main != null)
             {
@@ -186,12 +198,16 @@ public class NetworkPlayerCar : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         State.OnValueChanged -= OnVehicleStateChanged;
+        NetworkNitroInstalled.OnValueChanged -= OnNitroChanged;
+        NetworkWheelId.OnValueChanged -= OnWheelChanged;
         base.OnNetworkDespawn();
     }
 
     public override void OnDestroy()
     {
         State.OnValueChanged -= OnVehicleStateChanged;
+        NetworkNitroInstalled.OnValueChanged -= OnNitroChanged;
+        NetworkWheelId.OnValueChanged -= OnWheelChanged;
         base.OnDestroy();
     }
 
@@ -200,6 +216,28 @@ public class NetworkPlayerCar : NetworkBehaviour
         vehicle?.ApplyNetworkState(current.Gear, current.EngineRunning, current.Rpm, current.Throttle,
             current.Fuel, current.Temperature, current.Damage, current.Steer, current.Distance,
             current.RequestedGear, current.BoostCharge, current.BoostActive);
+    }
+
+    private void OnNitroChanged(bool previous, bool current)
+    {
+        vehicle?.SetNitroInstalled(current);
+    }
+
+    private void OnWheelChanged(FixedString32Bytes previous, FixedString32Bytes current)
+    {
+        vehicle?.ApplyWheelDesign(current.ToString());
+    }
+
+    [Rpc(SendTo.Server, Delivery = RpcDelivery.Reliable, InvokePermission = RpcInvokePermission.Owner)]
+    private void SubmitLoadoutServerRpc(bool nitroInstalled, FixedString32Bytes wheelId, RpcParams rpcParams = default)
+    {
+        if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId)
+            return;
+        string wheel = wheelId.ToString();
+        if (WheelCatalog.Find(wheel) == null)
+            wheel = "stock";
+        NetworkNitroInstalled.Value = nitroInstalled;
+        NetworkWheelId.Value = new FixedString32Bytes(wheel);
     }
 
     private void FixedUpdate()

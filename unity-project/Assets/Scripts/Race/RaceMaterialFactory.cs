@@ -4,6 +4,113 @@ using UnityEngine.Rendering;
 
 public static class RaceMaterialFactory
 {
+    private static Texture2D sharedSmokeAtlas;
+    private static int sharedSmokeAtlasReferences;
+
+    public static Texture2D AcquireSmokeAtlas()
+    {
+        if (sharedSmokeAtlas == null)
+            sharedSmokeAtlas = CreateSmokeAtlas();
+        sharedSmokeAtlasReferences++;
+        return sharedSmokeAtlas;
+    }
+
+    public static void ReleaseSmokeAtlas(Texture2D atlas)
+    {
+        if (atlas == null || atlas != sharedSmokeAtlas || sharedSmokeAtlasReferences <= 0)
+            return;
+        sharedSmokeAtlasReferences--;
+        if (sharedSmokeAtlasReferences != 0)
+            return;
+        UnityEngine.Object.Destroy(sharedSmokeAtlas);
+        sharedSmokeAtlas = null;
+    }
+
+    public static void ConfigureSmokeAtlas(ParticleSystem system)
+    {
+        if (system == null)
+            return;
+        ParticleSystem.TextureSheetAnimationModule textureSheet = system.textureSheetAnimation;
+        textureSheet.enabled = true;
+        textureSheet.numTilesX = 2;
+        textureSheet.numTilesY = 2;
+        textureSheet.rowMode = ParticleSystemAnimationRowMode.Random;
+        textureSheet.startFrame = new ParticleSystem.MinMaxCurve(0f, 1f);
+        textureSheet.timeMode = ParticleSystemAnimationTimeMode.FPS;
+        textureSheet.fps = 0f;
+        ParticleSystemRenderer renderer = system.GetComponent<ParticleSystemRenderer>();
+        if (renderer != null)
+            renderer.flip = new Vector2(Random.value < 0.5f ? -1f : 1f, Random.value < 0.5f ? -1f : 1f);
+    }
+
+    private static Texture2D CreateSmokeAtlas()
+    {
+        const int atlasSize = 128;
+        const int tileSize = 64;
+        const int transparentBorder = 2;
+        Texture2D texture = new Texture2D(atlasSize, atlasSize, TextureFormat.RGBA32, true, true)
+        {
+            name = "SharedSoftSmokeAtlas2x2",
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear,
+            anisoLevel = 1
+        };
+        Color[] pixels = new Color[atlasSize * atlasSize];
+        for (int y = 0; y < atlasSize; y++)
+        {
+            int tileY = y / tileSize;
+            int localY = y % tileSize;
+            for (int x = 0; x < atlasSize; x++)
+            {
+                int tileX = x / tileSize;
+                int localX = x % tileSize;
+                int index = y * atlasSize + x;
+                if (localX < transparentBorder || localX >= tileSize - transparentBorder
+                    || localY < transparentBorder || localY >= tileSize - transparentBorder)
+                {
+                    pixels[index] = new Color(1f, 1f, 1f, 0f);
+                    continue;
+                }
+
+                float nx = (localX + 0.5f) / tileSize * 2f - 1f;
+                float ny = (localY + 0.5f) / tileSize * 2f - 1f;
+                float radius = Mathf.Sqrt(nx * nx + ny * ny);
+                float angle = Mathf.Atan2(ny, nx);
+                float phase = (tileX + tileY * 2) * 1.37f;
+                float irregularRadius = 0.77f
+                    + Mathf.Sin(angle * 3f + phase) * 0.055f
+                    + Mathf.Sin(angle * 5f - phase * 0.7f) * 0.035f;
+                float mask = Mathf.Clamp01(1f - radius / irregularRadius);
+                float softMask = mask * mask * (3f - 2f * mask);
+                float wisps = 0.88f
+                    + Mathf.Sin(nx * 5.4f + ny * 2.2f + phase) * 0.075f
+                    + Mathf.Sin(ny * 7.1f - nx * 1.6f - phase) * 0.045f;
+                pixels[index] = new Color(1f, 1f, 1f, softMask * Mathf.Clamp01(wisps));
+            }
+        }
+        texture.SetPixels(pixels);
+        texture.Apply(true, true);
+        return texture;
+    }
+
+    private static bool SupportsSoftParticles()
+    {
+        if (!QualitySettings.softParticles)
+            return false;
+        switch (Application.platform)
+        {
+            case RuntimePlatform.WindowsEditor:
+            case RuntimePlatform.WindowsPlayer:
+            case RuntimePlatform.LinuxEditor:
+            case RuntimePlatform.LinuxPlayer:
+            case RuntimePlatform.OSXEditor:
+            case RuntimePlatform.OSXPlayer:
+                return true;
+            default:
+                return false;
+        }
+    }
+
     public static Material CreateLit(string name, Color color, float smoothness, float metallic = 0f)
     {
         Material template = Resources.Load<Material>("Effects/URPLit");
@@ -104,10 +211,12 @@ public static class RaceMaterialFactory
         material.SetColor("_BaseColor", color);
         if (texture != null) material.SetTexture("_BaseMap", texture);
         MakeTransparent(material, color);
-        material.SetFloat("_SoftParticlesEnabled", 1f);
+        bool softParticles = SupportsSoftParticles();
+        material.SetFloat("_SoftParticlesEnabled", softParticles ? 1f : 0f);
         material.SetFloat("_SoftParticlesNearFadeDistance", 0.1f);
         material.SetFloat("_SoftParticlesFarFadeDistance", 1.5f);
-        material.EnableKeyword("_SOFTPARTICLES_ON");
+        if (softParticles) material.EnableKeyword("_SOFTPARTICLES_ON");
+        else material.DisableKeyword("_SOFTPARTICLES_ON");
         return material;
     }
 

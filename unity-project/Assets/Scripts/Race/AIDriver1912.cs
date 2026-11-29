@@ -196,9 +196,13 @@ public class AIDriver1912 : MonoBehaviour
         rolloverTimer = stableRollover ? rolloverTimer + dt : Mathf.Max(0f, rolloverTimer - dt * 2f);
 
         bool waitingForTraffic = traffic.obstacle != null && traffic.obstacle.PlanarSpeedMps > 0.4f && nearestDistance < track.track.roadWidth * 0.72f;
+        bool waitingForCheckpointFrame = checkpointFrame.detected && checkpointFrame.brake > 0f;
+        bool waitingForForwardObstacle = waitingForTraffic || waitingForCheckpointFrame;
+        if (waitingForForwardObstacle)
+            progressStallTimer = 0f;
         bool offRoadStuck = nearestDistance > track.track.roadWidth * 0.72f && chassisNearGround && planarSpeed < 0.9f;
-        bool blockedStuck = !waitingForTraffic && progressStallTimer > 1.8f && traffic.blocked && chassisNearGround && planarSpeed < 0.7f;
-        bool stalledStuck = !waitingForTraffic && !IsStartProtected() && progressStallTimer > 2.8f && chassisNearGround && planarSpeed < 0.7f;
+        bool blockedStuck = !waitingForForwardObstacle && progressStallTimer > 1.8f && traffic.blocked && chassisNearGround && planarSpeed < 0.7f;
+        bool stalledStuck = !waitingForForwardObstacle && !traffic.blocked && !IsStartProtected() && progressStallTimer > 2.8f && chassisNearGround && planarSpeed < 0.7f;
         bool genuinelyStuck = offRoadStuck || blockedStuck || stalledStuck;
         stuckTimer = genuinelyStuck ? stuckTimer + dt : Mathf.Max(0f, stuckTimer - dt * 2f);
 
@@ -304,10 +308,11 @@ public class AIDriver1912 : MonoBehaviour
         float recoveryLane = Mathf.Clamp(laneTarget, -RoadLaneLimit(), RoadLaneLimit());
         Vector3 target = route.PointAt(targetProgress) + right * recoveryLane;
         float steer = ComputePurePursuitSteer(target);
+        CheckpointFrameInfo checkpointFrame = EvaluateCheckpointFrameAvoidance(forward, right, recoveryLane);
         float targetSpeed = Mathf.Lerp(8f, 18f, 1f - Mathf.Clamp01(forwardRecoveryTimer / 3f));
         if (vehicle.gear != 1)
             vehicle.ShiftTo(1);
-        ApplySpeedTarget(steer, targetSpeed, 0.65f, 0f, float.PositiveInfinity);
+        ApplySpeedTarget(steer, targetSpeed, 0.65f, checkpointFrame.brake, checkpointFrame.safeSpeedMps);
         if (continuousProgress - recoveryStartProgress > 4f / Mathf.Max(1f, route.Length))
         {
             forwardRecoveryTimer = 0f;

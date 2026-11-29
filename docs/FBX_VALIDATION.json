@@ -1,8 +1,8 @@
 {
-  "validated": "2026-11-28",
+  "validated": "2026-11-29",
   "blender": "5.2.1 LTS",
   "status": "passed",
-  "fbx_count": 150,
+  "fbx_count": 154,
   "errors": [],
   "records": [
     {
@@ -16,17 +16,17 @@
         "dimensions_m": [
           0.66,
           0.3813,
-          1.8344
+          1.8345
         ],
         "bounds_min_m": [
-          -0.3284,
+          -0.33,
           -0.25,
           0.01
         ],
         "bounds_max_m": [
-          0.3315,
+          0.33,
           0.1313,
-          1.8444
+          1.8445
         ]
       },
       "materials": 15,
@@ -56,19 +56,19 @@
         "polygons": 14828,
         "triangles": 28632,
         "dimensions_m": [
-          0.6288,
+          0.6289,
           0.395,
-          1.8273
+          1.827
         ],
         "bounds_min_m": [
-          -0.3132,
+          -0.3144,
           -0.21,
           0.018
         ],
         "bounds_max_m": [
-          0.3156,
+          0.3144,
           0.185,
-          1.8453
+          1.845
         ]
       },
       "materials": 9,
@@ -84,9 +84,6 @@
         "CHR_Lady_1912_Rig|CHR_Lady_1912_Rig_Drive",
         "CHR_Lady_1912_Rig|CHR_Lady_1912_Rig_Idle",
         "CHR_Lady_1912_Rig|CHR_Lady_1912_Rig_Walk",
-        "CHR_Lady_1912_Rig|CHR_Lady_1912_Rig|CHR_Lady_1912_Rig_Drive",
-        "CHR_Lady_1912_Rig|CHR_Lady_1912_Rig|CHR_Lady_1912_Rig_Idle",
-        "CHR_Lady_1912_Rig|CHR_Lady_1912_Rig|CHR_Lady_1912_Rig_Walk",
         "CHR_Lady_1912_Root|CHR_Lady_1912_Rig_Drive",
         "CHR_Lady_1912_Root|CHR_Lady_1912_Rig_Idle",
         "CHR_Lady_1912_Root|CHR_Lady_1912_Rig_Walk"
@@ -103,17 +100,17 @@
         "dimensions_m": [
           0.6435,
           0.35,
-          1.8121
+          1.812
         ],
         "bounds_min_m": [
-          -0.32,
+          -0.3218,
           -0.24,
           0.014
         ],
         "bounds_max_m": [
-          0.3235,
+          0.3218,
           0.11,
-          1.8261
+          1.826
         ]
       },
       "materials": 11,
@@ -129,9 +126,6 @@
         "CHR_Mechanic_1912_Rig|CHR_Mechanic_1912_Rig_Drive",
         "CHR_Mechanic_1912_Rig|CHR_Mechanic_1912_Rig_Idle",
         "CHR_Mechanic_1912_Rig|CHR_Mechanic_1912_Rig_Walk",
-        "CHR_Mechanic_1912_Rig|CHR_Mechanic_1912_Rig|CHR_Mechanic_1912_Rig_Drive",
-        "CHR_Mechanic_1912_Rig|CHR_Mechanic_1912_Rig|CHR_Mechanic_1912_Rig_Idle",
-        "CHR_Mechanic_1912_Rig|CHR_Mechanic_1912_Rig|CHR_Mechanic_1912_Rig_Walk",
         "CHR_Mechanic_1912_Root|CHR_Mechanic_1912_Rig_Drive",
         "CHR_Mechanic_1912_Root|CHR_Mechanic_1912_Rig_Idle",
         "CHR_Mechanic_1912_Root|CHR_Mechanic_1912_Rig_Walk"
@@ -2718,6 +2712,36 @@
       "actions": []
     },
     {
+      "file": "game_assets/prerace/PreRace_EngineCutaway.fbx",
+      "root": "PreRace_EngineCutaway",
+      "stats": {
+        "meshes": 78,
+        "vertices": 2008,
+        "polygons": 1776,
+        "triangles": 3624,
+        "dimensions_m": [
+          1.42,
+          1.835,
+          1.4234
+        ],
+        "bounds_min_m": [
+          -0.71,
+          -0.96,
+          -0.0
+        ],
+        "bounds_max_m": [
+          0.71,
+          0.875,
+          1.4234
+        ]
+      },
+      "materials": 8,
+      "missing_uv": [],
+      "invalid_values": [],
+      "armatures": [],
+      "actions": []
+    },
+    {
       "file": "game_assets/vehicles/Benz_1912_Prototype/Benz_1912_Racer_Concept_Collision.fbx",
       "root": "BENZ_1912_Racer_Concept_Collision_Root",
       "stats": {
@@ -2752,9 +2776,9 @@
       "root": "BENZ_1912_Racer_Concept_Root",
       "stats": {
         "meshes": 355,
-        "vertices": 34878,
-        "polygons": 33026,
-        "triangles": 68252,
+        "vertices": 34910,
+        "polygons": 33058,
+        "triangles": 68316,
         "dimensions_m": [
           1.67,
           4.857,
@@ -2782,9 +2806,9 @@
       "root": "BENZ_1912_Racer_Concept_Root",
       "stats": {
         "meshes": 44,
-        "vertices": 26563,
-        "polygons": 46964,
-        "triangles": 51622,
+        "vertices": 26595,
+        "polygons": 46996,
+        "triangles": 51686,
         "dimensions_m": [
           1.67,
           4.857,
@@ -2812,9 +2836,9 @@
       "root": "BENZ_1912_Racer_Concept_Root",
       "stats": {
         "meshes": 44,
-        "vertices": 19973,
-        "polygons": 37310,
-        "triangles": 38442,
+        "vertices": 20005,
+        "polygons": 37342,
+        "triangles": 38506,
         "dimensions_m": [
           1.67,
           4.857,
@@ -2842,9 +2866,9 @@
       "root": "BENZ_1912_Racer_Concept_Root",
       "stats": {
         "meshes": 44,
-        "vertices": 11533,
-        "polygons": 20426,
-        "triangles": 21558,
+        "vertices": 11565,
+        "polygons": 20458,
+        "triangles": 21622,
         "dimensions_m": [
           1.668,
           4.8563,
@@ -2901,10 +2925,10 @@
       "file": "game_assets/vehicles/Fiat_S76_1910/Fiat_S76_1910_Detailed.fbx",
       "root": "Fiat_S76_1910_Root",
       "stats": {
-        "meshes": 141,
-        "vertices": 16854,
-        "polygons": 15944,
-        "triangles": 33124,
+        "meshes": 143,
+        "vertices": 17072,
+        "polygons": 16166,
+        "triangles": 33552,
         "dimensions_m": [
           1.6499,
           4.65,
@@ -2931,10 +2955,10 @@
       "file": "game_assets/vehicles/Fiat_S76_1910/Fiat_S76_1910_LOD0.fbx",
       "root": "Fiat_S76_1910_Root",
       "stats": {
-        "meshes": 21,
-        "vertices": 12955,
-        "polygons": 22618,
-        "triangles": 25326,
+        "meshes": 23,
+        "vertices": 13173,
+        "polygons": 22840,
+        "triangles": 25754,
         "dimensions_m": [
           1.6499,
           4.65,
@@ -2961,10 +2985,10 @@
       "file": "game_assets/vehicles/Fiat_S76_1910/Fiat_S76_1910_LOD1.fbx",
       "root": "Fiat_S76_1910_Root",
       "stats": {
-        "meshes": 21,
-        "vertices": 9715,
-        "polygons": 18058,
-        "triangles": 18846,
+        "meshes": 23,
+        "vertices": 9882,
+        "polygons": 18274,
+        "triangles": 19172,
         "dimensions_m": [
           1.6499,
           4.6503,
@@ -2991,10 +3015,10 @@
       "file": "game_assets/vehicles/Fiat_S76_1910/Fiat_S76_1910_LOD2.fbx",
       "root": "Fiat_S76_1910_Root",
       "stats": {
-        "meshes": 21,
-        "vertices": 5482,
-        "polygons": 9589,
-        "triangles": 10377,
+        "meshes": 23,
+        "vertices": 5619,
+        "polygons": 9745,
+        "triangles": 10643,
         "dimensions_m": [
           1.6503,
           4.6503,
@@ -3051,10 +3075,10 @@
       "file": "game_assets/vehicles/Ford_ModelT_1912/Ford_ModelT_1912_Detailed.fbx",
       "root": "Ford_ModelT_1912_Root",
       "stats": {
-        "meshes": 126,
-        "vertices": 15194,
-        "polygons": 14456,
-        "triangles": 29856,
+        "meshes": 128,
+        "vertices": 15412,
+        "polygons": 14678,
+        "triangles": 30284,
         "dimensions_m": [
           1.68,
           3.555,
@@ -3081,10 +3105,10 @@
       "file": "game_assets/vehicles/Ford_ModelT_1912/Ford_ModelT_1912_LOD0.fbx",
       "root": "Ford_ModelT_1912_Root",
       "stats": {
-        "meshes": 25,
-        "vertices": 11776,
-        "polygons": 20286,
-        "triangles": 23020,
+        "meshes": 27,
+        "vertices": 11994,
+        "polygons": 20508,
+        "triangles": 23448,
         "dimensions_m": [
           1.68,
           3.555,
@@ -3111,10 +3135,10 @@
       "file": "game_assets/vehicles/Ford_ModelT_1912/Ford_ModelT_1912_LOD1.fbx",
       "root": "Ford_ModelT_1912_Root",
       "stats": {
-        "meshes": 25,
-        "vertices": 8596,
-        "polygons": 16366,
-        "triangles": 16660,
+        "meshes": 27,
+        "vertices": 8763,
+        "polygons": 16582,
+        "triangles": 16986,
         "dimensions_m": [
           1.68,
           3.555,
@@ -3141,10 +3165,10 @@
       "file": "game_assets/vehicles/Ford_ModelT_1912/Ford_ModelT_1912_LOD2.fbx",
       "root": "Ford_ModelT_1912_Root",
       "stats": {
-        "meshes": 25,
-        "vertices": 4755,
-        "polygons": 8679,
-        "triangles": 8973,
+        "meshes": 27,
+        "vertices": 4892,
+        "polygons": 8835,
+        "triangles": 9239,
         "dimensions_m": [
           1.68,
           3.7,
@@ -3201,10 +3225,10 @@
       "file": "game_assets/vehicles/Mercedes_37_90_1912/Mercedes_37_90_1912_Detailed.fbx",
       "root": "Mercedes_37_90_1912_Root",
       "stats": {
-        "meshes": 134,
-        "vertices": 16360,
-        "polygons": 15580,
-        "triangles": 32156,
+        "meshes": 136,
+        "vertices": 16578,
+        "polygons": 15802,
+        "triangles": 32584,
         "dimensions_m": [
           1.77,
           4.9912,
@@ -3231,10 +3255,10 @@
       "file": "game_assets/vehicles/Mercedes_37_90_1912/Mercedes_37_90_1912_LOD0.fbx",
       "root": "Mercedes_37_90_1912_Root",
       "stats": {
-        "meshes": 24,
-        "vertices": 12699,
-        "polygons": 21792,
-        "triangles": 24834,
+        "meshes": 26,
+        "vertices": 12917,
+        "polygons": 22014,
+        "triangles": 25262,
         "dimensions_m": [
           1.77,
           4.8356,
@@ -3261,10 +3285,10 @@
       "file": "game_assets/vehicles/Mercedes_37_90_1912/Mercedes_37_90_1912_LOD1.fbx",
       "root": "Mercedes_37_90_1912_Root",
       "stats": {
-        "meshes": 24,
-        "vertices": 9209,
-        "polygons": 17636,
-        "triangles": 17854,
+        "meshes": 26,
+        "vertices": 9376,
+        "polygons": 17852,
+        "triangles": 18180,
         "dimensions_m": [
           1.77,
           4.8356,
@@ -3291,10 +3315,10 @@
       "file": "game_assets/vehicles/Mercedes_37_90_1912/Mercedes_37_90_1912_LOD2.fbx",
       "root": "Mercedes_37_90_1912_Root",
       "stats": {
-        "meshes": 24,
-        "vertices": 5074,
-        "polygons": 9358,
-        "triangles": 9576,
+        "meshes": 26,
+        "vertices": 5211,
+        "polygons": 9514,
+        "triangles": 9842,
         "dimensions_m": [
           1.77,
           4.7435,
@@ -3352,9 +3376,9 @@
       "root": "RB_C24_55_Root",
       "stats": {
         "meshes": 553,
-        "vertices": 56928,
-        "polygons": 54663,
-        "triangles": 110160,
+        "vertices": 56960,
+        "polygons": 54695,
+        "triangles": 110224,
         "dimensions_m": [
           1.63,
           4.631,
@@ -3383,9 +3407,9 @@
       "root": "RB_C24_55_Root",
       "stats": {
         "meshes": 59,
-        "vertices": 43330,
-        "polygons": 76574,
-        "triangles": 82964,
+        "vertices": 43362,
+        "polygons": 76606,
+        "triangles": 83028,
         "dimensions_m": [
           1.63,
           4.631,
@@ -3414,9 +3438,9 @@
       "root": "RB_C24_55_Root",
       "stats": {
         "meshes": 59,
-        "vertices": 32625,
-        "polygons": 60318,
-        "triangles": 61554,
+        "vertices": 32657,
+        "polygons": 60350,
+        "triangles": 61618,
         "dimensions_m": [
           1.63,
           4.631,
@@ -3445,9 +3469,9 @@
       "root": "RB_C24_55_Root",
       "stats": {
         "meshes": 59,
-        "vertices": 18463,
-        "polygons": 32234,
-        "triangles": 33470,
+        "vertices": 18495,
+        "polygons": 32266,
+        "triangles": 33534,
         "dimensions_m": [
           1.63,
           4.6309,
@@ -3470,6 +3494,96 @@
       "armatures": [],
       "actions": [],
       "missing_required_nodes": []
+    },
+    {
+      "file": "game_assets/vehicles/WheelDesigns_1912/Wheel_SteelDisc_1912.fbx",
+      "root": "Wheel_SteelDisc_1912",
+      "stats": {
+        "meshes": 3,
+        "vertices": 3176,
+        "polygons": 2926,
+        "triangles": 6268,
+        "dimensions_m": [
+          0.2636,
+          1.3896,
+          1.3896
+        ],
+        "bounds_min_m": [
+          -0.0977,
+          -0.6948,
+          -0.6948
+        ],
+        "bounds_max_m": [
+          0.1659,
+          0.6948,
+          0.6948
+        ]
+      },
+      "materials": 3,
+      "missing_uv": [],
+      "invalid_values": [],
+      "armatures": [],
+      "actions": []
+    },
+    {
+      "file": "game_assets/vehicles/WheelDesigns_1912/Wheel_WireSpoke_1912.fbx",
+      "root": "Wheel_WireSpoke_1912",
+      "stats": {
+        "meshes": 2,
+        "vertices": 3992,
+        "polygons": 3796,
+        "triangles": 7840,
+        "dimensions_m": [
+          0.2943,
+          1.4032,
+          1.4032
+        ],
+        "bounds_min_m": [
+          -0.1193,
+          -0.7016,
+          -0.7016
+        ],
+        "bounds_max_m": [
+          0.175,
+          0.7016,
+          0.7016
+        ]
+      },
+      "materials": 2,
+      "missing_uv": [],
+      "invalid_values": [],
+      "armatures": [],
+      "actions": []
+    },
+    {
+      "file": "game_assets/vehicles/WheelDesigns_1912/Wheel_WoodenSport_1912.fbx",
+      "root": "Wheel_WoodenSport_1912",
+      "stats": {
+        "meshes": 3,
+        "vertices": 4328,
+        "polygons": 4220,
+        "triangles": 8576,
+        "dimensions_m": [
+          0.3182,
+          1.4214,
+          1.4214
+        ],
+        "bounds_min_m": [
+          -0.1273,
+          -0.7107,
+          -0.7107
+        ],
+        "bounds_max_m": [
+          0.1909,
+          0.7107,
+          0.7107
+        ]
+      },
+      "materials": 3,
+      "missing_uv": [],
+      "invalid_values": [],
+      "armatures": [],
+      "actions": []
     },
     {
       "file": "unity-project/Assets/Resources/Environment/ReleaseKit/Building_Log_Cabin_Detailed_01_LOD1.fbx",

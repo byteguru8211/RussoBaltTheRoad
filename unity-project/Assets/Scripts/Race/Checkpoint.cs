@@ -5,13 +5,6 @@ public class Checkpoint : MonoBehaviour
     public int index;
     public RaceManager raceManager;
 
-    private void Awake()
-    {
-        SphereCollider trigger = gameObject.AddComponent<SphereCollider>();
-        trigger.isTrigger = true;
-        trigger.radius = 8f;
-    }
-
     private void OnTriggerEnter(Collider other) => Report(other);
 
     private void OnTriggerStay(Collider other) => Report(other);

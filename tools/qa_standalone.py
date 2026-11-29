@@ -893,6 +893,12 @@ class StandaloneQA:
         if not boost_visual:
             add_warning(self.report, "N was sent with W, but the boost bar color did not provide visual confirmation")
 
+    def capture_pre_race_intro(self):
+        for index in range(4):
+            self.sleep(0.7)
+            self.capture(f"06_pre_race_intro_{index + 1}")
+        self.report["checks"].append({"name": "pre_race_intro_frames", "passed": True, "frames": 4})
+
     def capture_cameras(self):
         before_cockpit = self.grab()
         self.tap("C", VK_C)
@@ -940,6 +946,7 @@ class StandaloneQA:
 
         self.adjust_controls()
         self.click(PRE_RACE_START, "PreRace Start")
+        self.capture_pre_race_intro()
         self.wait_for("story", looks_like_story, 60, hint="PreRace always clears SkipRaceStory before loading the race.")
         self.capture("09_story")
         self.click(STORY_SKIP, "Story Skip")

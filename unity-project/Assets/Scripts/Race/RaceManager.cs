@@ -117,6 +117,8 @@ public class RaceManager : MonoBehaviour
         {
             Player = playerVehicle;
             Player.isPlayer = true;
+            Player.SetNitroInstalled(GameManager.Instance.HasNitro(vehicleId));
+            Player.ApplyWheelDesign(GameManager.Instance.GetEquippedWheel(vehicleId));
             Player.SetTransmissionMode(GameManager.Instance.Settings.automaticTransmission);
             // Leave the player alone in the protected rear row, using the exact same GridPose as the AI.
             PlayerGridSlot = aiCount + aiCount % 2;
@@ -135,6 +137,7 @@ public class RaceManager : MonoBehaviour
             if (vehicle == null)
                 continue;
             vehicle.isPlayer = false;
+            vehicle.SetNitroInstalled(false);
             vehicle.SetSurfaceGrip(TrackData.surfaceGrip);
             TrackBuilder.GridPose(i, out Vector3 position, out Quaternion rotation);
             vehicle.transform.SetPositionAndRotation(position, rotation);
