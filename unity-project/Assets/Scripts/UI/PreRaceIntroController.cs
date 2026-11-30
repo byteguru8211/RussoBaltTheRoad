@@ -315,7 +315,8 @@ public sealed class PreRaceIntroController : MonoBehaviour
         for (int i = 0; i < 4; i++)
         {
             float angle = crankAngle + pistonPhases[i];
-            float lateral = crankRadius * Mathf.Sin(angle);
+            // Unity's positive rotation about +Z maps rim-up to -X; match the visual crank exactly.
+            float lateral = -crankRadius * Mathf.Sin(angle);
             float lift = crankRadius * Mathf.Cos(angle);
             float projection = Mathf.Sqrt(Mathf.Max(0.00001f, rodLength * rodLength - lateral * lateral));
             Vector3 pin = new Vector3(crankCenter.x + lateral, crankCenter.y + lift, pistonRestPositions[i].z);

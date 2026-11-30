@@ -472,7 +472,16 @@ public class DriverRigController : MonoBehaviour
         SolveTwoBone(leftUpperArm, leftForearm, leftHand, leftHandPosition, leftPole);
         SolveTwoBone(rightUpperArm, rightForearm, rightHand, rightHandPosition, rightPole);
         Vector3 wheelCenter = steeringWheel != null ? steeringWheel.position : (leftHandPosition + rightHandPosition) * 0.5f;
-        if (IsFiniteVector(wheelCenter))
+        Transform rim = steeringWheelRim != null ? steeringWheelRim : null;
+        Vector3 gripDown = rim != null ? SafeNormalized(rim.up, Vector3.down) : Vector3.down;
+        if (rim != null)
+        {
+            // Follow the rim instead of aiming at its centre: the fingers curl over the wheel and the
+            // wrists stay on the outside, which reads as a natural period driving grip.
+            AimBone(leftHand, gripDown);
+            AimBone(rightHand, gripDown);
+        }
+        else if (IsFiniteVector(wheelCenter))
         {
             AimBone(leftHand, wheelCenter - leftHand.position);
             AimBone(rightHand, wheelCenter - rightHand.position);
@@ -495,16 +504,15 @@ public class DriverRigController : MonoBehaviour
             Vector3 toChest = chest != null ? chest.position - gripReference.position : transform.position - gripReference.position;
             if (IsFiniteVector(toChest) && Vector3.Dot(gripNormal, toChest) < 0f)
                 gripNormal = -gripNormal;
-            Vector3 gripRight = SafeNormalized(vehicle != null ? vehicle.transform.right : gripReference.right, transform.right);
+            // Use the rim's own axes so the hands travel with the wheel instead of staying pinned to the car.
+            Vector3 gripRight = SafeNormalized(gripReference.right, transform.right);
             gripRight -= gripNormal * Vector3.Dot(gripRight, gripNormal);
             gripRight = SafeNormalized(gripRight, transform.right);
-            if (vehicle != null && Vector3.Dot(gripRight, vehicle.transform.right) < 0f)
-                gripRight = -gripRight;
             Vector3 gripUp = SafeNormalized(gripReference.up, transform.up);
             if (generatedLeft)
-                leftTarget = gripReference.position + gripRight * leftGripLocal.x + gripUp * leftGripLocal.y + gripNormal * 0.06f;
+                leftTarget = gripReference.position + gripRight * leftGripLocal.x + gripUp * leftGripLocal.y + gripNormal * 0.035f;
             if (generatedRight)
-                rightTarget = gripReference.position + gripRight * rightGripLocal.x + gripUp * rightGripLocal.y + gripNormal * 0.06f;
+                rightTarget = gripReference.position + gripRight * rightGripLocal.x + gripUp * rightGripLocal.y + gripNormal * 0.035f;
         }
 
         // FBX imports can mirror the authored side names. Order generated targets by the actual shoulders.

@@ -124,7 +124,7 @@ MonoBehaviour:
   leftFootTarget: {fileID: 0}
   rightFootTarget: {fileID: 0}
   staticSeatedPose: 1
-  seatedClip: {fileID: 6485775451280033829, guid: 255f552ab376fb74b9730096981d55f0, type: 3}
+  seatedClip: {fileID: 110800004, guid: 255f552ab376fb74b9730096981d55f0, type: 3}
   leftGripLocal: {x: -0.18, y: 0, z: 0}
   rightGripLocal: {x: 0.18, y: 0, z: 0}
   leftElbowPoleLocal: {x: -0.85, y: -0.3, z: 0.2}

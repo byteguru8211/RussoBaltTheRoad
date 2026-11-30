@@ -180,12 +180,14 @@ def build_block(materials, root):
 def build_motion(materials, root):
     motion = assetlib.empty("EngineMotion", parent=root, coll=COLL)
     crank = assetlib.empty("Crank", (0.0, 0.0, CRANK_Z), motion, COLL, "CIRCLE")
-    cylinder("CrankShaft", (0.0, 0.0, 0.0), 0.043, 1.42, materials["steel"], crank, axis="X", vertices=12)
+    # The crankshaft runs along the engine (Blender Y), like the main journals of an inline four.
+    # It used to run across the car (X), so the long shaft and the throws whipped sideways as the crank turned.
+    cylinder("CrankShaft", (0.0, 0.0, 0.0), 0.043, 1.42, materials["steel"], crank, axis="Y", vertices=12)
     for index, (center_y, phase) in enumerate(zip(CYLINDER_Y, PISTON_PHASES), 1):
         radial_y = -CRANK_RADIUS * math.sin(phase)
         radial_z = CRANK_RADIUS * math.cos(phase)
         pin_location = (0.0, center_y + radial_y, radial_z)
-        cylinder(f"CrankPin_{index}", pin_location, 0.027, 0.20, materials["steel"], crank, axis="X", vertices=10)
+        cylinder(f"CrankPin_{index}", pin_location, 0.027, 0.20, materials["steel"], crank, axis="Y", vertices=10)
         web_location = (0.0, center_y + radial_y * 0.5, radial_z * 0.5)
         box(f"CrankWeb_{index}", web_location, (0.12, 0.065, CRANK_RADIUS + 0.09), materials["steel"], crank, 0.012, (phase, 0.0, 0.0))
         box(f"CrankCounterweight_{index}", (0.0, center_y - radial_y * 0.62, -radial_z * 0.62), (0.13, 0.15, 0.10), materials["black"], crank, 0.012, (phase, 0.0, 0.0))

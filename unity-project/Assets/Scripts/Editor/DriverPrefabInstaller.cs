@@ -11,6 +11,16 @@ public static class DriverPrefabInstaller
     [MenuItem("RussoBalt/Install Detailed Driver")]
     public static void InstallDetailedDriver()
     {
+        InstallDriver(null);
+    }
+
+    public static void InstallRussoBaltDriver()
+    {
+        InstallDriver("Assets/Resources/Vehicles/russo_balt_c24_55.prefab");
+    }
+
+    private static void InstallDriver(string onlyVehiclePath)
+    {
         AssetDatabase.Refresh();
         GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(DriverModelPath);
         if (model == null)
@@ -69,6 +79,8 @@ public static class DriverPrefabInstaller
 
         foreach (string path in vehicles)
         {
+            if (onlyVehiclePath != null && path != onlyVehiclePath)
+                continue;
             if (!File.Exists(path))
                 continue;
             GameObject root = PrefabUtility.LoadPrefabContents(path);

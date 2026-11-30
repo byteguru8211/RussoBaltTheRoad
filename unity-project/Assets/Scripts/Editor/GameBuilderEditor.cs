@@ -160,6 +160,15 @@ public static class GameBuilderEditor
         BuildVehicle("mercedes_37_90_1912", "Mercedes_37_90_1912", "Mercedes_37_90_1912", 1.55f, 3.45f, 0.46f, 1950f, 340f, 1.75f, 4.95f, 1.75f, replaceExisting);
     }
 
+    // Targeted rebuild used after a Blender pass on the hero car; it leaves the other four marques untouched.
+    public static void RebuildRussoBaltVehicle()
+    {
+        BuildVehicle("russo_balt_c24_55", "RussoBalt_C24_55", "RB", 1.365f, 3.20f, 0.44f, 1300f, 210f, 1.63f, 4.63f, 1.41f, true);
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("RussoBalt vehicle prefab rebuilt from the current Blender export");
+    }
+
     private static void BuildVehicle(string id, string fileName, string prefix, float trackWidth, float wheelbase, float radius, float mass, float torque, float width, float length, float height, bool replaceExisting)
     {
         string destination = $"Assets/Resources/Vehicles/{id}.prefab";

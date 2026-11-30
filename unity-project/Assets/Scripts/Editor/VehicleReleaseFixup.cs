@@ -10,6 +10,7 @@ public static class VehicleReleaseFixup
     {
         public Vector3 axis;
         public float rimPitch;
+        public float pivotTilt;
         public Vector3 chase;
         public Vector3 chaseLook;
         public Vector3 hood;
@@ -22,7 +23,7 @@ public static class VehicleReleaseFixup
 
     private static readonly Mount RussoBalt = new Mount
     {
-        axis = new Vector3(0f, 0.777f, 0.630f), rimPitch = -50.9f,
+        axis = new Vector3(0f, 0.777f, 0.630f), rimPitch = -50.9f, pivotTilt = 306.9f,
         chase = new Vector3(0f, 2.65f, -6.5f), chaseLook = new Vector3(0f, 0.95f, 2.1f),
         hood = new Vector3(0.31f, 1.58f, 0.62f), hoodLook = new Vector3(0.31f, 1.36f, 14f),
         cockpit = new Vector3(0.27f, 1.55f, 0.10f), cockpitLook = new Vector3(0.27f, 1.38f, 15f), orbit = 7.6f,
@@ -80,6 +81,16 @@ public static class VehicleReleaseFixup
         Debug.Log("Vehicle release fixes applied");
     }
 
+    public static void ApplyRussoBalt()
+    {
+        AnimationClip seatedClip = DriverPrefabInstaller.FindDriveClip(DriverPrefabInstaller.DriverModelPath);
+        ApplyDriverPrefab("Assets/Resources/Characters/Driver_1912.prefab", seatedClip);
+        ApplyVehicle("Assets/Resources/Vehicles/russo_balt_c24_55.prefab", RussoBalt, seatedClip);
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        Debug.Log("RussoBalt vehicle release fixes applied");
+    }
+
     private static void ApplyDriverPrefab(string path, AnimationClip seatedClip)
     {
         if (!File.Exists(path)) return;
@@ -121,14 +132,30 @@ public static class VehicleReleaseFixup
             {
                 if (steering.name.IndexOf("SteeringWheel_Pivot", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
                 if (primarySteering == null) primarySteering = steering;
+                if (mount.pivotTilt != 0f)
+                    steering.localRotation = Quaternion.Euler(mount.pivotTilt, 180f, 180f);
                 Transform rim = FindContains(steering, "Rim");
                 if (rim == null) rim = FindContains(steering, "SteeringWheel");
                 if (rim == null || rim == steering) continue;
-                Vector3 pivotEuler = steering.localEulerAngles;
-                pivotEuler.x = Mathf.DeltaAngle(rim.localEulerAngles.x, mount.rimPitch);
-                steering.localEulerAngles = pivotEuler;
+                // Keep the authored pivot tilt: the Blender wheel plane already matches the cockpit.
+                // Only the spin axis is release-critical, and it is derived from the rim below.
             }
-            if (primarySteering != null) controller.steeringWheelVisual = primarySteering;
+            if (primarySteering != null)
+            {
+                Transform rim = FindContains(primarySteering, "Rim");
+                if (rim != null)
+                {
+                    Vector3 localAxis = primarySteering.InverseTransformDirection(rim.forward);
+                    if (localAxis.sqrMagnitude > 0.0001f)
+                    {
+                        localAxis.Normalize();
+                        if (Vector3.Dot(localAxis, mount.axis) < 0f)
+                            localAxis = -localAxis;
+                        controller.steeringWheelAxis = localAxis;
+                    }
+                }
+                controller.steeringWheelVisual = primarySteering;
+            }
         }
 
         DriverRigController[] drivers = root.GetComponentsInChildren<DriverRigController>(true);
@@ -138,6 +165,7 @@ public static class VehicleReleaseFixup
             FitSteeringWheelToDriver(driver);
         }
         EnsureGearControl(root.transform, drivers.FirstOrDefault());
+        AimWheelMountedGearArm(drivers.FirstOrDefault());
 
         VehicleEffects1912 effects = root.GetComponent<VehicleEffects1912>();
         if (effects != null)
@@ -190,14 +218,22 @@ public static class VehicleReleaseFixup
 
     private static void FitSteeringWheelToDriver(DriverRigController driver)
     {
-        if (driver == null || driver.steeringWheel == null || driver.leftUpperArm == null || driver.rightUpperArm == null
-            || driver.leftForearm == null || driver.rightForearm == null || driver.leftHand == null || driver.rightHand == null)
+        if (driver == null)
             return;
         driver.Rebind();
+        if (driver == null || driver.steeringWheel == null || driver.leftUpperArm == null || driver.rightUpperArm == null
+            || driver.leftForearm == null || driver.rightForearm == null || driver.leftHand == null || driver.rightHand == null)
+        {
+            Debug.LogWarning($"Steering fit skipped for {(driver != null ? driver.name : "null driver")}: missing rig bindings");
+            return;
+        }
         for (int attempt = 0; attempt < 10; attempt++)
         {
             if (!driver.TryGetSteeringTargets(out Vector3 leftTarget, out Vector3 rightTarget))
+            {
+                Debug.LogWarning($"Steering fit skipped for {driver.name}: no steering targets");
                 break;
+            }
             float leftChain = Vector3.Distance(driver.leftUpperArm.position, driver.leftForearm.position)
                 + Vector3.Distance(driver.leftForearm.position, driver.leftHand.position);
             float rightChain = Vector3.Distance(driver.rightUpperArm.position, driver.rightForearm.position)
@@ -250,7 +286,16 @@ public static class VehicleReleaseFixup
             grip.transform.localRotation = Quaternion.identity;
         }
 
-        if (driver != null)
+        bool wheelMounted = false;
+        for (Transform ancestor = lever.parent; ancestor != null && ancestor != root; ancestor = ancestor.parent)
+        {
+            if (ancestor.name.IndexOf("SteeringWheel", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                wheelMounted = true;
+                break;
+            }
+        }
+        if (driver != null && !wheelMounted)
         {
             driver.Rebind();
             for (int attempt = 0; attempt < 4; attempt++)
@@ -270,6 +315,47 @@ public static class VehicleReleaseFixup
             }
             driver.Rebind();
         }
+    }
+
+    // A wheel-mounted shift stalk has to sit under the driver's right hand; the Blender part is
+    // modelled straight out of the clamp, so the release pass aims the arm at the palm.
+    private static void AimWheelMountedGearArm(DriverRigController driver)
+    {
+        if (driver == null)
+            return;
+        driver.Rebind();
+        Transform lever = driver.gearLever;
+        if (lever == null || driver.rightHand == null)
+            return;
+        Transform arm = FindContains(lever, "GearLever_Arm");
+        if (arm == null)
+            return;
+        bool wheelMounted = false;
+        for (Transform ancestor = lever.parent; ancestor != null; ancestor = ancestor.parent)
+        {
+            if (ancestor.name.IndexOf("SteeringWheel", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                wheelMounted = true;
+                break;
+            }
+        }
+        if (!wheelMounted)
+            return;
+        Transform knob = FindContains(arm, "GearKnob");
+        Vector3 rod = (knob != null ? knob.position : arm.position + arm.forward * 0.18f) - arm.position;
+        if (rod.sqrMagnitude < 0.0004f)
+            return;
+        Vector3 target = driver.rightHand.position + driver.rightHand.forward * 0.03f;
+        if (driver.steeringWheel != null)
+        {
+            Vector3 outward = driver.rightHand.position - driver.steeringWheel.position;
+            if (outward.sqrMagnitude > 0.0004f)
+                target += outward.normalized * 0.12f;
+        }
+        Vector3 direction = target - arm.position;
+        if (direction.sqrMagnitude < 0.0004f)
+            return;
+        arm.rotation = Quaternion.FromToRotation(rod.normalized, direction.normalized) * arm.rotation;
     }
 
     private static Transform FindWheel(Transform root, bool front, bool left, bool steer)

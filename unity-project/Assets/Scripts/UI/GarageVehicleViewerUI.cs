@@ -229,8 +229,8 @@ public class GarageVehicleViewerUI : MonoBehaviour
             if (!dragging) return;
             Vector2 delta = pointer.position - pointerPosition;
             pointerPosition = pointer.position;
-            yaw -= delta.x * 0.006f;
-            pitch = Mathf.Clamp(pitch + delta.y * 0.004f, 0.12f, 1.05f);
+            yaw += delta.x * 0.006f;
+            pitch = Mathf.Clamp(pitch - delta.y * 0.004f, 0.12f, 1.05f);
             nextRenderTime = 0f;
         });
         trigger.triggers.Add(drag);
@@ -243,7 +243,7 @@ public class GarageVehicleViewerUI : MonoBehaviour
         scroll.callback.AddListener(data =>
         {
             PointerEventData pointer = (PointerEventData)data;
-            distance = Mathf.Clamp(distance + pointer.scrollDelta.y * 0.008f, 5.4f, 10.5f);
+            distance = Mathf.Clamp(distance - pointer.scrollDelta.y * 0.008f, 5.4f, 10.5f);
             nextRenderTime = 0f;
         });
         trigger.triggers.Add(scroll);

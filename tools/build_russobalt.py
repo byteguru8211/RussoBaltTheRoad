@@ -158,7 +158,8 @@ def build_russobalt():
                 rivet(f"RB_Seat_Button_{side}_{xx}_{yy}", (xx, yy, 0.765), p["brass"], cockpit, cockpit_coll, 0.009)
     steering_pivot = empty("RB_SteeringWheel_Pivot", (-0.31, 0.30, 1.14), cockpit, cockpit_coll, "CIRCLE")
     steering_rotation = (math.radians(76), 0, 0)
-    torus("RB_SteeringWheel_Rim", (0, 0, 0), 0.185, 0.014, p["wood"], steering_pivot, cockpit_coll, "Z", 40, 10).rotation_euler = steering_rotation
+    steering_rim = torus("RB_SteeringWheel_Rim", (0, 0, 0), 0.185, 0.014, p["wood"], steering_pivot, cockpit_coll, "Z", 40, 10)
+    steering_rim.rotation_euler = steering_rotation
     for angle in (0, math.pi):
         end = (0.172 * math.cos(angle), 0.172 * math.sin(angle), 0)
         start = (0, 0, 0)
@@ -175,9 +176,23 @@ def build_russobalt():
         pedal_pivot = empty(f"RB_{code}_Pedal_Pivot", (x, 0.04, 0.59), cockpit, cockpit_coll)
         box(f"RB_{code}_Pedal", (0, -0.08, 0.04), (0.075, 0.18, 0.025), p["steel"], pedal_pivot, cockpit_coll, 0.008, (0.35, 0, 0))
         cylinder_between(f"RB_{code}_Pedal_Arm", (0, 0, 0), (0, 0.13, -0.03), 0.012, p["steel"], pedal_pivot, cockpit_coll, 10)
-    gear_pivot = empty("RB_GearLever_Pivot", (0.22, 0.64, 0.90), cockpit, cockpit_coll)
-    cylinder_between("RB_GearLever", (0, 0, 0), (0, 0.14, 0.24), 0.012, p["steel"], gear_pivot, cockpit_coll, 12)
-    sphere("RB_GearKnob", (0, 0.15, 0.25), (0.035, 0.035, 0.045), p["wood"], gear_pivot, cockpit_coll, 16, 8)
+    # Russo-Balt raced with a wheel-mounted gear lever. Build it on the rim's 2 o'clock spoke gap;
+    # the arm is aimed at the driver's right hand by the Unity release fixup.
+    rim_angle = math.radians(-120)
+    rim_base = (0.185 * math.cos(rim_angle), 0.185 * math.sin(rim_angle), 0.0)
+    gear_pivot = empty("RB_GearLever_Pivot", (rim_base[0], rim_base[1], 0.014), steering_rim, cockpit_coll)
+    tangent = (-math.sin(rim_angle), math.cos(rim_angle), 0.0)
+    cylinder_between(
+        "RB_GearLever_Clamp",
+        (rim_base[0] - tangent[0] * 0.038, rim_base[1] - tangent[1] * 0.038, 0.0),
+        (rim_base[0] + tangent[0] * 0.038, rim_base[1] + tangent[1] * 0.038, 0.0),
+        0.026, p["brass"], gear_pivot, cockpit_coll, 12)
+    box("RB_GearLever_Bracket", (0, 0, 0.034), (0.055, 0.058, 0.048), p["steel"], gear_pivot, cockpit_coll, 0.008)
+    # The arm is its own pivot so the rig can aim the stalk at the driver's right hand without moving the clamp.
+    gear_arm = empty("RB_GearLever_Arm", (0, 0, 0.03), gear_pivot, cockpit_coll)
+    cylinder_between("RB_GearLever", (0, 0, 0), (0, 0, 0.135), 0.011, p["steel"], gear_arm, cockpit_coll, 12)
+    cylinder("RB_GearLever_Ferrule", (0, 0, 0.124), 0.019, 0.018, p["brass_bright"], gear_arm, cockpit_coll, "Z", 14)
+    sphere("RB_GearKnob", (0, 0, 0.162), (0.033, 0.033, 0.042), p["wood"], gear_arm, cockpit_coll, 16, 8)
     cylinder_between("RB_HandBrake_Lever", (0.36, 0.40, 0.61), (0.36, 0.30, 0.92), 0.013, p["steel"], cockpit, cockpit_coll, 12)
     sphere("RB_HandBrake_Knob", (0.36, 0.30, 0.94), (0.028, 0.028, 0.035), p["wood"], cockpit, cockpit_coll, 16, 8)
     windshield_pivot = empty("RB_Windshield_Pivot", (0, -0.08, 1.00), cockpit, cockpit_coll)
@@ -247,7 +262,7 @@ def build_russobalt():
         "stats_detailed": detailed_stats,
         "exports": ["RussoBalt_C24_55_LOD0.fbx", "RussoBalt_C24_55_LOD1.fbx", "RussoBalt_C24_55_LOD2.fbx", "RussoBalt_C24_55_Detailed.fbx", "RussoBalt_C24_55_Collision.fbx"],
         "textures": "game_assets/textures/shared (CC0 procedural maps, packed into BLEND/FBX)",
-        "notes": "Road configuration uses a raised windshield, a horizontal two-spoke steering wheel and an external right-hand gear lever. Spare wheel is rear-mounted."
+        "notes": "Road configuration uses a raised windshield, a flat two-spoke steering wheel and a right-hand gear lever mounted on the 2 o'clock spoke gap. Spare wheel is rear-mounted."
     }
     (ASSET_DIR / "asset_metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
     print("RUSSOBALT_BUILD_OK", json.dumps({"detailed": detailed_stats, "optimized": stats}, ensure_ascii=False))

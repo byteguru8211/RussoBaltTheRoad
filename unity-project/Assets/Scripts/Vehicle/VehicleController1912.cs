@@ -51,6 +51,16 @@ public class VehicleController1912 : MonoBehaviour
     public float surfaceGrip = 1f;
     public bool isPlayer = true;
 
+    [Header("Race tuning")]
+    [Tooltip("Period cars keep their modest engine torque, but the race build adds a consistent multiplier so every car feels alive without changing the historical power hierarchy.")]
+    public float racePowerMultiplier = 1.45f;
+    public float raceRpmLimiter = 3000f;
+    public float raceShiftUpRpm = 2750f;
+    public float raceShiftDownRpm = 900f;
+    public float raceLaunchRpm = 1400f;
+    [Range(0.5f, 1f)]
+    public float raceDragMultiplier = 0.9f;
+
     [Header("Transmission")]
     public bool automaticTransmission = true;
     public float idleRpm = 650f;
@@ -161,21 +171,72 @@ public class VehicleController1912 : MonoBehaviour
         boostRechargeTimer = 0f;
         if (launchRpm <= 0f)
             launchRpm = 1200f;
+        ApplyPeriodRaceTune();
         if (torqueCurve == null || torqueCurve.length == 0)
         {
             // A broad, naturally aspirated period torque curve, followed by a soft rev limit.
+            float span = Mathf.Max(1f, rpmLimiter - idleRpm);
             torqueCurve = new AnimationCurve(
-                new Keyframe(0f, 0.7f),
-                new Keyframe(idleRpm, 0.76f),
-                new Keyframe(1200f, 0.96f),
-                new Keyframe(1700f, 1f),
-                new Keyframe(2100f, 0.88f),
+                new Keyframe(0f, 0.72f),
+                new Keyframe(idleRpm, 0.80f),
+                new Keyframe(idleRpm + span * 0.28f, 0.98f),
+                new Keyframe(idleRpm + span * 0.55f, 1f),
+                new Keyframe(idleRpm + span * 0.82f, 0.87f),
+                new Keyframe(rpmLimiter * 0.97f, 0.55f),
                 new Keyframe(rpmLimiter, 0f));
         }
         CanonicalizeWheelVisuals();
         if (steeringWheelVisual != null)
+        {
             steeringWheelRestRotation = steeringWheelVisual.localRotation;
+            ApplyRimSteeringAxis();
+        }
         ConfigureWheels();
+    }
+
+    private void ApplyPeriodRaceTune()
+    {
+        engineTorque *= Mathf.Max(1f, racePowerMultiplier);
+        rpmLimiter = Mathf.Max(rpmLimiter, raceRpmLimiter);
+        shiftUpRpm = Mathf.Clamp(Mathf.Max(shiftUpRpm, raceShiftUpRpm), idleRpm + 200f, rpmLimiter * 0.96f);
+        shiftDownRpm = Mathf.Clamp(Mathf.Max(shiftDownRpm, raceShiftDownRpm), idleRpm, shiftUpRpm - 200f);
+        launchRpm = Mathf.Clamp(Mathf.Max(launchRpm, raceLaunchRpm), idleRpm, rpmLimiter * 0.8f);
+        dragArea *= Mathf.Clamp(raceDragMultiplier, 0.5f, 1f);
+    }
+
+    private void ApplyRimSteeringAxis()
+    {
+        Transform rim = FindSteeringRim(steeringWheelVisual);
+        if (rim == null)
+            return;
+        Vector3 localAxis = steeringWheelVisual.InverseTransformDirection(rim.forward);
+        if (localAxis.sqrMagnitude < 0.0001f || !IsFiniteVector(localAxis))
+            return;
+        localAxis.Normalize();
+        // Keep the authored spin direction: the old axis is the reference hemisphere.
+        if (steeringWheelAxis.sqrMagnitude > 0.0001f && Vector3.Dot(localAxis, steeringWheelAxis) < 0f)
+            localAxis = -localAxis;
+        steeringWheelAxis = localAxis;
+    }
+
+    private static Transform FindSteeringRim(Transform pivot)
+    {
+        if (pivot == null)
+            return null;
+        foreach (Transform candidate in pivot.GetComponentsInChildren<Transform>(true))
+        {
+            if (candidate == pivot)
+                continue;
+            if (candidate.name.IndexOf("Rim", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                return candidate;
+        }
+        return null;
+    }
+
+    private static bool IsFiniteVector(Vector3 value)
+    {
+        return !float.IsNaN(value.x) && !float.IsNaN(value.y) && !float.IsNaN(value.z)
+            && !float.IsInfinity(value.x) && !float.IsInfinity(value.y) && !float.IsInfinity(value.z);
     }
 
     private void CanonicalizeWheelVisuals()
@@ -656,10 +717,26 @@ public class VehicleController1912 : MonoBehaviour
         }
         if (shiftCooldown > 0f)
             return;
+        // A period engine has very little torque at low revs. Under load or on a climb, holding a tall
+        // gear bogged the car down to walking pace. Kick down early instead of waiting for the idle floor.
+        if (gear > 1 && input.throttle > 0.35f)
+        {
+            float grade = Mathf.Max(0f, roadGrade);
+            float loadFloor = 1500f + Mathf.Clamp01(grade * 6f) * 750f;
+            if (coupledRpm < loadFloor)
+            {
+                float lowerGearRpm = idleRpm + wheelRpm * GearRatio(gear - 1) * finalDrive;
+                if (lowerGearRpm < rpmLimiter * 0.97f)
+                {
+                    ShiftGear(gear - 1, true);
+                    return;
+                }
+            }
+        }
         if (coupledRpm >= shiftUpRpm && gear < 4 && input.throttle > 0.05f)
         {
             float nextGearRpm = idleRpm + wheelRpm * GearRatio(gear + 1) * finalDrive;
-            float hillShiftFloor = idleRpm + 350f + Mathf.Max(0f, roadGrade) * 1800f;
+            float hillShiftFloor = idleRpm + 350f + Mathf.Max(0f, roadGrade) * 2200f;
             if (nextGearRpm >= hillShiftFloor)
                 ShiftGear(gear + 1, true);
         }
