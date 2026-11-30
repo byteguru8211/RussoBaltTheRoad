@@ -2,13 +2,13 @@
   "validated": "2026-11-24",
   "status": "passed",
   "counts": {
-    "fbx": 117,
-    "blend": 18,
-    "png": 95,
+    "fbx": 118,
+    "blend": 19,
+    "png": 112,
     "wav": 18,
-    "manifest_files": 373
+    "manifest_files": 413
   },
-  "total_bytes": 420208582,
+  "total_bytes": 465348404,
   "errors": [],
   "warnings": [],
   "wav_stats": {
@@ -882,6 +882,14 @@
     },
     {
       "ok": true,
+      "message": "FBX header: game_assets\\prerace\\PreRace_EngineCutaway.fbx"
+    },
+    {
+      "ok": true,
+      "message": "FBX non-empty: game_assets\\prerace\\PreRace_EngineCutaway.fbx"
+    },
+    {
+      "ok": true,
       "message": "FBX header: game_assets\\vehicles\\Benz_1912_Prototype\\Benz_1912_Racer_Concept_Collision.fbx"
     },
     {
@@ -1130,6 +1138,10 @@
     },
     {
       "ok": true,
+      "message": "BLEND header: game_assets\\prerace\\PreRace_EngineCutaway.blend"
+    },
+    {
+      "ok": true,
       "message": "BLEND header: game_assets\\tracks\\alps_pass\\alps_pass_layout.blend"
     },
     {
@@ -1354,6 +1366,10 @@
     },
     {
       "ok": true,
+      "message": "PNG resolution: previews\\PreRace_EngineCutaway_preview.png 1344x756"
+    },
+    {
+      "ok": true,
       "message": "PNG resolution: previews\\QA_v080_Baseline_MainMenu.png 2560x1440"
     },
     {
@@ -1494,11 +1510,63 @@
     },
     {
       "ok": true,
-      "message": "PNG resolution: previews\\QA_v090_Garage_3D.png 2560x1440"
+      "message": "PNG resolution: previews\\QA_v090_Driver_Cockpit_Gear2.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v090_Driver_Rear_Arms.png 1280x720"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v090_Driver_Rear_Arms_Close.png 1280x720"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v090_Effects_Rain_Exhaust_Debris.png 2560x1440"
     },
     {
       "ok": true,
       "message": "PNG resolution: previews\\QA_v090_Garage_3D_fixed.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v090_Garage_Upgrades.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v090_MainMenu_Fullscreen.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v090_PreRace_Intro_Approach_3D.png 1280x720"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v090_PreRace_Intro_Cutaway_3D.png 1280x720"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v090_PreRace_Intro_Rev_3D.png 1280x720"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v090_Weather_Night_Fog.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v090_Weather_Rain_Day.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v091_Garage_Fiat_Model.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v091_Garage_Ford_Model.png 2560x1440"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\QA_v091_Garage_Mercedes_Model.png 2560x1440"
     },
     {
       "ok": true,
@@ -1522,7 +1590,19 @@
     },
     {
       "ok": true,
+      "message": "PNG resolution: previews\\russobalt_blender_before.png 840x540"
+    },
+    {
+      "ok": true,
       "message": "PNG resolution: previews\\RussoBalt_C24_55_preview.png 1400x900"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\russobalt_cockpit_after.png 1050x675"
+    },
+    {
+      "ok": true,
+      "message": "PNG resolution: previews\\russobalt_cockpit_before.png 1050x675"
     },
     {
       "ok": true,

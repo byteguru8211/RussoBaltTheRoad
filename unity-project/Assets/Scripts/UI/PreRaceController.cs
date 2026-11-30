@@ -438,8 +438,8 @@ public class PreRaceController : MonoBehaviour
             if (!dragging || phase != Phase.Selecting) return;
             Vector2 delta = pointer.position - pointerPosition;
             pointerPosition = pointer.position;
-            yaw = Mathf.Clamp(yaw - delta.x * 0.006f, -1.2f, 1.2f);
-            cameraHeight = Mathf.Clamp(cameraHeight + delta.y * 0.008f, 1.45f, 4.6f);
+            yaw = Mathf.Clamp(yaw + delta.x * 0.006f, -1.2f, 1.2f);
+            cameraHeight = Mathf.Clamp(cameraHeight - delta.y * 0.008f, 1.45f, 4.6f);
             UpdateShowroomCamera(0.016f);
         });
         trigger.triggers.Add(drag);
@@ -451,7 +451,7 @@ public class PreRaceController : MonoBehaviour
         {
             if (phase != Phase.Selecting) return;
             PointerEventData pointer = (PointerEventData)data;
-            cameraDistance = Mathf.Clamp(cameraDistance + pointer.scrollDelta.y * 0.008f, 5.3f, 10.5f);
+            cameraDistance = Mathf.Clamp(cameraDistance - pointer.scrollDelta.y * 0.008f, 5.3f, 10.5f);
             UpdateShowroomCamera(0.016f);
         });
         trigger.triggers.Add(scroll);

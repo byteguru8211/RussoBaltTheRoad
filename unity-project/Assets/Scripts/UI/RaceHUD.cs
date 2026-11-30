@@ -33,6 +33,7 @@ public class RaceHUD : MonoBehaviour
     private Image tempBar;
     private Image damageBar;
     private Image boostBar;
+    private Button repairButton;
     private HUDGaugeUI speedGauge;
     private HUDGaugeUI rpmGauge;
     private TrackMapUI minimap;
@@ -76,7 +77,7 @@ public class RaceHUD : MonoBehaviour
         BuildVehicleStatus();
         BuildInstruments();
 
-        UIUtils.Button(canvas.transform, "Repair", "Ремонт · 50", new Vector2(0.45f, 0.055f), new Vector2(0.58f, 0.105f), Vector2.zero, Vector2.zero, () => race.PlayerRepair(), 16);
+        repairButton = UIUtils.Button(canvas.transform, "Repair", "Ремонт · 50", new Vector2(0.45f, 0.055f), new Vector2(0.58f, 0.105f), Vector2.zero, Vector2.zero, () => race.PlayerRepair(), 16);
         controlsText = UIUtils.Text(canvas.transform, "Controls", "W/S · газ/тормоз   A/D · руль   SHIFT · сцепление   1–4 / R · передачи\nSPACE · ручник   N/X · усиление   BACKSPACE · вернуть   C · камера   ESC · пауза   ·   ГЕЙМПАД: RT/LT, СТИКИ, Y/B/X", 11, UITheme.Muted, TextAnchor.MiddleCenter, new Vector2(0.25f, 0.003f), new Vector2(0.65f, 0.035f), Vector2.zero, Vector2.zero);
         countdownText = UIUtils.Text(canvas.transform, "Countdown", "", 90, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.30f, 0.38f), new Vector2(0.70f, 0.62f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
         Outline countdownOutline = countdownText.gameObject.AddComponent<Outline>();

@@ -1,0 +1,218 @@
+{
+  "version": "0.9.1",
+  "executable": "D:\\programming\\RussoBaltTheRoad\\Builds\\RussoBaltTheRoad.exe",
+  "peers": [
+    {
+      "name": "host",
+      "pid": 5348,
+      "log": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_final_network\\host.log",
+      "inputs": [
+        {
+          "type": "click",
+          "label": "Host network menu",
+          "point": [
+            0.215,
+            0.255
+          ]
+        },
+        {
+          "type": "click",
+          "label": "Create game",
+          "point": [
+            0.26,
+            0.515
+          ]
+        },
+        {
+          "type": "click",
+          "label": "Cycle track",
+          "point": [
+            0.24,
+            0.68
+          ]
+        },
+        {
+          "type": "click",
+          "label": "Cycle laps",
+          "point": [
+            0.545,
+            0.68
+          ]
+        },
+        {
+          "type": "click",
+          "label": "Cycle weather",
+          "point": [
+            0.805,
+            0.68
+          ]
+        },
+        {
+          "type": "click",
+          "label": "Defocus host name field",
+          "point": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "type": "click",
+          "label": "Host ready",
+          "point": [
+            0.249,
+            0.135
+          ]
+        },
+        {
+          "type": "click",
+          "label": "Start race",
+          "point": [
+            0.47,
+            0.135
+          ]
+        }
+      ],
+      "screenshots": [
+        {
+          "stage": "01_host_main_menu",
+          "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_final_network\\01_host_main_menu.png"
+        },
+        {
+          "stage": "03_host_lobby",
+          "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_final_network\\03_host_lobby.png"
+        },
+        {
+          "stage": "05_host_configured_lobby",
+          "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_final_network\\05_host_configured_lobby.png"
+        },
+        {
+          "stage": "07_host_race_start",
+          "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_final_network\\07_host_race_start.png"
+        },
+        {
+          "stage": "09_host_after_client_throttle",
+          "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_final_network\\09_host_after_client_throttle.png"
+        }
+      ]
+    },
+    {
+      "name": "client",
+      "pid": 20420,
+      "log": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_final_network\\client.log",
+      "inputs": [
+        {
+          "type": "click",
+          "label": "Client network menu",
+          "point": [
+            0.215,
+            0.255
+          ]
+        },
+        {
+          "type": "click",
+          "label": "Connect to host",
+          "point": [
+            0.725,
+            0.515
+          ]
+        },
+        {
+          "type": "click",
+          "label": "Defocus client name field",
+          "point": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "type": "click",
+          "label": "Client ready",
+          "point": [
+            0.249,
+            0.135
+          ]
+        },
+        {
+          "type": "key_down",
+          "key": 87
+        },
+        {
+          "type": "key_up",
+          "key": 87
+        }
+      ],
+      "screenshots": [
+        {
+          "stage": "02_client_main_menu",
+          "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_final_network\\02_client_main_menu.png"
+        },
+        {
+          "stage": "04_client_lobby",
+          "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_final_network\\04_client_lobby.png"
+        },
+        {
+          "stage": "06_client_configured_lobby",
+          "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_final_network\\06_client_configured_lobby.png"
+        },
+        {
+          "stage": "08_client_race_start",
+          "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_final_network\\08_client_race_start.png"
+        },
+        {
+          "stage": "10_client_after_throttle",
+          "path": "D:\\programming\\RussoBaltTheRoad\\previews\\QA_final_network\\10_client_after_throttle.png"
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "host_connected_client_1": true,
+    "client_owner_role": true,
+    "client_local_throttle": true,
+    "client_server_throttle": true,
+    "host_proxy_role": true,
+    "host_received_throttle": true,
+    "client_moved": true,
+    "host_saw_client_moved": true,
+    "host_settings_logged": true,
+    "client_settings_logged": true,
+    "settings_match": true,
+    "host_changed_track": true,
+    "same_race_scene": true,
+    "network_race_scene": true,
+    "no_runtime_exceptions": true
+  },
+  "max_speed": {
+    "host_observed": 14.17,
+    "client_observed": 11.61
+  },
+  "lobby_settings": {
+    "host": [
+      "alps_pass",
+      "0",
+      "2",
+      "1"
+    ],
+    "client": [
+      "alps_pass",
+      "0",
+      "2",
+      "1"
+    ]
+  },
+  "race_scene": {
+    "host": [
+      "Race_Alps",
+      "alps_pass",
+      "True",
+      "2"
+    ],
+    "client": [
+      "Race_Alps",
+      "alps_pass",
+      "True",
+      "2"
+    ]
+  },
+  "passed": true
+}

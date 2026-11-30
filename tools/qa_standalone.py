@@ -170,6 +170,7 @@ class WindowsAPI:
     def __init__(self):
         self.user32 = ctypes.WinDLL("user32", use_last_error=True)
         self.gdi32 = ctypes.WinDLL("gdi32", use_last_error=True)
+        self.kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
         self._bind()
         self.dpi_aware = self._enable_dpi_awareness()
 
@@ -179,6 +180,8 @@ class WindowsAPI:
         u.EnumWindows.restype = ctypes.c_int
         u.GetWindowThreadProcessId.argtypes = [HWND, ctypes.POINTER(DWORD)]
         u.GetWindowThreadProcessId.restype = DWORD
+        u.AttachThreadInput.argtypes = [DWORD, DWORD, ctypes.c_int]
+        u.AttachThreadInput.restype = ctypes.c_int
         u.IsWindowVisible.argtypes = [HWND]
         u.IsWindowVisible.restype = ctypes.c_int
         u.GetWindowTextW.argtypes = [HWND, ctypes.c_wchar_p, ctypes.c_int]
@@ -197,6 +200,14 @@ class WindowsAPI:
         u.SetForegroundWindow.restype = ctypes.c_int
         u.AllowSetForegroundWindow.argtypes = [DWORD]
         u.AllowSetForegroundWindow.restype = ctypes.c_int
+        u.ShowWindow.argtypes = [HWND, ctypes.c_int]
+        u.ShowWindow.restype = ctypes.c_int
+        u.SetWindowPos.argtypes = [HWND, HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, UINT]
+        u.SetWindowPos.restype = ctypes.c_int
+        u.BringWindowToTop.argtypes = [HWND]
+        u.BringWindowToTop.restype = ctypes.c_int
+        u.SwitchToThisWindow.argtypes = [HWND, ctypes.c_int]
+        u.SwitchToThisWindow.restype = None
         u.MonitorFromWindow.argtypes = [HWND, DWORD]
         u.MonitorFromWindow.restype = HWND
         u.GetMonitorInfoW.argtypes = [HWND, ctypes.POINTER(MONITORINFOEXW)]
@@ -217,6 +228,10 @@ class WindowsAPI:
         u.SendInput.restype = UINT
         u.MapVirtualKeyW.argtypes = [UINT, UINT]
         u.MapVirtualKeyW.restype = UINT
+        u.PostMessageW.argtypes = [HWND, UINT, ctypes.c_size_t, LPARAM]
+        u.PostMessageW.restype = ctypes.c_int
+        u.keybd_event.argtypes = [ctypes.c_ubyte, ctypes.c_ubyte, ctypes.c_ulong, ctypes.c_size_t]
+        u.keybd_event.restype = None
         if hasattr(u, "GetDpiForWindow"):
             u.GetDpiForWindow.argtypes = [HWND]
             u.GetDpiForWindow.restype = UINT
@@ -241,6 +256,10 @@ class WindowsAPI:
         g.DeleteObject.restype = ctypes.c_int
         g.DeleteDC.argtypes = [HDC]
         g.DeleteDC.restype = ctypes.c_int
+
+        k = self.kernel32
+        k.GetCurrentThreadId.argtypes = []
+        k.GetCurrentThreadId.restype = DWORD
 
     def _enable_dpi_awareness(self):
         if hasattr(self.user32, "SetProcessDpiAwarenessContext"):

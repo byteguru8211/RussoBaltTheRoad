@@ -28,6 +28,7 @@ public class RaceManager : MonoBehaviour
             return networkMode && networkCars.Count > 0 ? networkCars.Count : AI.Count + 1;
         }
     }
+    public bool IsNetworkRace => networkMode;
     public int Reward { get; private set; }
     public bool PlayerFinished { get; private set; }
     public bool PlayerWon { get; private set; }
@@ -37,6 +38,7 @@ public class RaceManager : MonoBehaviour
     public int PlayerGridSlot { get; private set; } = -1;
 
     private bool networkMode;
+    private bool networkSessionEnded;
     private float playerContinuousProgress;
     private float lastPlayerTrackProgress = -1f;
     private double networkStartTime;
@@ -56,8 +58,21 @@ public class RaceManager : MonoBehaviour
     {
         Instance = this;
         EnsureServices();
-        if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening && LobbyManager.Instance != null)
+        NetworkManager networkManager = NetworkManager.Singleton;
+        networkMode = networkManager != null && networkManager.IsListening;
+        if (networkMode)
         {
+            if (LobbyManager.Instance == null)
+            {
+                const string message = "Сетевая гонка без LobbyManager; синхронный старт невозможен.";
+                Debug.LogError("[Race] " + message);
+                State = RaceState.Finished;
+                if (LanSessionController.Instance != null)
+                    LanSessionController.Instance.EndSessionForEveryone(message);
+                else
+                    networkManager.Shutdown();
+                return;
+            }
             GameManager.Instance.SelectedTrackId = LobbyManager.Instance.TrackId.Value.ToString();
             GameManager.Instance.SelectedRaceType = (RaceType)LobbyManager.Instance.RaceType.Value;
             GameManager.Instance.NetworkRaceLaps = LobbyManager.Instance.RaceLaps.Value;
@@ -80,13 +95,13 @@ public class RaceManager : MonoBehaviour
         TrackData = Resources.Load<TrackData>($"Tracks/{GameManager.Instance.SelectedTrackId}");
         if (TrackData == null)
             TrackData = Resources.Load<TrackData>("Tracks/winter_departure");
+        Debug.Log($"[Race] Scene={UnityEngine.SceneManagement.SceneManager.GetActiveScene().name} track={TrackData.id} network={networkMode} laps={GameManager.Instance.GetRaceLaps()}");
         GameObject trackRoot = new GameObject("Track");
         TrackBuilder = trackRoot.AddComponent<TrackBuilder>();
         TrackBuilder.Build(TrackData);
         foreach (Checkpoint checkpoint in TrackBuilder.GetComponentsInChildren<Checkpoint>())
             checkpoint.raceManager = this;
         GameManager.Instance.Profile.racesStarted++;
-        networkMode = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
         if (networkMode)
             StartCoroutine(SetupNetworkRace());
         else
@@ -182,7 +197,9 @@ public class RaceManager : MonoBehaviour
     private IEnumerator SetupNetworkRace()
     {
         // Do not start a countdown while any peer's car is still spawning or loading.
-        while (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening)
+        float setupDeadline = Time.realtimeSinceStartup + 30f;
+        while (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening
+            && !networkSessionEnded && !(LanSessionController.Instance != null && LanSessionController.Instance.IsSessionEnding))
         {
             networkCars.Clear();
             networkCars.AddRange(UnityEngine.Object.FindObjectsByType<NetworkPlayerCar>());
@@ -190,11 +207,23 @@ public class RaceManager : MonoBehaviour
             bool allReady = expected > 0 && networkCars.Count >= expected;
             foreach (NetworkPlayerCar car in networkCars)
                 if (!car.IsSpawned || car.vehicle == null) allReady = false;
+            if (!NetworkManager.Singleton.IsServer)
+            {
+                NetworkPlayerCar waitingCar = networkCars.Find(car => car.IsOwner);
+                if (waitingCar == null || !waitingCar.IsSpawned || waitingCar.vehicle == null || waitingCar.GridSlot.Value < 0)
+                    allReady = false;
+            }
             if (allReady)
                 break;
+            if (Time.realtimeSinceStartup >= setupDeadline && NetworkManager.Singleton.IsServer)
+            {
+                LanSessionController.Instance?.EndSessionForEveryone("Не все игроки загрузили трассу. Сетевая гонка остановлена.");
+                yield break;
+            }
             yield return null;
         }
-        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening)
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening || networkSessionEnded
+            || (LanSessionController.Instance != null && LanSessionController.Instance.IsSessionEnding))
             yield break;
 
         networkCars.Sort((a, b) => a.OwnerClientId.CompareTo(b.OwnerClientId));
@@ -206,6 +235,7 @@ public class RaceManager : MonoBehaviour
                     networkCars[i].vehicle.SetSurfaceGrip(TrackData.surfaceGrip);
                 networkCars[i].PlaceOnGrid(i);
             }
+            LobbyManager.Instance.ServerMarkRaceReady(0);
         }
         NetworkPlayerCar localCar = networkCars.Find(car => car.IsOwner);
         Player = localCar?.vehicle;
@@ -213,13 +243,15 @@ public class RaceManager : MonoBehaviour
         {
             PlayerGridSlot = localCar.GridSlot.Value;
             if (PlayerGridSlot >= 0)
-                PlayerLaneOffset = LaneOffsetFromGridPose(PlayerGridSlot, Player.transform.position);
+                PlayerLaneOffset = LaneOffsetFromGridPose(PlayerGridSlot, localCar.transform.position);
         }
         BeginAfterSetup();
     }
 
     private void BeginAfterSetup()
     {
+        if (networkSessionEnded || (LanSessionController.Instance != null && LanSessionController.Instance.IsSessionEnding))
+            return;
         // Checkpoint 0 contains the grid; the next required trigger is checkpoint 1.
         CheckpointIndex = 1;
         CompletedLaps = 0;
@@ -281,19 +313,24 @@ public class RaceManager : MonoBehaviour
         HUD?.SetCountdown("Ожидание игроков");
         if (LobbyManager.Instance == null)
         {
-            Debug.LogError("[Race] Сетевая гонка без LobbyManager; синхронный старт невозможен.");
+            const string message = "Сетевая гонка без LobbyManager; синхронный старт невозможен.";
+            Debug.LogError("[Race] " + message);
+            LanSessionController.Instance?.EndSessionForEveryone(message);
             return;
         }
-        // Every peer acknowledges after its track and all local car objects are ready.
-        if (NetworkManager.Singleton.IsServer)
-            LobbyManager.Instance.ServerMarkRaceReady(0);
-        else
-            LobbyManager.Instance.MarkRaceReadyServerRpc();
+        // Clients acknowledge only after the server has placed their car on the grid.
+        if (!NetworkManager.Singleton.IsServer)
+            LobbyManager.Instance.MarkRaceReadyServerRpc(LobbyManager.Instance.RaceSessionNonce.Value);
     }
 
     private void UpdateNetworkCountdown()
     {
-        if (LobbyManager.Instance == null || NetworkManager.Singleton == null)
+        if (LobbyManager.Instance == null)
+        {
+            LanSessionController.Instance?.EndSessionForEveryone("Синхронизация лобби потеряна. Сетевая гонка остановлена.");
+            return;
+        }
+        if (NetworkManager.Singleton == null)
             return;
         double startTime = LobbyManager.Instance.RaceStartServerTime.Value;
         if (startTime <= 0d)
@@ -452,6 +489,8 @@ public class RaceManager : MonoBehaviour
 
     private void Update()
     {
+        if (networkSessionEnded)
+            return;
         if (Player != null && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && Time.timeScale > 0f && State != RaceState.Finished)
         {
             Pause();
@@ -472,11 +511,24 @@ public class RaceManager : MonoBehaviour
         if (networkMode)
         {
             PruneNetworkCars();
-            if (LobbyManager.Instance == null || NetworkManager.Singleton == null)
+            if (LobbyManager.Instance == null)
+            {
+                LanSessionController.Instance?.EndSessionForEveryone("Синхронизация лобби потеряна. Сетевая гонка остановлена.");
                 return;
+            }
+            if (NetworkManager.Singleton == null)
+                return;
+            double serverNow = NetworkManager.Singleton.ServerTime.Time;
             if (!finishPending)
-                Elapsed = Mathf.Max(0f, (float)(NetworkManager.Singleton.ServerTime.Time - LobbyManager.Instance.RaceStartServerTime.Value));
+                Elapsed = Mathf.Max(0f, (float)(serverNow - LobbyManager.Instance.RaceStartServerTime.Value));
             UpdateNetworkGridRelease();
+            if (NetworkManager.Singleton.IsServer
+                && serverNow - LobbyManager.Instance.RaceStartServerTime.Value >= GameManager.Instance.GetRaceTimeLimit(TrackData))
+            {
+                foreach (NetworkPlayerCar car in networkCars)
+                    if (car.FinishOrder.Value <= 0)
+                        car.MarkServerDnf();
+            }
             NetworkPlayerCar localCar = networkCars.Find(car => car.IsOwner);
             if (localCar != null)
             {
@@ -484,6 +536,11 @@ public class RaceManager : MonoBehaviour
                 CompletedLaps = localCar.CompletedLaps.Value;
                 playerContinuousProgress = localCar.RaceProgress.Value;
                 UpdateNetworkPlayerInput();
+                if (localCar.DidNotFinish.Value && !PlayerFinished)
+                {
+                    FinishRace(false);
+                    return;
+                }
                 if (localCar.FinishOrder.Value > 0 && !PlayerFinished)
                     BeginFinishSettle(true);
                 if (finishPending && localCar.FinishSettled.Value)
@@ -501,7 +558,7 @@ public class RaceManager : MonoBehaviour
         }
         UpdatePosition();
         UpdateRoadbook();
-        if (Player != null && Elapsed >= GameManager.Instance.GetRaceTimeLimit(TrackData) && !PlayerFinished)
+        if (!networkMode && Player != null && Elapsed >= GameManager.Instance.GetRaceTimeLimit(TrackData) && !PlayerFinished)
             FinishRace(false);
     }
 
@@ -727,6 +784,11 @@ public class RaceManager : MonoBehaviour
 
     public void PlayerRepair()
     {
+        if (networkMode)
+        {
+            HUD?.SetMessage("Ремонт недоступен в сетевой гонке", 2f);
+            return;
+        }
         if (Player == null || GameManager.Instance.Profile.credits < 50f)
         {
             HUD?.SetMessage("Недостаточно средств или ремонт уже не нужен", 2f);
@@ -734,25 +796,63 @@ public class RaceManager : MonoBehaviour
         }
         GameManager.Instance.Profile.credits -= 50f;
         GameManager.Instance.Profile.repairs++;
-        if (networkMode)
-        {
-            NetworkPlayerCar localCar = networkCars.Find(car => car.IsOwner);
-            if (localCar != null)
-                localCar.RequestRepairServerRpc();
-        }
-        else
-        {
-            Player.Repair(45f);
-        }
+        Player.Repair(45f);
         GameManager.Instance.Save();
         HUD?.SetMessage("Машина отремонтирована", 2f);
     }
 
     public void Pause()
     {
-        if (State == RaceState.Finished)
+        if (networkSessionEnded || State == RaceState.Finished)
             return;
         PauseMenuUI.Show(this);
+    }
+
+    /// <summary>
+    /// Stops a failed network session without awarding results. NetworkManager remains
+    /// responsible for despawning stale objects; this method only stops local control
+    /// and authoritative simulation before the session UI returns to MainMenu.
+    /// </summary>
+    public void AbortNetworkRace(string reason)
+    {
+        if (networkSessionEnded)
+            return;
+        networkSessionEnded = true;
+        State = RaceState.Finished;
+        Time.timeScale = 1f;
+        StopAllCoroutines();
+        if (Player != null)
+        {
+            Player.SetInput(default);
+            VehicleInput1912 playerInput = Player.GetComponent<VehicleInput1912>();
+            if (playerInput != null) playerInput.enabled = false;
+        }
+        foreach (NetworkPlayerCar car in networkCars)
+        {
+            if (car == null) continue;
+            VehicleInput1912 carInput = car.GetComponent<VehicleInput1912>();
+            if (carInput != null) carInput.enabled = false;
+            car.vehicle?.SetInput(default);
+            if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer)
+                car.SetGridPhase(true);
+        }
+        releasedNetworkCars.Clear();
+        HUD?.SetMessage(string.IsNullOrWhiteSpace(reason) ? "Сетевое соединение потеряно." : reason, 10f);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+        networkSessionEnded = true;
+        if (Player != null)
+        {
+            Player.SetInput(default);
+            VehicleInput1912 playerInput = Player.GetComponent<VehicleInput1912>();
+            if (playerInput != null) playerInput.enabled = false;
+        }
+        networkCars.Clear();
+        releasedNetworkCars.Clear();
+        AI.Clear();
     }
 
     private void FinishRace(bool finished)
@@ -821,8 +921,9 @@ public class RaceManager : MonoBehaviour
     public void ReturnToMenu()
     {
         Time.timeScale = 1f;
-        if (LanSessionController.Instance != null && LanSessionController.Instance.Network != null && LanSessionController.Instance.Network.IsListening)
-            LanSessionController.Instance.ShutdownSession();
+        LanSessionController session = LanSessionController.Instance;
+        if (session != null && (session.Network.IsListening || session.IsSessionEnding))
+            session.ShutdownSession();
         else
             SceneManager.LoadScene("MainMenu");
     }

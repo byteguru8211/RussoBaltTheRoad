@@ -24,6 +24,7 @@ public static class GameBuilderEditor
         ConfigureUIImageImporters();
         BuildVehiclePrefabs();
         WheelPrefabInstaller.Install();
+        DriverPrefabInstaller.InstallDetailedDriver();
         BuildNetworkPrefabs();
         BuildEnvironmentPrefabs();
         BuildPreRacePrefab();
@@ -47,6 +48,7 @@ public static class GameBuilderEditor
         GameBuilderAssetUtility.ConfigureTextureImporters();
         BuildVehiclePrefabs(true);
         WheelPrefabInstaller.Install();
+        DriverPrefabInstaller.InstallDetailedDriver();
         BuildNetworkPrefabs(true);
         AssetDatabase.SaveAssets();
     }
@@ -59,6 +61,7 @@ public static class GameBuilderEditor
         GameBuilderAssetUtility.ConfigureTextureImporters();
         BuildVehiclePrefabs(true);
         WheelPrefabInstaller.Install();
+        DriverPrefabInstaller.InstallDetailedDriver();
         BuildNetworkPrefabs(true);
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
@@ -290,6 +293,10 @@ public static class GameBuilderEditor
             transform.SyncScaleX = false;
             transform.SyncScaleY = false;
             transform.SyncScaleZ = false;
+            ServerVehicleRigidbody networkRigidbody = instance.GetComponent<ServerVehicleRigidbody>();
+            if (networkRigidbody == null) networkRigidbody = instance.AddComponent<ServerVehicleRigidbody>();
+            networkRigidbody.UseRigidBodyForMotion = true;
+            networkRigidbody.AutoUpdateKinematicState = false;
             if (instance.GetComponent<NetworkPlayerCar>() == null) instance.AddComponent<NetworkPlayerCar>();
             PrefabUtility.SaveAsPrefabAsset(instance, networkPath);
             UnityEngine.Object.DestroyImmediate(instance);
@@ -525,7 +532,7 @@ public static class GameBuilderEditor
     {
         PlayerSettings.companyName = "RussoBalt The Road";
         PlayerSettings.productName = "RussoBalt The Road";
-        PlayerSettings.bundleVersion = "0.8.2";
+        PlayerSettings.bundleVersion = "0.9.1";
         PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone, "com.russobalt.theroad");
         List<EditorBuildSettingsScene> scenes = EditorBuildSettings.scenes != null ? EditorBuildSettings.scenes.ToList() : new List<EditorBuildSettingsScene>();
         HashSet<string> existingPaths = new HashSet<string>(scenes.Where(s => s.enabled).Select(s => s.path));

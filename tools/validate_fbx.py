@@ -40,7 +40,8 @@ def validate():
                     invalid_values.append(obj.name)
             armatures = [obj for obj in descendants(root) if obj.type == "ARMATURE"]
             actions = sorted(action.name for action in bpy.data.actions if action not in before_actions)
-            names = {obj.name for obj in descendants(root)}
+            names = {obj.name for obj in new_objects}
+            normalized_names = {name.replace("_OPT", "").replace("_LOD1", "").replace("_LOD2", "") for name in names}
             record = {
                 "file": path.relative_to(ROOT).as_posix(),
                 "root": root.name,
@@ -53,7 +54,7 @@ def validate():
             }
             if path.name.startswith("RussoBalt_C24_55") and "Collision" not in path.name:
                 required = {"RB_Wheel_FL_Steer", "RB_Wheel_FR_Steer", "RB_Wheel_FL_Spin", "RB_Wheel_FR_Spin", "RB_Wheel_RL_Spin", "RB_Wheel_RR_Spin", "RB_SteeringWheel_Pivot"}
-                record["missing_required_nodes"] = sorted(required - names)
+                record["missing_required_nodes"] = sorted(required - normalized_names)
                 if record["missing_required_nodes"]:
                     errors.append(f"Missing car nodes in {path.name}: {record['missing_required_nodes']}")
             if path.parent.name == "characters":

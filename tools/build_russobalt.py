@@ -159,7 +159,7 @@ def build_russobalt():
     steering_pivot = empty("RB_SteeringWheel_Pivot", (-0.31, 0.30, 1.14), cockpit, cockpit_coll, "CIRCLE")
     steering_rotation = (math.radians(76), 0, 0)
     torus("RB_SteeringWheel_Rim", (0, 0, 0), 0.185, 0.014, p["wood"], steering_pivot, cockpit_coll, "Z", 40, 10).rotation_euler = steering_rotation
-    for angle in (0, math.tau / 3, 2 * math.tau / 3):
+    for angle in (0, math.pi):
         end = (0.172 * math.cos(angle), 0.172 * math.sin(angle), 0)
         start = (0, 0, 0)
         a = Vector(start)
@@ -175,9 +175,9 @@ def build_russobalt():
         pedal_pivot = empty(f"RB_{code}_Pedal_Pivot", (x, 0.04, 0.59), cockpit, cockpit_coll)
         box(f"RB_{code}_Pedal", (0, -0.08, 0.04), (0.075, 0.18, 0.025), p["steel"], pedal_pivot, cockpit_coll, 0.008, (0.35, 0, 0))
         cylinder_between(f"RB_{code}_Pedal_Arm", (0, 0, 0), (0, 0.13, -0.03), 0.012, p["steel"], pedal_pivot, cockpit_coll, 10)
-    gear_pivot = empty("RB_GearLever_Pivot", (0.08, 0.50, 0.94), cockpit, cockpit_coll)
-    cylinder_between("RB_GearLever", (0, 0, 0), (0, 0.16, 0.25), 0.012, p["steel"], gear_pivot, cockpit_coll, 12)
-    sphere("RB_GearKnob", (0, 0.17, 0.26), (0.035, 0.035, 0.045), p["wood"], gear_pivot, cockpit_coll, 16, 8)
+    gear_pivot = empty("RB_GearLever_Pivot", (0.22, 0.64, 0.90), cockpit, cockpit_coll)
+    cylinder_between("RB_GearLever", (0, 0, 0), (0, 0.14, 0.24), 0.012, p["steel"], gear_pivot, cockpit_coll, 12)
+    sphere("RB_GearKnob", (0, 0.15, 0.25), (0.035, 0.035, 0.045), p["wood"], gear_pivot, cockpit_coll, 16, 8)
     cylinder_between("RB_HandBrake_Lever", (0.36, 0.40, 0.61), (0.36, 0.30, 0.92), 0.013, p["steel"], cockpit, cockpit_coll, 12)
     sphere("RB_HandBrake_Knob", (0.36, 0.30, 0.94), (0.028, 0.028, 0.035), p["wood"], cockpit, cockpit_coll, 16, 8)
     windshield_pivot = empty("RB_Windshield_Pivot", (0, -0.08, 1.00), cockpit, cockpit_coll)
@@ -186,8 +186,8 @@ def build_russobalt():
     cylinder_between("RB_Windshield_Top", (-0.41, 0, 0.39), (0.41, 0, 0.39), 0.012, p["brass"], windshield_pivot, cockpit_coll, 12)
     cylinder_between("RB_Windshield_Center", (0, 0, 0), (0, 0, 0.39), 0.009, p["brass"], windshield_pivot, cockpit_coll, 10)
     for side in (-1, 1):
-        box(f"RB_Windshield_Glass_{side}", (side * 0.205, 0, 0.20), (0.38, 0.006, 0.35), p["glass"], windshield_pivot, cockpit_coll, 0.008)
-    windshield_pivot.rotation_euler[0] = math.radians(82)
+        box(f"RB_Windshield_Glass_{side}", (side * 0.205, 0, 0.20), (0.38, 0.006, 0.35), p["windshield_glass"], windshield_pivot, cockpit_coll, 0.008)
+    windshield_pivot.rotation_euler[0] = math.radians(-14)
 
     box("RB_Toolbox", (0.43, 1.25, 0.72), (0.34, 0.55, 0.26), p["wood"], root, detail_coll, 0.025)
     for x in (0.285, 0.575):
@@ -247,7 +247,7 @@ def build_russobalt():
         "stats_detailed": detailed_stats,
         "exports": ["RussoBalt_C24_55_LOD0.fbx", "RussoBalt_C24_55_LOD1.fbx", "RussoBalt_C24_55_LOD2.fbx", "RussoBalt_C24_55_Detailed.fbx", "RussoBalt_C24_55_Collision.fbx"],
         "textures": "game_assets/textures/shared (CC0 procedural maps, packed into BLEND/FBX)",
-        "notes": "Windshield is folded for rally configuration; rotate RB_Windshield_Pivot to 0 radians for road configuration. Spare wheel is rear-mounted."
+        "notes": "Road configuration uses a raised windshield, a horizontal two-spoke steering wheel and an external right-hand gear lever. Spare wheel is rear-mounted."
     }
     (ASSET_DIR / "asset_metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
     print("RUSSOBALT_BUILD_OK", json.dumps({"detailed": detailed_stats, "optimized": stats}, ensure_ascii=False))

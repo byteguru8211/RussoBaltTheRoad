@@ -17,6 +17,7 @@ public sealed class PreRaceIntroController : MonoBehaviour
     private const float IdleRpm = 650f;
     private const float PeakRpm = 1800f;
     private const float SettleRpm = 900f;
+    private const float VisualAngularSpeedScale = 0.09f;
 
     private Camera stageCamera;
     private VehicleController1912 showcaseVehicle;
@@ -94,7 +95,7 @@ public sealed class PreRaceIntroController : MonoBehaviour
             if (skipRequested) break;
             float rpm = SampleRpm(elapsed);
             float integratedTime = elapsed - previousElapsed;
-            crankAngle = Mathf.Repeat(crankAngle + (previousRpm + rpm) * 0.5f / 60f * Mathf.PI * 2f * integratedTime, Mathf.PI * 2f);
+            crankAngle = Mathf.Repeat(crankAngle + (previousRpm + rpm) * 0.5f / 60f * Mathf.PI * 2f * integratedTime * VisualAngularSpeedScale, Mathf.PI * 2f);
             ApplyFrame(elapsed, rpm);
             yield return null;
         }

@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &122391770781610724
+--- !u!1 &170654009675019310
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,30 +8,31 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8637528925712651987}
+  - component: {fileID: 5962197727597438632}
   m_Layer: 0
-  m_Name: Ford_ModelT_1912_GearLever_Pivot
+  m_Name: Ford_ModelT_1912_Wheel_FR_Spin
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8637528925712651987
+--- !u!4 &5962197727597438632
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 122391770781610724}
+  m_GameObject: {fileID: 170654009675019310}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0011160002, y: 0.0030124784, z: 0.01282561}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8648986972430580494}
-  - {fileID: 7252839938930545881}
-  m_Father: {fileID: 6442835263856546882}
+  - {fileID: 3031171849888131757}
+  - {fileID: 6688980341873072238}
+  - {fileID: 5210346989895745993}
+  m_Father: {fileID: 1078273386924004605}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &204479075519547677
 GameObject:
@@ -64,7 +65,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1761566393641912057}
+  m_Father: {fileID: 4766567793765518765}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &617108084203280294
 MeshFilter:
@@ -123,7 +124,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &205381991320863886
+--- !u!1 &369300364710808203
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -131,71 +132,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4727665323561345736}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Clutch_Pedal_Pivot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4727665323561345736
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 205381991320863886}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0011999999, y: 0.001, z: 0.0061999997}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 2061322522421600400}
-  m_Father: {fileID: 6442835263856546882}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &339888155245120144
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7952206246190139012}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Throttle_Pedal_Pivot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7952206246190139012
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 339888155245120144}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0016, y: 0.001, z: 0.0061999997}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 5021546189560781299}
-  m_Father: {fileID: 626177828292113997}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &417026826891508889
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 800346436073588775}
+  - component: {fileID: 2367497184319842032}
   m_Layer: 0
   m_Name: Ford_ModelT_1912_Brake_Pedal_Pivot
   m_TagString: Untagged
@@ -203,55 +140,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &800346436073588775
+--- !u!4 &2367497184319842032
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 417026826891508889}
+  m_GameObject: {fileID: 369300364710808203}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0.0002, y: 0.001, z: 0.0061999997}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 3255125585022159179}
-  m_Father: {fileID: 626177828292113997}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &793049053260593412
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8802876281614859688}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Wheel_FR_Spin
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8802876281614859688
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 793049053260593412}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 9038617796041448647}
-  - {fileID: 6938384856060939801}
-  - {fileID: 7589933007457088301}
-  m_Father: {fileID: 7350766400843350506}
+  - {fileID: 7961439888625445508}
+  m_Father: {fileID: 272366735195421396}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &827495580988857815
 GameObject:
@@ -284,7 +187,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1711980272710915064}
+  m_Father: {fileID: 84269205012377604}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8412480983357111495
 MeshFilter:
@@ -445,7 +348,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4727665323561345736}
+  m_Father: {fileID: 8750662287962258551}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1674658116773409505
 MeshFilter:
@@ -504,39 +407,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &901948805822486931
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1418641671234430547}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_GearLever_Pivot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1418641671234430547
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 901948805822486931}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0002, y: 0.0034, z: 0.011}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 5212105018781562497}
-  - {fileID: 6385626169296609425}
-  m_Father: {fileID: 626177828292113997}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1038117863310941975
 GameObject:
   m_ObjectHideFlags: 0
@@ -566,13 +436,13 @@ Transform:
   m_LocalScale: {x: 100, y: 100, z: 100}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8910341563258206261}
-  - {fileID: 768262553504903082}
-  - {fileID: 5035348372890150314}
-  - {fileID: 4827712795400418023}
-  - {fileID: 7350766400843350506}
-  - {fileID: 8462508917883394296}
-  - {fileID: 1711980272710915064}
+  - {fileID: 3213435076411900246}
+  - {fileID: 9063668272190043611}
+  - {fileID: 272366735195421396}
+  - {fileID: 8852020316858322133}
+  - {fileID: 3724303285958006330}
+  - {fileID: 2477519690641994246}
+  - {fileID: 84269205012377604}
   m_Father: {fileID: 6966816031169544794}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1053489319469089367
@@ -604,13 +474,13 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 5733450282693894576}
-  - {fileID: 7337539421355112938}
-  - {fileID: 8001927750706987801}
-  - {fileID: 3067616621573643133}
-  - {fileID: 479023269654811606}
-  - {fileID: 2028509799568797595}
-  m_Father: {fileID: 181694776472267217}
+  - {fileID: 1511287644302015890}
+  - {fileID: 6866253262561955258}
+  - {fileID: 3707450442445081330}
+  - {fileID: 4799921290474877381}
+  - {fileID: 2515533838316758873}
+  - {fileID: 821048914130994582}
+  m_Father: {fileID: 6479918757763582561}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1070892437751720726
 GameObject:
@@ -643,7 +513,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1507589536485948560}
+  m_Father: {fileID: 6893209245142155093}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5211726742077769884
 MeshFilter:
@@ -702,39 +572,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &1138274020632808771
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1507589536485948560}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_GearLever_Pivot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1507589536485948560
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1138274020632808771}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0002, y: 0.0034, z: 0.011}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 2273022677380004552}
-  - {fileID: 3563626858198261776}
-  m_Father: {fileID: 5035348372890150314}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1139106480384332626
 GameObject:
   m_ObjectHideFlags: 0
@@ -766,7 +603,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 46283533508230667}
+  m_Father: {fileID: 888278750847427475}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5865491223592406413
 MeshFilter:
@@ -856,7 +693,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5035348372890150314}
+  m_Father: {fileID: 272366735195421396}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7727689779648359049
 MeshFilter:
@@ -915,7 +752,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &1236054785081268068
+--- !u!1 &1360382696797420407
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -923,29 +760,30 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1664477623898900345}
+  - component: {fileID: 3891319914355703308}
   m_Layer: 0
-  m_Name: Ford_ModelT_1912_Wheel_FL_Steer
+  m_Name: Ford_ModelT_1912_GearLever_Pivot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1664477623898900345
+--- !u!4 &3891319914355703308
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1236054785081268068}
+  m_GameObject: {fileID: 1360382696797420407}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0071499995, y: -0.0127, z: 0.0038100001}
+  m_LocalPosition: {x: -0.0002, y: 0.0034, z: 0.011}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 5144638564762060126}
-  m_Father: {fileID: 6488935389674573002}
+  - {fileID: 5212105018781562497}
+  - {fileID: 6385626169296609425}
+  m_Father: {fileID: 278380743278140534}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1366795113372675034
 GameObject:
@@ -978,7 +816,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 800346436073588775}
+  m_Father: {fileID: 4961254791235164851}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1041670100476585152
 MeshFilter:
@@ -1068,7 +906,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8910341563258206261}
+  m_Father: {fileID: 3213435076411900246}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &803018061979169744
 MeshFilter:
@@ -1156,16 +994,16 @@ Transform:
   m_LocalScale: {x: 100, y: 100, z: 100}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 5604764580155342623}
-  - {fileID: 9063115683318630151}
-  - {fileID: 626177828292113997}
-  - {fileID: 1664477623898900345}
-  - {fileID: 1822924595874767613}
-  - {fileID: 1761566393641912057}
-  - {fileID: 46283533508230667}
+  - {fileID: 8015692341037247388}
+  - {fileID: 6393400104663134149}
+  - {fileID: 278380743278140534}
+  - {fileID: 1652984117949187044}
+  - {fileID: 1078273386924004605}
+  - {fileID: 4766567793765518765}
+  - {fileID: 888278750847427475}
   m_Father: {fileID: 6966816031169544794}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1606774348575339521
+--- !u!1 &1571473038429746320
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1173,33 +1011,33 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8462508917883394296}
+  - component: {fileID: 4205853681194075417}
   m_Layer: 0
-  m_Name: Ford_ModelT_1912_Wheel_RL_Spin
+  m_Name: Ford_ModelT_1912_Wheel_FL_Spin
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8462508917883394296
+--- !u!4 &4205853681194075417
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1606774348575339521}
+  m_GameObject: {fileID: 1571473038429746320}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0071499995, y: 0.0127, z: 0.0038100001}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6896023042014470013}
-  - {fileID: 451864071088719619}
-  - {fileID: 9122960567127120923}
-  m_Father: {fileID: 181694776472267217}
+  - {fileID: 3982711345613412064}
+  - {fileID: 5392637342489972711}
+  - {fileID: 6910116215819665819}
+  m_Father: {fileID: 8852020316858322133}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1645737087953204397
+--- !u!1 &1763033791077399930
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1207,29 +1045,30 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7997046088262784159}
+  - component: {fileID: 6393400104663134149}
   m_Layer: 0
-  m_Name: Ford_ModelT_1912_Throttle_Pedal_Pivot
+  m_Name: Ford_ModelT_1912_Chassis_Root
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7997046088262784159
+--- !u!4 &6393400104663134149
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1645737087953204397}
+  m_GameObject: {fileID: 1763033791077399930}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0016, y: 0.001, z: 0.0061999997}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8509117697195112263}
-  m_Father: {fileID: 5035348372890150314}
+  - {fileID: 4022967444179818705}
+  - {fileID: 527284659141906720}
+  m_Father: {fileID: 6488935389674573002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1829562947320923321
 GameObject:
@@ -1262,7 +1101,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7362889396357792526}
+  m_Father: {fileID: 6810351255123963925}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3256971420505107795
 MeshFilter:
@@ -1352,7 +1191,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2655298651951427192}
+  m_Father: {fileID: 4205853681194075417}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7289073224652355127
 MeshFilter:
@@ -1411,6 +1250,38 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &1861601142361521721
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1078273386924004605}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Wheel_FR_Steer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1078273386924004605
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1861601142361521721}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.0071499995, y: -0.0127, z: 0.0038100001}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5962197727597438632}
+  m_Father: {fileID: 6488935389674573002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1927788575674698996
 GameObject:
   m_ObjectHideFlags: 0
@@ -1442,7 +1313,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7977567460292109301}
+  m_Father: {fileID: 8677397105460621867}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6883949485450450620
 MeshFilter:
@@ -1532,7 +1403,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5604764580155342623}
+  m_Father: {fileID: 8015692341037247388}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3918988163334221611
 MeshFilter:
@@ -1622,7 +1493,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7977567460292109301}
+  m_Father: {fileID: 8677397105460621867}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8052543245336704902
 MeshFilter:
@@ -1681,40 +1552,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &2008511701194606968
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1761566393641912057}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Wheel_RL_Spin
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1761566393641912057
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2008511701194606968}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0071499995, y: 0.0127, z: 0.0038100001}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 6464914393012995490}
-  - {fileID: 7483744414024694940}
-  - {fileID: 4948134376317806692}
-  m_Father: {fileID: 6488935389674573002}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2024717289775003575
 GameObject:
   m_ObjectHideFlags: 0
@@ -1746,7 +1583,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 46283533508230667}
+  m_Father: {fileID: 888278750847427475}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1344309180742968127
 MeshFilter:
@@ -1836,7 +1673,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8802876281614859688}
+  m_Father: {fileID: 2503114756406653680}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3104240921582073614
 MeshFilter:
@@ -1895,38 +1732,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &2329982475145146108
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 9191177419999496344}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Wheel_FR_Steer
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &9191177419999496344
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2329982475145146108}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0071499995, y: -0.0127, z: 0.0038100001}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1672744770125152119}
-  m_Father: {fileID: 6479918757763582561}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2362387297459880039
 GameObject:
   m_ObjectHideFlags: 0
@@ -1957,6 +1762,38 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6966816031169544794}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2401723779632567746
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7605166835420338325}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Brake_Pedal_Pivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7605166835420338325
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2401723779632567746}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.0002, y: 0.001, z: 0.0061999997}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1385487017032655336}
+  m_Father: {fileID: 6442835263856546882}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2430618013227323886
 GameObject:
@@ -1989,7 +1826,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5062755611324260431}
+  m_Father: {fileID: 8910341563258206261}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7480020483582076937
 MeshFilter:
@@ -2048,38 +1885,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &2482235086888305162
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1514010625168081289}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_SteeringWheel_Pivot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1514010625168081289
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2482235086888305162}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0023122055, y: 0.002458731, z: 0.013807966}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 9037823919260190997}
-  m_Father: {fileID: 6442835263856546882}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2518925008505513920
 GameObject:
   m_ObjectHideFlags: 0
@@ -2111,7 +1916,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8910341563258206261}
+  m_Father: {fileID: 3213435076411900246}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2850068782693754595
 MeshFilter:
@@ -2201,7 +2006,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1761566393641912057}
+  m_Father: {fileID: 4766567793765518765}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5051347727608511290
 MeshFilter:
@@ -2289,9 +2094,9 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4022967444179818705}
-  - {fileID: 527284659141906720}
-  m_Father: {fileID: 6488935389674573002}
+  - {fileID: 7430837467814186925}
+  - {fileID: 1578446604118076465}
+  m_Father: {fileID: 6479918757763582561}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2551907896213850136
 GameObject:
@@ -2324,7 +2129,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 626177828292113997}
+  m_Father: {fileID: 278380743278140534}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4668560611005864106
 MeshFilter:
@@ -2383,6 +2188,43 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &2691053199647782172
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 278380743278140534}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Cockpit_Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &278380743278140534
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2691053199647782172}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 4961254791235164851}
+  - {fileID: 8018119811151976805}
+  - {fileID: 3891319914355703308}
+  - {fileID: 7419502717024302175}
+  - {fileID: 530864111617458081}
+  - {fileID: 7499182608365146957}
+  m_Father: {fileID: 6488935389674573002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2737846697545608490
 GameObject:
   m_ObjectHideFlags: 0
@@ -2414,7 +2256,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3814746483987022887}
+  m_Father: {fileID: 7348059742167661962}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4839698583983239818
 MeshFilter:
@@ -2502,12 +2344,12 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 3051608187174181367}
-  - {fileID: 4727665323561345736}
-  - {fileID: 8637528925712651987}
+  - {fileID: 7605166835420338325}
+  - {fileID: 8750662287962258551}
+  - {fileID: 4288092676073133619}
   - {fileID: 7412950883301436442}
-  - {fileID: 1514010625168081289}
-  - {fileID: 4965050652864324211}
+  - {fileID: 7040708307601952546}
+  - {fileID: 4902110756070682874}
   m_Father: {fileID: 6479918757763582561}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2815759788110368228
@@ -2541,7 +2383,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8802876281614859688}
+  m_Father: {fileID: 2503114756406653680}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &761094182746735992
 MeshFilter:
@@ -2631,7 +2473,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 9063115683318630151}
+  m_Father: {fileID: 6393400104663134149}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1095850506604490710
 MeshFilter:
@@ -2721,7 +2563,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8910341563258206261}
+  m_Father: {fileID: 3213435076411900246}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3138474938056961797
 MeshFilter:
@@ -2811,7 +2653,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5062755611324260431}
+  m_Father: {fileID: 8910341563258206261}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2331085174456722658
 MeshFilter:
@@ -2870,7 +2712,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &2988969631194232925
+--- !u!1 &2995400505832913998
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2878,29 +2720,29 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7350766400843350506}
+  - component: {fileID: 9124303354680865110}
   m_Layer: 0
-  m_Name: Ford_ModelT_1912_Wheel_FR_Steer
+  m_Name: Ford_ModelT_1912_Wheel_FL_Steer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7350766400843350506
+--- !u!4 &9124303354680865110
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2988969631194232925}
+  m_GameObject: {fileID: 2995400505832913998}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0071499995, y: -0.0127, z: 0.0038100001}
+  m_LocalPosition: {x: 0.0071499995, y: -0.0127, z: 0.0038100001}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8802876281614859688}
-  m_Father: {fileID: 181694776472267217}
+  - {fileID: 8677397105460621867}
+  m_Father: {fileID: 6479918757763582561}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3066584680727419621
 GameObject:
@@ -2964,7 +2806,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4965050652864324211}
+  m_Father: {fileID: 4902110756070682874}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4114216850113341626
 MeshFilter:
@@ -3054,7 +2896,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2655298651951427192}
+  m_Father: {fileID: 4205853681194075417}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2489018298964931208
 MeshFilter:
@@ -3144,7 +2986,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8910341563258206261}
+  m_Father: {fileID: 3213435076411900246}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7188169602419440297
 MeshFilter:
@@ -3234,7 +3076,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2764477401387951050}
+  m_Father: {fileID: 530864111617458081}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4423911356963011611
 MeshFilter:
@@ -3293,39 +3135,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &3188779377545692038
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2908966203377817254}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Chassis_Root
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2908966203377817254
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3188779377545692038}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 7430837467814186925}
-  - {fileID: 1578446604118076465}
-  m_Father: {fileID: 6479918757763582561}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3209875985157078399
 GameObject:
   m_ObjectHideFlags: 0
@@ -3357,7 +3166,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8910341563258206261}
+  m_Father: {fileID: 3213435076411900246}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4403130025013243508
 MeshFilter:
@@ -3447,7 +3256,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5062755611324260431}
+  m_Father: {fileID: 8910341563258206261}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &991142966596735429
 MeshFilter:
@@ -3506,7 +3315,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &3235667009694950382
+--- !u!1 &3231691477864617119
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3514,73 +3323,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1672744770125152119}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Wheel_FR_Spin
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1672744770125152119
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3235667009694950382}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 5071598139363506207}
-  - {fileID: 1729758802421208002}
-  - {fileID: 5608775655713946477}
-  m_Father: {fileID: 9191177419999496344}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &3247511593261852647
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4921682538307531047}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Brake_Pedal_Pivot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4921682538307531047
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3247511593261852647}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0002, y: 0.001, z: 0.0061999997}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 7961439888625445508}
-  m_Father: {fileID: 5035348372890150314}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &3276907763094503995
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 3022835984035979893}
+  - component: {fileID: 8266280423057468267}
   m_Layer: 0
   m_Name: Ford_ModelT_1912_SteeringWheel_Pivot
   m_TagString: Untagged
@@ -3588,23 +3331,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3022835984035979893
+--- !u!4 &8266280423057468267
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3276907763094503995}
+  m_GameObject: {fileID: 3231691477864617119}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: -0.84009355, y: 0.00000006043252, z: 0.00000006043252, w: 0.5424415}
   m_LocalPosition: {x: 0.0023999999, y: 0.0016, z: 0.013099999}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1292418755091507264}
-  m_Father: {fileID: 5035348372890150314}
+  m_Father: {fileID: 272366735195421396}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &3337761049891627684
+--- !u!1 &3245876612571314062
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3612,31 +3355,63 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5144638564762060126}
+  - component: {fileID: 1652984117949187044}
   m_Layer: 0
-  m_Name: Ford_ModelT_1912_Wheel_FL_Spin
+  m_Name: Ford_ModelT_1912_Wheel_FL_Steer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5144638564762060126
+--- !u!4 &1652984117949187044
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3337761049891627684}
+  m_GameObject: {fileID: 3245876612571314062}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.0071499995, y: -0.0127, z: 0.0038100001}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6016206267942442065}
+  m_Father: {fileID: 6488935389674573002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3315880827795788147
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2503114756406653680}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Wheel_FR_Spin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2503114756406653680
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3315880827795788147}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 5203935424682633758}
-  - {fileID: 3132004481692470584}
-  - {fileID: 6605956758265678170}
-  m_Father: {fileID: 1664477623898900345}
+  - {fileID: 9038617796041448647}
+  - {fileID: 6938384856060939801}
+  - {fileID: 7589933007457088301}
+  m_Father: {fileID: 3724303285958006330}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3358019071187387299
 GameObject:
@@ -3669,7 +3444,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8802876281614859688}
+  m_Father: {fileID: 2503114756406653680}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &771824616811038984
 MeshFilter:
@@ -3759,7 +3534,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7997046088262784159}
+  m_Father: {fileID: 8540257151969016681}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2993827571591051409
 MeshFilter:
@@ -3849,7 +3624,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3814746483987022887}
+  m_Father: {fileID: 7348059742167661962}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7730513281773458896
 MeshFilter:
@@ -3939,7 +3714,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3022835984035979893}
+  m_Father: {fileID: 8266280423057468267}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2492074423991441526
 MeshFilter:
@@ -4029,7 +3804,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 750562325990286351}
+  m_Father: {fileID: 5962197727597438632}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2934735095777716596
 MeshFilter:
@@ -4088,6 +3863,39 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &3620807747411752134
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6893209245142155093}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_GearLever_Pivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6893209245142155093
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3620807747411752134}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.0002, y: 0.0034, z: 0.011}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2273022677380004552}
+  - {fileID: 3563626858198261776}
+  m_Father: {fileID: 272366735195421396}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3637987905630693899
 GameObject:
   m_ObjectHideFlags: 0
@@ -4119,7 +3927,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8462508917883394296}
+  m_Father: {fileID: 2477519690641994246}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5859346339982423264
 MeshFilter:
@@ -4209,7 +4017,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5144638564762060126}
+  m_Father: {fileID: 6016206267942442065}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8096840834318386792
 MeshFilter:
@@ -4299,7 +4107,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7362889396357792526}
+  m_Father: {fileID: 6810351255123963925}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3899544758594188710
 MeshFilter:
@@ -4406,8 +4214,8 @@ Transform:
   - {fileID: 1333748361935441328}
   - {fileID: 1885931569930105981}
   - {fileID: 8347656284158039091}
-  - {fileID: 6631559867327149698}
-  - {fileID: 3066503512032919490}
+  - {fileID: 3872838338883060907}
+  - {fileID: 6520643552600830368}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &4890473510703632748
@@ -4474,13 +4282,13 @@ MonoBehaviour:
   frontRight: {fileID: 5276249147931609847}
   rearLeft: {fileID: 575411962047135349}
   rearRight: {fileID: 6648252906631422014}
-  frontLeftSteerVisual: {fileID: 9191177419999496344}
-  frontRightSteerVisual: {fileID: 1002778322879705727}
-  frontLeftSpinVisual: {fileID: 1672744770125152119}
-  frontRightSpinVisual: {fileID: 7977567460292109301}
-  rearLeftSpinVisual: {fileID: 7362889396357792526}
-  rearRightSpinVisual: {fileID: 3814746483987022887}
-  steeringWheelVisual: {fileID: 1514010625168081289}
+  frontLeftSteerVisual: {fileID: 4333925922892654063}
+  frontRightSteerVisual: {fileID: 9124303354680865110}
+  frontLeftSpinVisual: {fileID: 6383702165285126508}
+  frontRightSpinVisual: {fileID: 8677397105460621867}
+  rearLeftSpinVisual: {fileID: 6810351255123963925}
+  rearRightSpinVisual: {fileID: 7348059742167661962}
+  steeringWheelVisual: {fileID: 7040708307601952546}
   steeringWheelAxis: {x: 0, y: 0.674, z: 0.739}
   steeringWheelRatio: 4
   cameraChasePosition: {x: 0, y: 2.45, z: -5.9}
@@ -4688,37 +4496,6 @@ LODGroup:
     - renderer: {fileID: 1796703790050134380}
   m_Enabled: 1
   m_GlobalIlluminationLOD: 0
---- !u!1 &3900129960612405872
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 3066503512032919490}
-  m_Layer: 0
-  m_Name: RB_DriverSeat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &3066503512032919490
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3900129960612405872}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.19999999, y: 0.5899998, z: -0.58000004}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 6966816031169544794}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3906597260005080671
 GameObject:
   m_ObjectHideFlags: 0
@@ -4809,6 +4586,40 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &4118877319651136343
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6810351255123963925}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Wheel_RR_Spin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6810351255123963925
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4118877319651136343}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.0071499995, y: 0.0127, z: 0.0038100001}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 4261432038231125061}
+  - {fileID: 7293305243337008996}
+  - {fileID: 2811263694389505552}
+  m_Father: {fileID: 6479918757763582561}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4233639374781050182
 GameObject:
   m_ObjectHideFlags: 0
@@ -4840,7 +4651,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7977567460292109301}
+  m_Father: {fileID: 8677397105460621867}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4418834816087430251
 MeshFilter:
@@ -4899,72 +4710,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &4248400658504954335
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2764477401387951050}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_SteeringWheel_Pivot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2764477401387951050
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4248400658504954335}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0023999999, y: 0.0016, z: 0.013099999}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 9109381924715750956}
-  m_Father: {fileID: 626177828292113997}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &4485232397797192272
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2655298651951427192}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Wheel_FL_Spin
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2655298651951427192
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4485232397797192272}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 3982711345613412064}
-  - {fileID: 5392637342489972711}
-  - {fileID: 6910116215819665819}
-  m_Father: {fileID: 4827712795400418023}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4612865347499408515
 GameObject:
   m_ObjectHideFlags: 0
@@ -4996,7 +4741,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3051608187174181367}
+  m_Father: {fileID: 7605166835420338325}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1352407630809795692
 MeshFilter:
@@ -5055,7 +4800,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &4688185640107328337
+--- !u!1 &4695755179541396844
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -5063,33 +4808,31 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 7362889396357792526}
+  - component: {fileID: 8018119811151976805}
   m_Layer: 0
-  m_Name: Ford_ModelT_1912_Wheel_RR_Spin
+  m_Name: Ford_ModelT_1912_Clutch_Pedal_Pivot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &7362889396357792526
+--- !u!4 &8018119811151976805
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4688185640107328337}
+  m_GameObject: {fileID: 4695755179541396844}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0071499995, y: 0.0127, z: 0.0038100001}
+  m_LocalPosition: {x: 0.0011999999, y: 0.001, z: 0.0061999997}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4261432038231125061}
-  - {fileID: 7293305243337008996}
-  - {fileID: 2811263694389505552}
-  m_Father: {fileID: 6479918757763582561}
+  - {fileID: 6692862794416107721}
+  m_Father: {fileID: 278380743278140534}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &4693074485549832264
+--- !u!1 &4759054868371555768
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -5097,34 +4840,61 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 626177828292113997}
+  - component: {fileID: 4961254791235164851}
   m_Layer: 0
-  m_Name: Ford_ModelT_1912_Cockpit_Root
+  m_Name: Ford_ModelT_1912_Brake_Pedal_Pivot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &626177828292113997
+--- !u!4 &4961254791235164851
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4693074485549832264}
+  m_GameObject: {fileID: 4759054868371555768}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalPosition: {x: -0.0002, y: 0.001, z: 0.0061999997}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 800346436073588775}
-  - {fileID: 4681615853705474838}
-  - {fileID: 1418641671234430547}
-  - {fileID: 7419502717024302175}
-  - {fileID: 2764477401387951050}
-  - {fileID: 7952206246190139012}
-  m_Father: {fileID: 6488935389674573002}
+  - {fileID: 3255125585022159179}
+  m_Father: {fileID: 278380743278140534}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4836838816037956476
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3544854363260731955}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Clutch_Pedal_Pivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3544854363260731955
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4836838816037956476}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.0011999999, y: 0.001, z: 0.0061999997}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1924603577583913930}
+  m_Father: {fileID: 272366735195421396}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4880168344798241061
 GameObject:
@@ -5157,7 +4927,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1418641671234430547}
+  m_Father: {fileID: 3891319914355703308}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6741791915079003547
 MeshFilter:
@@ -5216,38 +4986,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &4917853254372028828
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4827712795400418023}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Wheel_FL_Steer
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4827712795400418023
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4917853254372028828}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0071499995, y: -0.0127, z: 0.0038100001}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 2655298651951427192}
-  m_Father: {fileID: 181694776472267217}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5104578486873097583
 GameObject:
   m_ObjectHideFlags: 0
@@ -5319,6 +5057,38 @@ WheelCollider:
   m_LayerOverridePriority: 0
   m_Enabled: 1
   m_ProvidesContacts: 0
+--- !u!1 &5192209845035174957
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 530864111617458081}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_SteeringWheel_Pivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &530864111617458081
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5192209845035174957}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.84009355, y: 0.00000006043252, z: 0.00000006043252, w: 0.5424415}
+  m_LocalPosition: {x: 0.0023999999, y: 0.0016, z: 0.013099999}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 9109381924715750956}
+  m_Father: {fileID: 278380743278140534}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5215016862819494434
 GameObject:
   m_ObjectHideFlags: 0
@@ -5350,7 +5120,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 416924904482348352}
+  m_Father: {fileID: 3544854363260731955}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &903223248826767691
 MeshFilter:
@@ -5440,7 +5210,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 768262553504903082}
+  m_Father: {fileID: 9063668272190043611}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7092532472723144126
 MeshFilter:
@@ -5530,7 +5300,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5062755611324260431}
+  m_Father: {fileID: 8910341563258206261}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3950856034100655811
 MeshFilter:
@@ -5589,6 +5359,38 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &5389442398829844376
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7040708307601952546}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_SteeringWheel_Pivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7040708307601952546
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5389442398829844376}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.84009355, y: 0.00000006043252, z: 0.00000006043252, w: 0.5424415}
+  m_LocalPosition: {x: 0.002288842, y: 0.0026872514, z: 0.013996368}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 9037823919260190997}
+  m_Father: {fileID: 6442835263856546882}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5415733066842963041
 GameObject:
   m_ObjectHideFlags: 0
@@ -5620,7 +5422,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5144638564762060126}
+  m_Father: {fileID: 6016206267942442065}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7635283402967249254
 MeshFilter:
@@ -5679,40 +5481,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &5569695417812893201
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 46283533508230667}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Wheel_RR_Spin
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &46283533508230667
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5569695417812893201}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0071499995, y: 0.0127, z: 0.0038100001}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 2251185675560083963}
-  - {fileID: 5974778340807412563}
-  - {fileID: 3335737592242666461}
-  m_Father: {fileID: 6488935389674573002}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5580866706740161195
 GameObject:
   m_ObjectHideFlags: 0
@@ -5744,7 +5512,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8637528925712651987}
+  m_Father: {fileID: 4288092676073133619}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7698545996117941576
 MeshFilter:
@@ -5803,40 +5571,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &5749106278327207476
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7977567460292109301}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Wheel_FL_Spin
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7977567460292109301
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5749106278327207476}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 4131929468834836897}
-  - {fileID: 6298900967193249307}
-  - {fileID: 4070942302693509788}
-  m_Father: {fileID: 1002778322879705727}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5766762564701833292
 GameObject:
   m_ObjectHideFlags: 0
@@ -5868,7 +5602,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 768262553504903082}
+  m_Father: {fileID: 9063668272190043611}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4548099766686705571
 MeshFilter:
@@ -5927,6 +5661,108 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &5845139380699493670
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6016206267942442065}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Wheel_FL_Spin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6016206267942442065
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5845139380699493670}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5203935424682633758}
+  - {fileID: 3132004481692470584}
+  - {fileID: 6605956758265678170}
+  m_Father: {fileID: 1652984117949187044}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &5906837821871545225
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8677397105460621867}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Wheel_FL_Spin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8677397105460621867
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5906837821871545225}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 4131929468834836897}
+  - {fileID: 6298900967193249307}
+  - {fileID: 4070942302693509788}
+  m_Father: {fileID: 9124303354680865110}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &5918034708739233352
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2477519690641994246}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Wheel_RL_Spin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2477519690641994246
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5918034708739233352}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.0071499995, y: 0.0127, z: 0.0038100001}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6896023042014470013}
+  - {fileID: 451864071088719619}
+  - {fileID: 9122960567127120923}
+  m_Father: {fileID: 181694776472267217}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5949977967217700873
 GameObject:
   m_ObjectHideFlags: 0
@@ -5958,7 +5794,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5604764580155342623}
+  m_Father: {fileID: 8015692341037247388}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8010617709821469321
 MeshFilter:
@@ -6048,7 +5884,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1761566393641912057}
+  m_Father: {fileID: 4766567793765518765}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1283740914867962399
 MeshFilter:
@@ -6107,6 +5943,39 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &6085618404166620983
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9063668272190043611}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Chassis_Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9063668272190043611
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6085618404166620983}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6146236320837991906}
+  - {fileID: 887263968270968157}
+  m_Father: {fileID: 181694776472267217}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6131114241783382332
 GameObject:
   m_ObjectHideFlags: 0
@@ -6138,7 +6007,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2908966203377817254}
+  m_Father: {fileID: 9063115683318630151}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7059033558125497149
 MeshFilter:
@@ -6228,7 +6097,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4681615853705474838}
+  m_Father: {fileID: 8018119811151976805}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8884520009101565524
 MeshFilter:
@@ -6287,6 +6156,70 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &6235348181349537687
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3724303285958006330}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Wheel_FR_Steer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3724303285958006330
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6235348181349537687}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.0071499995, y: -0.0127, z: 0.0038100001}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2503114756406653680}
+  m_Father: {fileID: 181694776472267217}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6265847167951759625
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4333925922892654063}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Wheel_FR_Steer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4333925922892654063
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6265847167951759625}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.0071499995, y: -0.0127, z: 0.0038100001}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6383702165285126508}
+  m_Father: {fileID: 6479918757763582561}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6365969590091864048
 GameObject:
   m_ObjectHideFlags: 0
@@ -6318,7 +6251,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5144638564762060126}
+  m_Father: {fileID: 6016206267942442065}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7906315250219411268
 MeshFilter:
@@ -6408,7 +6341,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8462508917883394296}
+  m_Father: {fileID: 2477519690641994246}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7239292090883156432
 MeshFilter:
@@ -6498,7 +6431,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5604764580155342623}
+  m_Father: {fileID: 8015692341037247388}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8425554311739707299
 MeshFilter:
@@ -6588,7 +6521,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5604764580155342623}
+  m_Father: {fileID: 8015692341037247388}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5186611147534609144
 MeshFilter:
@@ -6647,6 +6580,77 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &6517724848897408929
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 272366735195421396}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Cockpit_Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &272366735195421396
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6517724848897408929}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2367497184319842032}
+  - {fileID: 3544854363260731955}
+  - {fileID: 6893209245142155093}
+  - {fileID: 7411234682538562699}
+  - {fileID: 8266280423057468267}
+  - {fileID: 8540257151969016681}
+  m_Father: {fileID: 181694776472267217}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6651227394301668402
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6383702165285126508}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Wheel_FR_Spin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6383702165285126508
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6651227394301668402}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5071598139363506207}
+  - {fileID: 1729758802421208002}
+  - {fileID: 5608775655713946477}
+  m_Father: {fileID: 4333925922892654063}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6762633394305975723
 GameObject:
   m_ObjectHideFlags: 0
@@ -6678,7 +6682,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1672744770125152119}
+  m_Father: {fileID: 6383702165285126508}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1684382531636940711
 MeshFilter:
@@ -6768,7 +6772,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5062755611324260431}
+  m_Father: {fileID: 8910341563258206261}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4764647516353528821
 MeshFilter:
@@ -6827,7 +6831,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &6886191943158127523
+--- !u!1 &6923904652009022953
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -6835,78 +6839,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1711980272710915064}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Wheel_RR_Spin
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1711980272710915064
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6886191943158127523}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0071499995, y: 0.0127, z: 0.0038100001}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 4082692446382166296}
-  - {fileID: 7336503395351012816}
-  - {fileID: 1662301591736032398}
-  m_Father: {fileID: 181694776472267217}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &6902775365696502074
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5035348372890150314}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Cockpit_Root
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &5035348372890150314
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6902775365696502074}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 4921682538307531047}
-  - {fileID: 416924904482348352}
-  - {fileID: 1507589536485948560}
-  - {fileID: 7411234682538562699}
-  - {fileID: 3022835984035979893}
-  - {fileID: 7997046088262784159}
-  m_Father: {fileID: 181694776472267217}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &6910311896044821641
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4965050652864324211}
+  - component: {fileID: 8540257151969016681}
   m_Layer: 0
   m_Name: Ford_ModelT_1912_Throttle_Pedal_Pivot
   m_TagString: Untagged
@@ -6914,23 +6847,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4965050652864324211
+--- !u!4 &8540257151969016681
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6910311896044821641}
+  m_GameObject: {fileID: 6923904652009022953}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0.0016, y: 0.001, z: 0.0061999997}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 959584561894573552}
-  m_Father: {fileID: 6442835263856546882}
+  - {fileID: 8509117697195112263}
+  m_Father: {fileID: 272366735195421396}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &6953316437587785881
+--- !u!1 &6951069540487787025
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -6938,30 +6871,64 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 768262553504903082}
+  - component: {fileID: 7348059742167661962}
   m_Layer: 0
-  m_Name: Ford_ModelT_1912_Chassis_Root
+  m_Name: Ford_ModelT_1912_Wheel_RL_Spin
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &768262553504903082
+--- !u!4 &7348059742167661962
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6953316437587785881}
+  m_GameObject: {fileID: 6951069540487787025}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalPosition: {x: 0.0071499995, y: 0.0127, z: 0.0038100001}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6146236320837991906}
-  - {fileID: 887263968270968157}
-  m_Father: {fileID: 181694776472267217}
+  - {fileID: 1522478162795316717}
+  - {fileID: 6262232890328743288}
+  - {fileID: 10263858957126723}
+  m_Father: {fileID: 6479918757763582561}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6965376346464490573
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4288092676073133619}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_GearLever_Pivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4288092676073133619
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6965376346464490573}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.0011160002, y: 0.0030124784, z: 0.01282561}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8648986972430580494}
+  - {fileID: 7252839938930545881}
+  m_Father: {fileID: 6442835263856546882}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6966035101578492490
 GameObject:
@@ -6994,43 +6961,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 6966816031169544794}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &6973894705215382477
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5604764580155342623}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Body_Root
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &5604764580155342623
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6973894705215382477}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 5910062211120873052}
-  - {fileID: 1738849779553190942}
-  - {fileID: 4756229269539748601}
-  - {fileID: 908903774715124226}
-  - {fileID: 4539197909127319836}
-  - {fileID: 1805453610259356645}
-  m_Father: {fileID: 6488935389674573002}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7000722956112398770
 GameObject:
   m_ObjectHideFlags: 0
@@ -7062,7 +6992,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8462508917883394296}
+  m_Father: {fileID: 2477519690641994246}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &214848338423979928
 MeshFilter:
@@ -7152,7 +7082,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8910341563258206261}
+  m_Father: {fileID: 3213435076411900246}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2519975176058333106
 MeshFilter:
@@ -7242,7 +7172,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5062755611324260431}
+  m_Father: {fileID: 8910341563258206261}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &905466954012003854
 MeshFilter:
@@ -7301,7 +7231,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &7343259181513810895
+--- !u!1 &7350886543050873967
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -7309,31 +7239,102 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3051608187174181367}
+  - component: {fileID: 3213435076411900246}
   m_Layer: 0
-  m_Name: Ford_ModelT_1912_Brake_Pedal_Pivot
+  m_Name: Ford_ModelT_1912_Body_Root
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3051608187174181367
+--- !u!4 &3213435076411900246
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7343259181513810895}
+  m_GameObject: {fileID: 7350886543050873967}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0002, y: 0.001, z: 0.0061999997}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1385487017032655336}
+  - {fileID: 5733450282693894576}
+  - {fileID: 7337539421355112938}
+  - {fileID: 8001927750706987801}
+  - {fileID: 3067616621573643133}
+  - {fileID: 479023269654811606}
+  - {fileID: 2028509799568797595}
+  m_Father: {fileID: 181694776472267217}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7355037957205517649
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 84269205012377604}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Wheel_RR_Spin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &84269205012377604
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7355037957205517649}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.0071499995, y: 0.0127, z: 0.0038100001}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 4082692446382166296}
+  - {fileID: 7336503395351012816}
+  - {fileID: 1662301591736032398}
+  m_Father: {fileID: 181694776472267217}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7387894650735144861
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8750662287962258551}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Clutch_Pedal_Pivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8750662287962258551
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7387894650735144861}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.0011999999, y: 0.001, z: 0.0061999997}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2061322522421600400}
   m_Father: {fileID: 6442835263856546882}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &7353899655979570117
+--- !u!1 &7403005714487563565
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -7341,29 +7342,34 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1002778322879705727}
+  - component: {fileID: 8015692341037247388}
   m_Layer: 0
-  m_Name: Ford_ModelT_1912_Wheel_FL_Steer
+  m_Name: Ford_ModelT_1912_Body_Root
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1002778322879705727
+--- !u!4 &8015692341037247388
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7353899655979570117}
+  m_GameObject: {fileID: 7403005714487563565}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0071499995, y: -0.0127, z: 0.0038100001}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 7977567460292109301}
-  m_Father: {fileID: 6479918757763582561}
+  - {fileID: 5910062211120873052}
+  - {fileID: 1738849779553190942}
+  - {fileID: 4756229269539748601}
+  - {fileID: 908903774715124226}
+  - {fileID: 4539197909127319836}
+  - {fileID: 1805453610259356645}
+  m_Father: {fileID: 6488935389674573002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7490390362213486495
 GameObject:
@@ -7396,7 +7402,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4921682538307531047}
+  m_Father: {fileID: 2367497184319842032}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5808096402914164508
 MeshFilter:
@@ -7486,7 +7492,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1672744770125152119}
+  m_Father: {fileID: 6383702165285126508}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6073097329194870837
 MeshFilter:
@@ -7576,7 +7582,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5604764580155342623}
+  m_Father: {fileID: 8015692341037247388}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &54730665399131970
 MeshFilter:
@@ -7635,38 +7641,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &7804515318073586462
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 416924904482348352}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Clutch_Pedal_Pivot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &416924904482348352
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7804515318073586462}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0011999999, y: 0.001, z: 0.0061999997}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1924603577583913930}
-  m_Father: {fileID: 5035348372890150314}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7834560895456105753
 GameObject:
   m_ObjectHideFlags: 0
@@ -7698,7 +7672,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1418641671234430547}
+  m_Father: {fileID: 3891319914355703308}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &169786489271899558
 MeshFilter:
@@ -7783,12 +7757,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7842823742339738721}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.36081082, y: 0, z: 0, w: 0.932639}
+  m_LocalRotation: {x: 0.5877853, y: 0, z: -0, w: 0.80901694}
   m_LocalPosition: {x: -0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1514010625168081289}
+  m_Father: {fileID: 7040708307601952546}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &935823628229810363
 MeshFilter:
@@ -7847,40 +7821,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &7947895265866755148
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 750562325990286351}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Wheel_FR_Spin
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &750562325990286351
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7947895265866755148}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 3031171849888131757}
-  - {fileID: 6688980341873072238}
-  - {fileID: 5210346989895745993}
-  m_Father: {fileID: 1822924595874767613}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7970171031903577440
 GameObject:
   m_ObjectHideFlags: 0
@@ -8012,48 +7952,14 @@ Transform:
   m_LocalScale: {x: 100, y: 100, z: 100}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 5062755611324260431}
-  - {fileID: 2908966203377817254}
+  - {fileID: 8910341563258206261}
+  - {fileID: 9063115683318630151}
   - {fileID: 6442835263856546882}
-  - {fileID: 1002778322879705727}
-  - {fileID: 9191177419999496344}
-  - {fileID: 3814746483987022887}
-  - {fileID: 7362889396357792526}
+  - {fileID: 9124303354680865110}
+  - {fileID: 4333925922892654063}
+  - {fileID: 7348059742167661962}
+  - {fileID: 6810351255123963925}
   m_Father: {fileID: 6966816031169544794}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &8025357785791945945
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 3814746483987022887}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Wheel_RL_Spin
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &3814746483987022887
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8025357785791945945}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0071499995, y: 0.0127, z: 0.0038100001}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1522478162795316717}
-  - {fileID: 6262232890328743288}
-  - {fileID: 10263858957126723}
-  m_Father: {fileID: 6479918757763582561}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8148433438152424882
 GameObject:
@@ -8086,7 +7992,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7362889396357792526}
+  m_Father: {fileID: 6810351255123963925}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &42792121871100537
 MeshFilter:
@@ -8176,7 +8082,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2655298651951427192}
+  m_Father: {fileID: 4205853681194075417}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1269787392621000722
 MeshFilter:
@@ -8266,7 +8172,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2908966203377817254}
+  m_Father: {fileID: 9063115683318630151}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3609069436265197788
 MeshFilter:
@@ -8325,7 +8231,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &8195516112616658338
+--- !u!1 &8250373620723818749
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8333,28 +8239,30 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1822924595874767613}
+  - component: {fileID: 4766567793765518765}
   m_Layer: 0
-  m_Name: Ford_ModelT_1912_Wheel_FR_Steer
+  m_Name: Ford_ModelT_1912_Wheel_RL_Spin
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1822924595874767613
+--- !u!4 &4766567793765518765
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8195516112616658338}
+  m_GameObject: {fileID: 8250373620723818749}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0071499995, y: -0.0127, z: 0.0038100001}
+  m_LocalPosition: {x: 0.0071499995, y: 0.0127, z: 0.0038100001}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 750562325990286351}
+  - {fileID: 6464914393012995490}
+  - {fileID: 7483744414024694940}
+  - {fileID: 4948134376317806692}
   m_Father: {fileID: 6488935389674573002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8315897048366035147
@@ -8388,7 +8296,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3814746483987022887}
+  m_Father: {fileID: 7348059742167661962}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5796988243982413109
 MeshFilter:
@@ -8509,7 +8417,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 46283533508230667}
+  m_Father: {fileID: 888278750847427475}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4925751975839702711
 MeshFilter:
@@ -8670,7 +8578,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1507589536485948560}
+  m_Father: {fileID: 6893209245142155093}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2298647892199151071
 MeshFilter:
@@ -8760,7 +8668,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 9063115683318630151}
+  m_Father: {fileID: 6393400104663134149}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3459438034087892049
 MeshFilter:
@@ -8819,6 +8727,38 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &8627205597171547638
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7499182608365146957}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Throttle_Pedal_Pivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7499182608365146957
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8627205597171547638}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.0016, y: 0.001, z: 0.0061999997}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5021546189560781299}
+  m_Father: {fileID: 278380743278140534}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8719280960452746421
 GameObject:
   m_ObjectHideFlags: 0
@@ -8850,7 +8790,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1711980272710915064}
+  m_Father: {fileID: 84269205012377604}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4933208535523738185
 MeshFilter:
@@ -8909,6 +8849,40 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &8861451725622774798
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 888278750847427475}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Wheel_RR_Spin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &888278750847427475
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8861451725622774798}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.0071499995, y: 0.0127, z: 0.0038100001}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2251185675560083963}
+  - {fileID: 5974778340807412563}
+  - {fileID: 3335737592242666461}
+  m_Father: {fileID: 6488935389674573002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8867531054470836926
 GameObject:
   m_ObjectHideFlags: 0
@@ -8940,7 +8914,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5604764580155342623}
+  m_Father: {fileID: 8015692341037247388}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7018428773340337688
 MeshFilter:
@@ -8999,38 +8973,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &8873351786889231023
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4681615853705474838}
-  m_Layer: 0
-  m_Name: Ford_ModelT_1912_Clutch_Pedal_Pivot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4681615853705474838
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8873351786889231023}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0011999999, y: 0.001, z: 0.0061999997}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 6692862794416107721}
-  m_Father: {fileID: 626177828292113997}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8913730572973068529
 GameObject:
   m_ObjectHideFlags: 0
@@ -9062,7 +9004,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 750562325990286351}
+  m_Father: {fileID: 5962197727597438632}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3846623175460529120
 MeshFilter:
@@ -9121,7 +9063,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &8931366539314093003
+--- !u!1 &8955590880978254787
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -9129,34 +9071,60 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5062755611324260431}
+  - component: {fileID: 6520643552600830368}
   m_Layer: 0
-  m_Name: Ford_ModelT_1912_Body_Root
+  m_Name: RB_DriverSeat
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5062755611324260431
+--- !u!4 &6520643552600830368
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8931366539314093003}
+  m_GameObject: {fileID: 8955590880978254787}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.19999999, y: 0.5899998, z: -0.58000004}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6966816031169544794}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8965939688526744493
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8852020316858322133}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Wheel_FL_Steer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8852020316858322133
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8965939688526744493}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalPosition: {x: 0.0071499995, y: -0.0127, z: 0.0038100001}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1511287644302015890}
-  - {fileID: 6866253262561955258}
-  - {fileID: 3707450442445081330}
-  - {fileID: 4799921290474877381}
-  - {fileID: 2515533838316758873}
-  - {fileID: 821048914130994582}
-  m_Father: {fileID: 6479918757763582561}
+  - {fileID: 4205853681194075417}
+  m_Father: {fileID: 181694776472267217}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8967278098318353765
 GameObject:
@@ -9189,7 +9157,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 750562325990286351}
+  m_Father: {fileID: 5962197727597438632}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4106911787670648885
 MeshFilter:
@@ -9279,7 +9247,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7952206246190139012}
+  m_Father: {fileID: 7499182608365146957}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1965680922459691438
 MeshFilter:
@@ -9338,6 +9306,38 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &9069334044649447451
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4902110756070682874}
+  m_Layer: 0
+  m_Name: Ford_ModelT_1912_Throttle_Pedal_Pivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4902110756070682874
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9069334044649447451}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.0016, y: 0.001, z: 0.0061999997}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 959584561894573552}
+  m_Father: {fileID: 6442835263856546882}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &9127200670761976368
 GameObject:
   m_ObjectHideFlags: 0
@@ -9369,7 +9369,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1711980272710915064}
+  m_Father: {fileID: 84269205012377604}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2332133238506981610
 MeshFilter:
@@ -9459,7 +9459,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1672744770125152119}
+  m_Father: {fileID: 6383702165285126508}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7390192705550117220
 MeshFilter:
@@ -9549,7 +9549,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8637528925712651987}
+  m_Father: {fileID: 4288092676073133619}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4965577175138916770
 MeshFilter:
@@ -9608,7 +9608,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1001 &1994081850124933298
+--- !u!1001 &8222301350665841307
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -9686,19 +9686,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 705349194962514304, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.38169143
+      value: -0.082542144
       objectReference: {fileID: 0}
     - target: {fileID: 705349194962514304, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.016208293
+      value: -0.30358845
       objectReference: {fileID: 0}
     - target: {fileID: 705349194962514304, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.061496064
+      value: -0.0258635
       objectReference: {fileID: 0}
     - target: {fileID: 705349194962514304, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.92209935
+      value: 0.94886875
       objectReference: {fileID: 0}
     - target: {fileID: 1194504367283453429, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalPosition.x
@@ -9714,19 +9714,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1194504367283453429, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.44150996
+      value: -0.47570363
       objectReference: {fileID: 0}
     - target: {fileID: 1194504367283453429, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.5759408
+      value: 0.5172573
       objectReference: {fileID: 0}
     - target: {fileID: 1194504367283453429, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.6845923
+      value: -0.7070623
       objectReference: {fileID: 0}
     - target: {fileID: 1194504367283453429, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.06851767
+      value: 0.0788283
       objectReference: {fileID: 0}
     - target: {fileID: 1515330750340973112, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalPosition.x
@@ -9770,19 +9770,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2185928966169705119, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.0050482047
+      value: 0.32427263
       objectReference: {fileID: 0}
     - target: {fileID: 2185928966169705119, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.02881685
+      value: -0.20931229
       objectReference: {fileID: 0}
     - target: {fileID: 2185928966169705119, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.06379841
+      value: 0.0077094845
       objectReference: {fileID: 0}
     - target: {fileID: 2185928966169705119, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.99753386
+      value: -0.9224838
       objectReference: {fileID: 0}
     - target: {fileID: 2637030460140124538, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.w
@@ -9831,15 +9831,15 @@ PrefabInstance:
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: neck
       value: 
-      objectReference: {fileID: 2498302699751471819}
+      objectReference: {fileID: 5412443237655972066}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: root
       value: 
-      objectReference: {fileID: 6280485225050935693}
+      objectReference: {fileID: 4512564401125385124}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: chest
       value: 
-      objectReference: {fileID: 3037080883772844489}
+      objectReference: {fileID: 4869232991920856032}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: input
       value: 
@@ -9847,11 +9847,11 @@ PrefabInstance:
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: spine
       value: 
-      objectReference: {fileID: 7186979125194872586}
+      objectReference: {fileID: 723489701054752035}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: pelvis
       value: 
-      objectReference: {fileID: 5774090479441666326}
+      objectReference: {fileID: 4149695222973141823}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: vehicle
       value: 
@@ -9863,71 +9863,71 @@ PrefabInstance:
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: leftFoot
       value: 
-      objectReference: {fileID: 4494447008199112633}
+      objectReference: {fileID: 6334425982432216464}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: leftHand
       value: 
-      objectReference: {fileID: 430546971594859053}
+      objectReference: {fileID: 7804317401627938820}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: leftShin
       value: 
-      objectReference: {fileID: 2053075393091604603}
+      objectReference: {fileID: 8487843092088808018}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: gearLever
       value: 
-      objectReference: {fileID: 8637528925712651987}
+      objectReference: {fileID: 4288092676073133619}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: leftThigh
       value: 
-      objectReference: {fileID: 6114286587417548771}
+      objectReference: {fileID: 4426284318021887434}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: rightFoot
       value: 
-      objectReference: {fileID: 1057202048196205194}
+      objectReference: {fileID: 7430080435623438499}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: rightHand
       value: 
-      objectReference: {fileID: 1325608308603169074}
+      objectReference: {fileID: 8922366266975443739}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: rightShin
       value: 
-      objectReference: {fileID: 1906601964822258770}
+      objectReference: {fileID: 8341371304530417275}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: rightThigh
       value: 
-      objectReference: {fileID: 4554542045343605192}
+      objectReference: {fileID: 6234079989645415393}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: seatAnchor
       value: 
-      objectReference: {fileID: 3066503512032919490}
+      objectReference: {fileID: 6520643552600830368}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: leftForearm
       value: 
-      objectReference: {fileID: 7063443864171344221}
+      objectReference: {fileID: 842588359933985652}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: leftClavicle
       value: 
-      objectReference: {fileID: 3982173109587968676}
+      objectReference: {fileID: 6842261114604777613}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: leftUpperArm
       value: 
-      objectReference: {fileID: 810610017078420807}
+      objectReference: {fileID: 7100136912600684398}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: rightForearm
       value: 
-      objectReference: {fileID: 6301199256605675701}
+      objectReference: {fileID: 4523098597826831004}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: rightClavicle
       value: 
-      objectReference: {fileID: 2707009156800965374}
+      objectReference: {fileID: 5487116211063822551}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: rightUpperArm
       value: 
-      objectReference: {fileID: 7830977223514307481}
+      objectReference: {fileID: 367647173327210928}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: steeringWheel
       value: 
-      objectReference: {fileID: 1514010625168081289}
+      objectReference: {fileID: 7040708307601952546}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: steeringWheelRim
       value: 
@@ -10062,19 +10062,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5538932444095301639, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9028941
+      value: 0.8370994
       objectReference: {fileID: 0}
     - target: {fileID: 5538932444095301639, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.24466774
+      value: -0.4154716
       objectReference: {fileID: 0}
     - target: {fileID: 5538932444095301639, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.16683604
+      value: -0.009803486
       objectReference: {fileID: 0}
     - target: {fileID: 5538932444095301639, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.3115859
+      value: 0.3557414
       objectReference: {fileID: 0}
     - target: {fileID: 5543859520124826762, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_Name
@@ -10110,19 +10110,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8575239257419850539, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.46429273
+      value: -0.5029347
       objectReference: {fileID: 0}
     - target: {fileID: 8575239257419850539, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.5101139
+      value: 0.4461604
       objectReference: {fileID: 0}
     - target: {fileID: 8575239257419850539, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.7207314
+      value: 0.73582095
       objectReference: {fileID: 0}
     - target: {fileID: 8575239257419850539, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.06901083
+      value: -0.08102601
       objectReference: {fileID: 0}
     - target: {fileID: 8651733257431502776, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.w
@@ -10150,122 +10150,122 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8766821986444274159, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.8922244
+      value: 0.8260821
       objectReference: {fileID: 0}
     - target: {fileID: 8766821986444274159, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.24369748
+      value: -0.41070768
       objectReference: {fileID: 0}
     - target: {fileID: 8766821986444274159, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.16461912
+      value: -0.004524183
       objectReference: {fileID: 0}
     - target: {fileID: 8766821986444274159, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.34270653
+      value: -0.38585898
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
---- !u!4 &430546971594859053 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2185928966169705119, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &810610017078420807 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1194504367283453429, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &1057202048196205194 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 1515330750340973112, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &1325608308603169074 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 705349194962514304, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &1906601964822258770 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 133413100245941472, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &2053075393091604603 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 563402752891422921, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &2498302699751471819 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4109437838692835961, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &2707009156800965374 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4484842633094099532, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &3037080883772844489 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 3569531618759078267, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &3982173109587968676 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 3238057039047072278, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &4494447008199112633 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2734561685628415755, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &4554542045343605192 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2637030460140124538, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &5774090479441666326 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5444243174146308516, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &6114286587417548771 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5725809747852349265, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &6280485225050935693 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5513710968665803071, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &6301199256605675701 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5538932444095301639, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &6631559867327149698 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5162372504467369520, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &7063443864171344221 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 8766821986444274159, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &7186979125194872586 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 8651733257431502776, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &7830977223514307481 stripped
+--- !u!4 &367647173327210928 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8575239257419850539, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 1994081850124933298}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &723489701054752035 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8651733257431502776, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &842588359933985652 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8766821986444274159, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3872838338883060907 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5162372504467369520, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4149695222973141823 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5444243174146308516, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4426284318021887434 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5725809747852349265, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4512564401125385124 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5513710968665803071, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4523098597826831004 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5538932444095301639, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &4869232991920856032 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3569531618759078267, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5412443237655972066 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4109437838692835961, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5487116211063822551 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4484842633094099532, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6234079989645415393 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2637030460140124538, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6334425982432216464 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2734561685628415755, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &6842261114604777613 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3238057039047072278, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7100136912600684398 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1194504367283453429, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7430080435623438499 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1515330750340973112, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7804317401627938820 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2185928966169705119, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8341371304530417275 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 133413100245941472, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8487843092088808018 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 563402752891422921, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8922366266975443739 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 705349194962514304, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 8222301350665841307}
   m_PrefabAsset: {fileID: 0}

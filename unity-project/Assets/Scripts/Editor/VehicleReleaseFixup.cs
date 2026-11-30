@@ -116,18 +116,19 @@ public static class VehicleReleaseFixup
             controller.rpm = controller.idleRpm;
             controller.temperature = 72f;
 
-            Transform steering = FindContains(root.transform, "SteeringWheel_Pivot");
-            if (steering != null)
+            Transform primarySteering = null;
+            foreach (Transform steering in root.GetComponentsInChildren<Transform>(true))
             {
-                controller.steeringWheelVisual = steering;
+                if (steering.name.IndexOf("SteeringWheel_Pivot", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                if (primarySteering == null) primarySteering = steering;
                 Transform rim = FindContains(steering, "Rim");
                 if (rim == null) rim = FindContains(steering, "SteeringWheel");
-                if (rim != null && rim != steering)
-                {
-                    Vector3 euler = rim.localEulerAngles;
-                    rim.localRotation = Quaternion.Euler(mount.rimPitch, euler.y, euler.z);
-                }
+                if (rim == null || rim == steering) continue;
+                Vector3 pivotEuler = steering.localEulerAngles;
+                pivotEuler.x = Mathf.DeltaAngle(rim.localEulerAngles.x, mount.rimPitch);
+                steering.localEulerAngles = pivotEuler;
             }
+            if (primarySteering != null) controller.steeringWheelVisual = primarySteering;
         }
 
         DriverRigController[] drivers = root.GetComponentsInChildren<DriverRigController>(true);
@@ -193,7 +194,7 @@ public static class VehicleReleaseFixup
             || driver.leftForearm == null || driver.rightForearm == null || driver.leftHand == null || driver.rightHand == null)
             return;
         driver.Rebind();
-        for (int attempt = 0; attempt < 5; attempt++)
+        for (int attempt = 0; attempt < 10; attempt++)
         {
             if (!driver.TryGetSteeringTargets(out Vector3 leftTarget, out Vector3 rightTarget))
                 break;
@@ -210,7 +211,7 @@ public static class VehicleReleaseFixup
             Vector3 direction = shoulderMidpoint - driver.steeringWheel.position;
             if (direction.sqrMagnitude < 0.0001f)
                 break;
-            driver.steeringWheel.position += direction.normalized * Mathf.Min(excess + 0.005f, 0.03f);
+            driver.steeringWheel.position += direction.normalized * Mathf.Min(excess + 0.005f, 0.05f);
         }
         driver.Rebind();
     }

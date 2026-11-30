@@ -1,0 +1,65 @@
+Mono path[0] = 'D:/programming/RussoBaltTheRoad/Builds/RussoBaltTheRoad_Data/Managed'
+Mono config path = 'D:/programming/RussoBaltTheRoad/Builds/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialize engine version: 6000.6.10f1 (40e81493c67d)
+[EntityIdStore] init: page-table path, blockCount=262144, entitiesPerBlock=1024, top-level=2097152 bytes, sizeof(Block)=16512 (lazily allocated per committed block)
+[Subsystems] Discovering subsystems at path D:/programming/RussoBaltTheRoad/Builds/RussoBaltTheRoad_Data/UnitySubsystems
+[D3D12 Device Filter] Vendor Name: NVIDIA
+[D3D12 Device Filter] Device Name: NVIDIA GeForce RTX 2080 Super with Max-Q Design
+[D3D12 Device Filter] Driver Version: 31.0.15.4633
+[D3D12 Device Filter] Feature Level: 12.1
+[D3D12 Device Filter] Graphics Memory: 3072 MB
+[D3D12 Device Filter] Processor Count: 16
+[D3D12 Device Filter] Device Type: Discrete
+[D3D12 Device Filter] D3D12 API denied by user filter: {"Graphics Memory Comparator": Less Than"Graphics Memory": "3600", "Device Type:": Do Not Care}
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 2080 Super with Max-Q Design (ID=0x1ed3)
+    Vendor:   NVIDIA
+    VRAM:     3072 MB
+    Driver:   31.0.15.4633
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.010 seconds
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+
+Using Windows.Gaming.Input
+UnloadTime: 0.581600 ms
+Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 0.855400 ms
+Unloading 11 unused Assets to reduce memory usage. Loaded Objects now: 2865.
+Total: 1.585200 ms (FindLiveObjects: 0.168200 ms CreateObjectMapping: 0.078800 ms MarkObjects: 1.154200 ms  DeleteObjects: 0.016400 ms)
+
+Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 1.142400 ms
+[NetworkCar] owner=0 role=client/proxy localThrottle=-1,00 serverThrottle=0,00 speed=0,00 inputAge=0,00s stateAge=0,00s sent=0 received=0
+[Lobby] Settings track=winter_departure raceType=0 laps=1 weather=0 role=client
+[NetworkCar] owner=1 role=client/owner localThrottle=-1,00 serverThrottle=0,00 speed=0,00 inputAge=0,00s stateAge=0,00s sent=0 received=0
+[LAN] Игрок подключился: 1
+Unloading 9 unused Assets to reduce memory usage. Loaded Objects now: 5124.
+Total: 4.108400 ms (FindLiveObjects: 0.348400 ms CreateObjectMapping: 0.132000 ms MarkObjects: 3.221900 ms  DeleteObjects: 0.038300 ms)
+
+[Lobby] Settings track=alps_pass raceType=0 laps=1 weather=0 role=client
+[Lobby] Settings track=alps_pass raceType=0 laps=2 weather=0 role=client
+[Lobby] Settings track=alps_pass raceType=0 laps=2 weather=1 role=client
+[LobbyUI] ToggleReady previous=False client=1
+Unloading 4 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 0.777400 ms
+[Race] Scene=Race_Alps track=alps_pass network=True laps=2
+Unloading 917 unused Assets to reduce memory usage. Loaded Objects now: 8167.
+Total: 4.723800 ms (FindLiveObjects: 0.468900 ms CreateObjectMapping: 0.262100 ms MarkObjects: 3.288300 ms  DeleteObjects: 0.363300 ms)
+
+[NetworkCar] owner=1 role=client/owner localThrottle=0,00 serverThrottle=0,00 speed=0,00 inputAge=0,00s stateAge=0,00s sent=920 received=0
+[NetworkCar] owner=1 role=client/owner localThrottle=1,00 serverThrottle=1,00 speed=11,61 inputAge=0,00s stateAge=0,00s sent=1071 received=0
+[NetworkCar] owner=1 role=client/owner localThrottle=1,00 serverThrottle=1,00 speed=10,78 inputAge=0,00s stateAge=0,00s sent=1221 received=0
+[NetworkCar] owner=1 role=client/owner localThrottle=1,00 serverThrottle=1,00 speed=9,86 inputAge=0,00s stateAge=0,00s sent=1371 received=0
+[NetworkCar] owner=1 role=client/owner localThrottle=1,00 serverThrottle=1,00 speed=0,00 inputAge=0,00s stateAge=0,01s sent=1521 received=0

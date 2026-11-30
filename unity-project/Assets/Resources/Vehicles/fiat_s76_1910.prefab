@@ -31,7 +31,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3084820992028088023}
+  m_Father: {fileID: 5371966945208193871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8226365417683223791
 MeshFilter:
@@ -121,7 +121,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1513585553571077530}
+  m_Father: {fileID: 4295405987729479882}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5751681921228274645
 MeshFilter:
@@ -180,6 +180,40 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &11020827237542783
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8741735643684526137}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_Wheel_RL_Spin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8741735643684526137
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 11020827237542783}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.0064999997, y: 0.0185, z: 0.0046}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1461465163220063027}
+  - {fileID: 5680423410775210185}
+  - {fileID: 2215482218714997676}
+  m_Father: {fileID: 3047297561088867834}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &28587859004406376
 GameObject:
   m_ObjectHideFlags: 0
@@ -211,7 +245,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2469463235592804857}
+  m_Father: {fileID: 8741735643684526137}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &980234410941521441
 MeshFilter:
@@ -270,6 +304,72 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &46047199214293893
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5978096527537573037}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_Wheel_FR_Spin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5978096527537573037
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 46047199214293893}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 694718208576190923}
+  - {fileID: 3932936928555162618}
+  - {fileID: 4482371448917639870}
+  m_Father: {fileID: 3944467184026801827}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &273164676883501530
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2208322650112529362}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_Wheel_FR_Steer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2208322650112529362
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 273164676883501530}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.0064999997, y: -0.0185, z: 0.0046}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8622223220669100530}
+  m_Father: {fileID: 3047297561088867834}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &321779951496620497
 GameObject:
   m_ObjectHideFlags: 0
@@ -301,7 +401,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8976439202774709711}
+  m_Father: {fileID: 8985393817887353204}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1610373260661243913
 MeshFilter:
@@ -391,7 +491,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3084820992028088023}
+  m_Father: {fileID: 5371966945208193871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2493003222268874247
 MeshFilter:
@@ -450,40 +550,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &623255591686856161
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 617535119134761034}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_Cockpit_Root
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &617535119134761034
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 623255591686856161}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 4781176763950438302}
-  - {fileID: 5354662448441070386}
-  - {fileID: 2205287631236672402}
-  m_Father: {fileID: 2280565397774992227}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &731737225201944649
 GameObject:
   m_ObjectHideFlags: 0
@@ -515,7 +581,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3084820992028088023}
+  m_Father: {fileID: 5371966945208193871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7084646359740522896
 MeshFilter:
@@ -574,6 +640,40 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &748327206444772268
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2801558222438053934}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_Cockpit_Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2801558222438053934
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 748327206444772268}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8838557976900385103}
+  - {fileID: 5233086261568355218}
+  - {fileID: 6056272247047908608}
+  m_Father: {fileID: 3047297561088867834}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &771097399513603425
 GameObject:
   m_ObjectHideFlags: 0
@@ -605,7 +705,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1379498604717119920}
+  m_Father: {fileID: 7571074499964863374}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1021196647394219777
 MeshFilter:
@@ -693,13 +793,13 @@ Transform:
   m_LocalScale: {x: 100, y: 100, z: 100}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 3084820992028088023}
-  - {fileID: 6192495521399446742}
-  - {fileID: 2103233172835087415}
-  - {fileID: 2326549526902101438}
-  - {fileID: 9122319164259264788}
-  - {fileID: 2469463235592804857}
-  - {fileID: 5413330473009753689}
+  - {fileID: 5371966945208193871}
+  - {fileID: 1298821162987846379}
+  - {fileID: 2801558222438053934}
+  - {fileID: 4210705673008742666}
+  - {fileID: 2208322650112529362}
+  - {fileID: 8741735643684526137}
+  - {fileID: 162319805129328297}
   m_Father: {fileID: 4578946842499514555}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &838069293487988995
@@ -733,7 +833,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5855936420974624984}
+  m_Father: {fileID: 7224310696680838375}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7042067975891537166
 MeshFilter:
@@ -823,7 +923,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 781236999384523508}
+  m_Father: {fileID: 3457032027225428966}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &417200179716437459
 MeshFilter:
@@ -882,7 +982,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &1123974447444991713
+--- !u!1 &1171956337592814905
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -890,31 +990,30 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5855936420974624984}
+  - component: {fileID: 2221925514104181206}
   m_Layer: 0
-  m_Name: Fiat_S76_1910_Cockpit_Root
+  m_Name: Fiat_S76_1910_GearLever_Pivot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5855936420974624984
+--- !u!4 &2221925514104181206
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1123974447444991713}
+  m_GameObject: {fileID: 1171956337592814905}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalPosition: {x: -0.001, y: 0.0066, z: 0.010399999}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4004086719276120130}
-  - {fileID: 3006350089469247997}
-  - {fileID: 7548378579064319792}
-  m_Father: {fileID: 3392179713553541136}
+  - {fileID: 7483231049142767487}
+  - {fileID: 3917929600560976150}
+  m_Father: {fileID: 2998175577955087332}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1246542339139159316
 GameObject:
@@ -947,7 +1046,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 617535119134761034}
+  m_Father: {fileID: 2998175577955087332}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2202308977636720123
 MeshFilter:
@@ -1006,40 +1105,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &1293040867442850798
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2469463235592804857}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_Wheel_RL_Spin
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2469463235592804857
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1293040867442850798}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0064999997, y: 0.0185, z: 0.0046}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1461465163220063027}
-  - {fileID: 5680423410775210185}
-  - {fileID: 2215482218714997676}
-  m_Father: {fileID: 3047297561088867834}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1359168527705917490
 GameObject:
   m_ObjectHideFlags: 0
@@ -1071,7 +1136,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4296615307774771653}
+  m_Father: {fileID: 7437646281921430896}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2765304076096050497
 MeshFilter:
@@ -1130,6 +1195,38 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &1459379531253666631
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2907068211255762911}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_SteeringWheel_Pivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2907068211255762911
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1459379531253666631}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.93819135, y: 0.000000056138898, z: 0.000000056138898, w: 0.34611705}
+  m_LocalPosition: {x: 0.0023, y: 0.0047999998, z: 0.012499999}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 147536226042657922}
+  m_Father: {fileID: 2998175577955087332}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1525276272253698602
 GameObject:
   m_ObjectHideFlags: 0
@@ -1161,7 +1258,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3724792451841622630}
+  m_Father: {fileID: 4822656764300489958}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6267870339343923450
 MeshFilter:
@@ -1251,7 +1348,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4581642949445183012}
+  m_Father: {fileID: 6771548125137477507}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2726133809026534152
 MeshFilter:
@@ -1381,6 +1478,38 @@ WheelCollider:
   m_LayerOverridePriority: 0
   m_Enabled: 1
   m_ProvidesContacts: 0
+--- !u!1 &1700230533328207552
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3944467184026801827}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_Wheel_FR_Steer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3944467184026801827
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1700230533328207552}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.0064999997, y: -0.0185, z: 0.0046}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5978096527537573037}
+  m_Father: {fileID: 3392179713553541136}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1776671537036151043
 GameObject:
   m_ObjectHideFlags: 0
@@ -1412,7 +1541,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7919995894556254746}
+  m_Father: {fileID: 2208172523144851813}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4826958794289797759
 MeshFilter:
@@ -1502,7 +1631,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 9122034298071133067}
+  m_Father: {fileID: 5978096527537573037}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7567127183564373611
 MeshFilter:
@@ -1561,6 +1690,74 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &1877385994918568389
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8985393817887353204}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_Body_Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8985393817887353204
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1877385994918568389}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5839159576827175889}
+  - {fileID: 4139729852556307166}
+  - {fileID: 1987066051487468882}
+  - {fileID: 2576189289649703502}
+  - {fileID: 4013559103699226121}
+  m_Father: {fileID: 3392179713553541136}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1923883474516262617
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6056272247047908608}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_SteeringWheel_Pivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6056272247047908608
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1923883474516262617}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.93819135, y: 0.000000056138898, z: 0.000000056138898, w: 0.34611705}
+  m_LocalPosition: {x: 0.0021820397, y: 0.005953787, z: 0.013451219}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6036513083918921155}
+  m_Father: {fileID: 2801558222438053934}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1924058004119034352
 GameObject:
   m_ObjectHideFlags: 0
@@ -1592,7 +1789,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4581642949445183012}
+  m_Father: {fileID: 6771548125137477507}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3331930387322500518
 MeshFilter:
@@ -1651,6 +1848,39 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &1979703282197295942
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1298821162987846379}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_Chassis_Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1298821162987846379
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1979703282197295942}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7633361925234837373}
+  - {fileID: 6207161334019318207}
+  m_Father: {fileID: 3047297561088867834}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2053925730475567830
 GameObject:
   m_ObjectHideFlags: 0
@@ -1682,7 +1912,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1379498604717119920}
+  m_Father: {fileID: 7571074499964863374}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2736164910517899342
 MeshFilter:
@@ -1741,70 +1971,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &2290292599915073631
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6783476853990943503}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_Wheel_FL_Steer
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6783476853990943503
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2290292599915073631}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0064999997, y: -0.0185, z: 0.0046}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 3382482418824447380}
-  m_Father: {fileID: 2280565397774992227}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2316219362961078804
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5242858784876754591}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_SteeringWheel_Pivot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &5242858784876754591
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2316219362961078804}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0022109102, y: 0.005671401, z: 0.013218409}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 6036513083918921155}
-  m_Father: {fileID: 2103233172835087415}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2411405084361391366
 GameObject:
   m_ObjectHideFlags: 0
@@ -1836,7 +2002,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4781176763950438302}
+  m_Father: {fileID: 2221925514104181206}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3009478905952247661
 MeshFilter:
@@ -1895,40 +2061,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &2542389393880564484
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7919995894556254746}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_Wheel_RL_Spin
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7919995894556254746
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2542389393880564484}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0064999997, y: 0.0185, z: 0.0046}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 2590555722881316322}
-  - {fileID: 7583415023876613554}
-  - {fileID: 5091481351598022967}
-  m_Father: {fileID: 2280565397774992227}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2562138143107432223
 GameObject:
   m_ObjectHideFlags: 0
@@ -1960,7 +2092,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2469463235592804857}
+  m_Father: {fileID: 8741735643684526137}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3112657088900214303
 MeshFilter:
@@ -2050,7 +2182,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4296615307774771653}
+  m_Father: {fileID: 7437646281921430896}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3371783012715177660
 MeshFilter:
@@ -2109,6 +2241,40 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &2607076943690342572
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4295405987729479882}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_Wheel_RR_Spin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4295405987729479882
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2607076943690342572}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.0064999997, y: 0.0185, z: 0.0046}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3363942337457471353}
+  - {fileID: 8240141512130486778}
+  - {fileID: 6221561800690595795}
+  m_Father: {fileID: 3392179713553541136}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2735474284958274291
 GameObject:
   m_ObjectHideFlags: 0
@@ -2140,7 +2306,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5413330473009753689}
+  m_Father: {fileID: 162319805129328297}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3987297298629051671
 MeshFilter:
@@ -2199,40 +2365,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &2737699654142637547
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 781236999384523508}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_Wheel_RL_Spin
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &781236999384523508
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2737699654142637547}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0064999997, y: 0.0185, z: 0.0046}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 2281165208687063528}
-  - {fileID: 7178282158238991110}
-  - {fileID: 1051223006081433010}
-  m_Father: {fileID: 3392179713553541136}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2745633721259769090
 GameObject:
   m_ObjectHideFlags: 0
@@ -2264,7 +2396,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3084820992028088023}
+  m_Father: {fileID: 5371966945208193871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3482510774123563964
 MeshFilter:
@@ -2323,7 +2455,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &3051386534937828424
+--- !u!1 &3173792825269265769
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2331,73 +2463,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5667517599633436723}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_Wheel_FR_Spin
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &5667517599633436723
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3051386534937828424}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 4783016314040890088}
-  - {fileID: 6070629003199014574}
-  - {fileID: 3478686298320913071}
-  m_Father: {fileID: 9122319164259264788}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &3146817780972028402
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2205287631236672402}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_SteeringWheel_Pivot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2205287631236672402
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3146817780972028402}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0023, y: 0.0047999998, z: 0.012499999}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 147536226042657922}
-  m_Father: {fileID: 617535119134761034}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &3178765965053954815
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 3430830456772494361}
+  - component: {fileID: 162319805129328297}
   m_Layer: 0
   m_Name: Fiat_S76_1910_Wheel_RR_Spin
   m_TagString: Untagged
@@ -2405,23 +2471,23 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3430830456772494361
+--- !u!4 &162319805129328297
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3178765965053954815}
+  m_GameObject: {fileID: 3173792825269265769}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0.0064999997, y: 0.0185, z: 0.0046}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 509767974586115954}
-  - {fileID: 6374164530679870315}
-  - {fileID: 9141797357995633275}
-  m_Father: {fileID: 2280565397774992227}
+  - {fileID: 5782527914889756472}
+  - {fileID: 7813849886248579476}
+  - {fileID: 8762847010214521388}
+  m_Father: {fileID: 3047297561088867834}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3184452240406332537
 GameObject:
@@ -2454,7 +2520,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5765355986951925922}
+  m_Father: {fileID: 8711140075851172080}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5372708281977277075
 MeshFilter:
@@ -2544,7 +2610,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1379498604717119920}
+  m_Father: {fileID: 7571074499964863374}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6997489190485969390
 MeshFilter:
@@ -2634,7 +2700,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3084820992028088023}
+  m_Father: {fileID: 5371966945208193871}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8360366919602927541
 MeshFilter:
@@ -2724,7 +2790,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8976439202774709711}
+  m_Father: {fileID: 8985393817887353204}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6746436022889360518
 MeshFilter:
@@ -2814,7 +2880,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5667517599633436723}
+  m_Father: {fileID: 8622223220669100530}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &391998544835241412
 MeshFilter:
@@ -2873,7 +2939,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &3706424027637281303
+--- !u!1 &3708589787902923545
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2881,41 +2947,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1513585553571077530}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_Wheel_RR_Spin
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1513585553571077530
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3706424027637281303}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0064999997, y: 0.0185, z: 0.0046}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 3363942337457471353}
-  - {fileID: 8240141512130486778}
-  - {fileID: 6221561800690595795}
-  m_Father: {fileID: 3392179713553541136}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &3820110210252926345
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 3084820992028088023}
+  - component: {fileID: 7571074499964863374}
   m_Layer: 0
   m_Name: Fiat_S76_1910_Body_Root
   m_TagString: Untagged
@@ -2923,25 +2955,57 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &3084820992028088023
+--- !u!4 &7571074499964863374
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3820110210252926345}
+  m_GameObject: {fileID: 3708589787902923545}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8136620820634538850}
-  - {fileID: 9127234061161169105}
-  - {fileID: 6006820465493459935}
-  - {fileID: 3601481182798599894}
-  - {fileID: 6471084465625052684}
-  m_Father: {fileID: 3047297561088867834}
+  - {fileID: 7897415425077135206}
+  - {fileID: 2522868878404158950}
+  - {fileID: 2194786533145957977}
+  - {fileID: 8365206752609933907}
+  - {fileID: 4333273389804995890}
+  m_Father: {fileID: 2280565397774992227}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3763651862732734383
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1970188384246848459}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_SteeringWheel_Pivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1970188384246848459
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3763651862732734383}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.93819135, y: 0.000000056138898, z: 0.000000056138898, w: 0.34611705}
+  m_LocalPosition: {x: 0.0023, y: 0.0047999998, z: 0.012499999}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5252942573861893939}
+  m_Father: {fileID: 7224310696680838375}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3898304804275181213
 GameObject:
@@ -2974,7 +3038,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 6192495521399446742}
+  m_Father: {fileID: 1298821162987846379}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3567454062815489410
 MeshFilter:
@@ -3064,7 +3128,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3430830456772494361}
+  m_Father: {fileID: 6441848345467015200}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6247676160222322381
 MeshFilter:
@@ -3154,7 +3218,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 6192495521399446742}
+  m_Father: {fileID: 1298821162987846379}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5076686512430504552
 MeshFilter:
@@ -3244,7 +3308,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8976439202774709711}
+  m_Father: {fileID: 8985393817887353204}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7073491741395438825
 MeshFilter:
@@ -3334,7 +3398,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2103233172835087415}
+  m_Father: {fileID: 2801558222438053934}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5057779675655112040
 MeshFilter:
@@ -3424,7 +3488,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8976439202774709711}
+  m_Father: {fileID: 8985393817887353204}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7971474034801388256
 MeshFilter:
@@ -3483,39 +3547,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &4228230861046812511
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1385253451269315710}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_Chassis_Root
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1385253451269315710
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4228230861046812511}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1503494956404058939}
-  - {fileID: 2179595740874824217}
-  m_Father: {fileID: 2280565397774992227}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4309582834842585923
 GameObject:
   m_ObjectHideFlags: 0
@@ -3545,13 +3576,13 @@ Transform:
   m_LocalScale: {x: 100, y: 100, z: 100}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8976439202774709711}
-  - {fileID: 3724792451841622630}
-  - {fileID: 5855936420974624984}
-  - {fileID: 2761735493973890652}
-  - {fileID: 1418819506544020552}
-  - {fileID: 781236999384523508}
-  - {fileID: 1513585553571077530}
+  - {fileID: 8985393817887353204}
+  - {fileID: 4822656764300489958}
+  - {fileID: 7224310696680838375}
+  - {fileID: 4182070121603848727}
+  - {fileID: 3944467184026801827}
+  - {fileID: 3457032027225428966}
+  - {fileID: 4295405987729479882}
   m_Father: {fileID: 4578946842499514555}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4443290787780682268
@@ -3585,7 +3616,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4004086719276120130}
+  m_Father: {fileID: 6809070151563135614}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2731282207474781712
 MeshFilter:
@@ -3675,7 +3706,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7919995894556254746}
+  m_Father: {fileID: 2208172523144851813}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7630490603468411445
 MeshFilter:
@@ -3765,7 +3796,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 781236999384523508}
+  m_Father: {fileID: 3457032027225428966}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5800829720473950866
 MeshFilter:
@@ -3824,7 +3855,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &4568583117229237017
+--- !u!1 &4577854157584404020
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3832,30 +3863,31 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4511861909083865796}
+  - component: {fileID: 7437646281921430896}
   m_Layer: 0
-  m_Name: Fiat_S76_1910_GearLever_Pivot
+  m_Name: Fiat_S76_1910_Wheel_FL_Spin
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4511861909083865796
+--- !u!4 &7437646281921430896
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4568583117229237017}
+  m_GameObject: {fileID: 4577854157584404020}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0010160003, y: 0.006212479, z: 0.012225608}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2001604026146932895}
-  - {fileID: 5780447788751203211}
-  m_Father: {fileID: 2103233172835087415}
+  - {fileID: 6667027824552545735}
+  - {fileID: 508898545810462159}
+  - {fileID: 8271282673942483957}
+  m_Father: {fileID: 4182070121603848727}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4613679495129581829
 GameObject:
@@ -3919,7 +3951,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3382482418824447380}
+  m_Father: {fileID: 3519183301983519164}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1048930950075639424
 MeshFilter:
@@ -4009,7 +4041,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3430830456772494361}
+  m_Father: {fileID: 6441848345467015200}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4027669679048563997
 MeshFilter:
@@ -4099,7 +4131,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1513585553571077530}
+  m_Father: {fileID: 4295405987729479882}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7828214926187894233
 MeshFilter:
@@ -4158,7 +4190,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &5050870659832204324
+--- !u!1 &4961707297947685728
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4166,7 +4198,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1379498604717119920}
+  - component: {fileID: 5371966945208193871}
   m_Layer: 0
   m_Name: Fiat_S76_1910_Body_Root
   m_TagString: Untagged
@@ -4174,25 +4206,25 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1379498604717119920
+--- !u!4 &5371966945208193871
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5050870659832204324}
+  m_GameObject: {fileID: 4961707297947685728}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 7897415425077135206}
-  - {fileID: 2522868878404158950}
-  - {fileID: 2194786533145957977}
-  - {fileID: 8365206752609933907}
-  - {fileID: 4333273389804995890}
-  m_Father: {fileID: 2280565397774992227}
+  - {fileID: 8136620820634538850}
+  - {fileID: 9127234061161169105}
+  - {fileID: 6006820465493459935}
+  - {fileID: 3601481182798599894}
+  - {fileID: 6471084465625052684}
+  m_Father: {fileID: 3047297561088867834}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5071178715179369815
 GameObject:
@@ -4225,7 +4257,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2469463235592804857}
+  m_Father: {fileID: 8741735643684526137}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3469255320019066235
 MeshFilter:
@@ -4315,7 +4347,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4581642949445183012}
+  m_Father: {fileID: 6771548125137477507}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2219430405331315203
 MeshFilter:
@@ -4374,7 +4406,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &5187163237915058372
+--- !u!1 &5133484803721690968
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4382,29 +4414,65 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2326549526902101438}
+  - component: {fileID: 2208172523144851813}
   m_Layer: 0
-  m_Name: Fiat_S76_1910_Wheel_FL_Steer
+  m_Name: Fiat_S76_1910_Wheel_RL_Spin
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2326549526902101438
+--- !u!4 &2208172523144851813
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5187163237915058372}
+  m_GameObject: {fileID: 5133484803721690968}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0064999997, y: -0.0185, z: 0.0046}
+  m_LocalPosition: {x: 0.0064999997, y: 0.0185, z: 0.0046}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 5765355986951925922}
-  m_Father: {fileID: 3047297561088867834}
+  - {fileID: 2590555722881316322}
+  - {fileID: 7583415023876613554}
+  - {fileID: 5091481351598022967}
+  m_Father: {fileID: 2280565397774992227}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &5250484092743845907
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3457032027225428966}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_Wheel_RL_Spin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3457032027225428966
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5250484092743845907}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.0064999997, y: 0.0185, z: 0.0046}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2281165208687063528}
+  - {fileID: 7178282158238991110}
+  - {fileID: 1051223006081433010}
+  m_Father: {fileID: 3392179713553541136}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5289402343628529718
 GameObject:
@@ -4437,7 +4505,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 9122034298071133067}
+  m_Father: {fileID: 5978096527537573037}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8673533414012801730
 MeshFilter:
@@ -4496,7 +4564,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &5389643475253148217
+--- !u!1 &5418589854586861572
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4504,65 +4572,30 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 9122034298071133067}
+  - component: {fileID: 8838557976900385103}
   m_Layer: 0
-  m_Name: Fiat_S76_1910_Wheel_FR_Spin
+  m_Name: Fiat_S76_1910_GearLever_Pivot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &9122034298071133067
+--- !u!4 &8838557976900385103
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5389643475253148217}
+  m_GameObject: {fileID: 5418589854586861572}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalPosition: {x: 0.0010160003, y: 0.006212479, z: 0.012225608}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 694718208576190923}
-  - {fileID: 3932936928555162618}
-  - {fileID: 4482371448917639870}
-  m_Father: {fileID: 1418819506544020552}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &5417460302942302045
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5413330473009753689}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_Wheel_RR_Spin
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &5413330473009753689
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5417460302942302045}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0064999997, y: 0.0185, z: 0.0046}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 5782527914889756472}
-  - {fileID: 7813849886248579476}
-  - {fileID: 8762847010214521388}
-  m_Father: {fileID: 3047297561088867834}
+  - {fileID: 2001604026146932895}
+  - {fileID: 5780447788751203211}
+  m_Father: {fileID: 2801558222438053934}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5423601686989526659
 GameObject:
@@ -4595,7 +4628,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5667517599633436723}
+  m_Father: {fileID: 8622223220669100530}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7953930088554743367
 MeshFilter:
@@ -4685,7 +4718,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4511861909083865796}
+  m_Father: {fileID: 8838557976900385103}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3546866754747683047
 MeshFilter:
@@ -4744,38 +4777,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &5812966304663634470
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2177522878973846401}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_Wheel_FR_Steer
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2177522878973846401
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5812966304663634470}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0064999997, y: -0.0185, z: 0.0046}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 4581642949445183012}
-  m_Father: {fileID: 2280565397774992227}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5831506088110062524
 GameObject:
   m_ObjectHideFlags: 0
@@ -4838,7 +4839,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5667517599633436723}
+  m_Father: {fileID: 8622223220669100530}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1910457117356088597
 MeshFilter:
@@ -4928,39 +4929,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4578946842499514555}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &5903803087077703018
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4004086719276120130}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_GearLever_Pivot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4004086719276120130
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5903803087077703018}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.001, y: 0.0066, z: 0.010399999}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 3620771257191363499}
-  - {fileID: 2448653542185769282}
-  m_Father: {fileID: 5855936420974624984}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5912690205977935003
 GameObject:
   m_ObjectHideFlags: 0
@@ -4992,7 +4960,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4296615307774771653}
+  m_Father: {fileID: 7437646281921430896}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &321475375374393879
 MeshFilter:
@@ -5051,7 +5019,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &6238591022587086649
+--- !u!1 &6142054803564470449
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -5059,33 +5027,31 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8976439202774709711}
+  - component: {fileID: 8622223220669100530}
   m_Layer: 0
-  m_Name: Fiat_S76_1910_Body_Root
+  m_Name: Fiat_S76_1910_Wheel_FR_Spin
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8976439202774709711
+--- !u!4 &8622223220669100530
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6238591022587086649}
+  m_GameObject: {fileID: 6142054803564470449}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 5839159576827175889}
-  - {fileID: 4139729852556307166}
-  - {fileID: 1987066051487468882}
-  - {fileID: 2576189289649703502}
-  - {fileID: 4013559103699226121}
-  m_Father: {fileID: 3392179713553541136}
+  - {fileID: 4783016314040890088}
+  - {fileID: 6070629003199014574}
+  - {fileID: 3478686298320913071}
+  m_Father: {fileID: 2208322650112529362}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6266378666421763651
 GameObject:
@@ -5118,7 +5084,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5765355986951925922}
+  m_Father: {fileID: 8711140075851172080}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4370442774697646845
 MeshFilter:
@@ -5177,39 +5143,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &6285059082530812517
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 3724792451841622630}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_Chassis_Root
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &3724792451841622630
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6285059082530812517}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 284240476446880159}
-  - {fileID: 9016521140985074854}
-  m_Father: {fileID: 3392179713553541136}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6309851973325306480
 GameObject:
   m_ObjectHideFlags: 0
@@ -5241,7 +5174,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4511861909083865796}
+  m_Father: {fileID: 8838557976900385103}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6949917446860193500
 MeshFilter:
@@ -5300,7 +5233,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &6333256228058566350
+--- !u!1 &6334262034253898642
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -5308,31 +5241,29 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4296615307774771653}
+  - component: {fileID: 1651438311505164096}
   m_Layer: 0
-  m_Name: Fiat_S76_1910_Wheel_FL_Spin
+  m_Name: Fiat_S76_1910_Wheel_FL_Steer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4296615307774771653
+--- !u!4 &1651438311505164096
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6333256228058566350}
+  m_GameObject: {fileID: 6334262034253898642}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalPosition: {x: 0.0064999997, y: -0.0185, z: 0.0046}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6667027824552545735}
-  - {fileID: 508898545810462159}
-  - {fileID: 8271282673942483957}
-  m_Father: {fileID: 2761735493973890652}
+  - {fileID: 3519183301983519164}
+  m_Father: {fileID: 2280565397774992227}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6379689603797404903
 GameObject:
@@ -5365,7 +5296,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3724792451841622630}
+  m_Father: {fileID: 4822656764300489958}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6305109371705245298
 MeshFilter:
@@ -5424,7 +5355,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &6440033434123862334
+--- !u!1 &6481073263806652763
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -5432,29 +5363,29 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1418819506544020552}
+  - component: {fileID: 4210705673008742666}
   m_Layer: 0
-  m_Name: Fiat_S76_1910_Wheel_FR_Steer
+  m_Name: Fiat_S76_1910_Wheel_FL_Steer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1418819506544020552
+--- !u!4 &4210705673008742666
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6440033434123862334}
+  m_GameObject: {fileID: 6481073263806652763}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0064999997, y: -0.0185, z: 0.0046}
+  m_LocalPosition: {x: 0.0064999997, y: -0.0185, z: 0.0046}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 9122034298071133067}
-  m_Father: {fileID: 3392179713553541136}
+  - {fileID: 8711140075851172080}
+  m_Father: {fileID: 3047297561088867834}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6540685854901564785
 GameObject:
@@ -5487,7 +5418,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3382482418824447380}
+  m_Father: {fileID: 3519183301983519164}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8078872264567252746
 MeshFilter:
@@ -5546,6 +5477,73 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &6565919989304696443
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7224310696680838375}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_Cockpit_Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7224310696680838375
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6565919989304696443}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6809070151563135614}
+  - {fileID: 3006350089469247997}
+  - {fileID: 1970188384246848459}
+  m_Father: {fileID: 3392179713553541136}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6570666219879671877
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6809070151563135614}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_GearLever_Pivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6809070151563135614
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6570666219879671877}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.001, y: 0.0066, z: 0.010399999}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3620771257191363499}
+  - {fileID: 2448653542185769282}
+  m_Father: {fileID: 7224310696680838375}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6590828300497261384
 GameObject:
   m_ObjectHideFlags: 0
@@ -5577,7 +5575,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 9122034298071133067}
+  m_Father: {fileID: 5978096527537573037}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7423669737836855984
 MeshFilter:
@@ -5667,6 +5665,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4578946842499514555}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6701206650277006131
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2438931243509996973}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_Wheel_FR_Steer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2438931243509996973
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6701206650277006131}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.0064999997, y: -0.0185, z: 0.0046}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6771548125137477507}
+  m_Father: {fileID: 2280565397774992227}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6875953134774000119
 GameObject:
   m_ObjectHideFlags: 0
@@ -5698,7 +5728,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1385253451269315710}
+  m_Father: {fileID: 1002771368108105215}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &9064254188307849927
 MeshFilter:
@@ -5757,6 +5787,40 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &6948580408135898559
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8711140075851172080}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_Wheel_FL_Spin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8711140075851172080
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6948580408135898559}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 947322308660429944}
+  - {fileID: 851324517749550228}
+  - {fileID: 5382587159680492798}
+  m_Father: {fileID: 4210705673008742666}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7178574349876188904
 GameObject:
   m_ObjectHideFlags: 0
@@ -5859,7 +5923,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1513585553571077530}
+  m_Father: {fileID: 4295405987729479882}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3460274596610844904
 MeshFilter:
@@ -5918,6 +5982,40 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &7414168000567084031
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6771548125137477507}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_Wheel_FR_Spin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6771548125137477507
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7414168000567084031}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1395025682887417726}
+  - {fileID: 6547019741555908815}
+  - {fileID: 76381152684443620}
+  m_Father: {fileID: 2438931243509996973}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7584507144667737819
 GameObject:
   m_ObjectHideFlags: 0
@@ -5949,7 +6047,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2205287631236672402}
+  m_Father: {fileID: 2907068211255762911}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2146756456316799243
 MeshFilter:
@@ -6039,7 +6137,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5413330473009753689}
+  m_Father: {fileID: 162319805129328297}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3887949778068193630
 MeshFilter:
@@ -6129,7 +6227,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4781176763950438302}
+  m_Father: {fileID: 2221925514104181206}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3861110401477852962
 MeshFilter:
@@ -6219,7 +6317,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1379498604717119920}
+  m_Father: {fileID: 7571074499964863374}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1313704088340280586
 MeshFilter:
@@ -6278,6 +6376,40 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &7799354898037923602
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3519183301983519164}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_Wheel_FL_Spin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3519183301983519164
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7799354898037923602}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1088322703226498665}
+  - {fileID: 7549589543987879674}
+  - {fileID: 8786419795987947753}
+  m_Father: {fileID: 1651438311505164096}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7866522373757325473
 GameObject:
   m_ObjectHideFlags: 0
@@ -6309,7 +6441,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1379498604717119920}
+  m_Father: {fileID: 7571074499964863374}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5216077385165048267
 MeshFilter:
@@ -6368,6 +6500,39 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &7950853990335867794
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4822656764300489958}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_Chassis_Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4822656764300489958
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7950853990335867794}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 284240476446880159}
+  - {fileID: 9016521140985074854}
+  m_Father: {fileID: 3392179713553541136}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7978688355996535416
 GameObject:
   m_ObjectHideFlags: 0
@@ -6399,7 +6564,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3382482418824447380}
+  m_Father: {fileID: 3519183301983519164}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8685328950044611082
 MeshFilter:
@@ -6458,7 +6623,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &8349406181341607599
+--- !u!1 &8176339555208867375
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -6466,31 +6631,30 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 9122319164259264788}
+  - component: {fileID: 9209265827292446978}
   m_Layer: 0
-  m_Name: Fiat_S76_1910_Wheel_FR_Steer
+  m_Name: RB_DriverSeat
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &9122319164259264788
+--- !u!4 &9209265827292446978
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8349406181341607599}
+  m_GameObject: {fileID: 8176339555208867375}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.0064999997, y: -0.0185, z: 0.0046}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.19, y: 0.52999973, z: -0.9000001}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 5667517599633436723}
-  m_Father: {fileID: 3047297561088867834}
+  m_Children: []
+  m_Father: {fileID: 4578946842499514555}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &8362869460308348274
+--- !u!1 &8223393800608170620
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -6498,31 +6662,29 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5765355986951925922}
+  - component: {fileID: 4182070121603848727}
   m_Layer: 0
-  m_Name: Fiat_S76_1910_Wheel_FL_Spin
+  m_Name: Fiat_S76_1910_Wheel_FL_Steer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5765355986951925922
+--- !u!4 &4182070121603848727
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8362869460308348274}
+  m_GameObject: {fileID: 8223393800608170620}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalPosition: {x: 0.0064999997, y: -0.0185, z: 0.0046}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 947322308660429944}
-  - {fileID: 851324517749550228}
-  - {fileID: 5382587159680492798}
-  m_Father: {fileID: 2326549526902101438}
+  - {fileID: 7437646281921430896}
+  m_Father: {fileID: 3392179713553541136}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8435742082715392240
 GameObject:
@@ -6555,7 +6717,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3430830456772494361}
+  m_Father: {fileID: 6441848345467015200}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &1499219451001475412
 MeshFilter:
@@ -6614,7 +6776,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &8453477783222333055
+--- !u!1 &8443945638273225363
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -6622,31 +6784,64 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4581642949445183012}
+  - component: {fileID: 6441848345467015200}
   m_Layer: 0
-  m_Name: Fiat_S76_1910_Wheel_FR_Spin
+  m_Name: Fiat_S76_1910_Wheel_RR_Spin
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4581642949445183012
+--- !u!4 &6441848345467015200
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8453477783222333055}
+  m_GameObject: {fileID: 8443945638273225363}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.0064999997, y: 0.0185, z: 0.0046}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 509767974586115954}
+  - {fileID: 6374164530679870315}
+  - {fileID: 9141797357995633275}
+  m_Father: {fileID: 2280565397774992227}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8458335790823214776
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1002771368108105215}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_Chassis_Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1002771368108105215
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8458335790823214776}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1395025682887417726}
-  - {fileID: 6547019741555908815}
-  - {fileID: 76381152684443620}
-  m_Father: {fileID: 2177522878973846401}
+  - {fileID: 1503494956404058939}
+  - {fileID: 2179595740874824217}
+  m_Father: {fileID: 2280565397774992227}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8488791337915613335
 GameObject:
@@ -6719,6 +6914,40 @@ WheelCollider:
   m_LayerOverridePriority: 0
   m_Enabled: 1
   m_ProvidesContacts: 0
+--- !u!1 &8565735107469591199
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2998175577955087332}
+  m_Layer: 0
+  m_Name: Fiat_S76_1910_Cockpit_Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2998175577955087332
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8565735107469591199}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2221925514104181206}
+  - {fileID: 5354662448441070386}
+  - {fileID: 2907068211255762911}
+  m_Father: {fileID: 2280565397774992227}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8605341258747494715
 GameObject:
   m_ObjectHideFlags: 0
@@ -6750,7 +6979,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 4004086719276120130}
+  m_Father: {fileID: 6809070151563135614}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6487416456551521543
 MeshFilter:
@@ -6840,7 +7069,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5413330473009753689}
+  m_Father: {fileID: 162319805129328297}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3007846746127034013
 MeshFilter:
@@ -6930,7 +7159,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5765355986951925922}
+  m_Father: {fileID: 8711140075851172080}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6126475740856102374
 MeshFilter:
@@ -7018,13 +7247,13 @@ Transform:
   m_LocalScale: {x: 100, y: 100, z: 100}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1379498604717119920}
-  - {fileID: 1385253451269315710}
-  - {fileID: 617535119134761034}
-  - {fileID: 6783476853990943503}
-  - {fileID: 2177522878973846401}
-  - {fileID: 7919995894556254746}
-  - {fileID: 3430830456772494361}
+  - {fileID: 7571074499964863374}
+  - {fileID: 1002771368108105215}
+  - {fileID: 2998175577955087332}
+  - {fileID: 1651438311505164096}
+  - {fileID: 2438931243509996973}
+  - {fileID: 2208172523144851813}
+  - {fileID: 6441848345467015200}
   m_Father: {fileID: 4578946842499514555}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8648967333539095594
@@ -7058,7 +7287,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7919995894556254746}
+  m_Father: {fileID: 2208172523144851813}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8983621212375084846
 MeshFilter:
@@ -7148,7 +7377,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7548378579064319792}
+  m_Father: {fileID: 1970188384246848459}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4827963214663049386
 MeshFilter:
@@ -7238,7 +7467,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1385253451269315710}
+  m_Father: {fileID: 1002771368108105215}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8315750846110779881
 MeshFilter:
@@ -7297,72 +7526,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &8764005791546016150
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 3382482418824447380}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_Wheel_FL_Spin
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &3382482418824447380
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8764005791546016150}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1088322703226498665}
-  - {fileID: 7549589543987879674}
-  - {fileID: 8786419795987947753}
-  m_Father: {fileID: 6783476853990943503}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &8768765337441728433
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2761735493973890652}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_Wheel_FL_Steer
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2761735493973890652
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8768765337441728433}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0064999997, y: -0.0185, z: 0.0046}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 4296615307774771653}
-  m_Father: {fileID: 3392179713553541136}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8792332153601861761
 GameObject:
   m_ObjectHideFlags: 0
@@ -7465,39 +7628,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4578946842499514555}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &8852891708503320598
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6192495521399446742}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_Chassis_Root
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6192495521399446742
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8852891708503320598}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 7633361925234837373}
-  - {fileID: 6207161334019318207}
-  m_Father: {fileID: 3047297561088867834}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8901698029007317057
 GameObject:
   m_ObjectHideFlags: 0
@@ -7529,7 +7659,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8976439202774709711}
+  m_Father: {fileID: 8985393817887353204}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3274326655244804081
 MeshFilter:
@@ -7588,39 +7718,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &9023256620358663173
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4781176763950438302}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_GearLever_Pivot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4781176763950438302
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9023256620358663173}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.001, y: 0.0066, z: 0.010399999}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 7483231049142767487}
-  - {fileID: 3917929600560976150}
-  m_Father: {fileID: 617535119134761034}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &9031121460109269766
 GameObject:
   m_ObjectHideFlags: 0
@@ -7669,8 +7766,8 @@ Transform:
   - {fileID: 8660347171303126232}
   - {fileID: 4369765846673262490}
   - {fileID: 6554556632697675412}
-  - {fileID: 7290576343623966691}
-  - {fileID: 6620969550075052984}
+  - {fileID: 7976750511461678556}
+  - {fileID: 9209265827292446978}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &4787927538140295577
@@ -7737,13 +7834,13 @@ MonoBehaviour:
   frontRight: {fileID: 2840403558837306558}
   rearLeft: {fileID: 5907095597008816740}
   rearRight: {fileID: 5540904910557412757}
-  frontLeftSteerVisual: {fileID: 9122319164259264788}
-  frontRightSteerVisual: {fileID: 2326549526902101438}
-  frontLeftSpinVisual: {fileID: 5667517599633436723}
-  frontRightSpinVisual: {fileID: 5765355986951925922}
-  rearLeftSpinVisual: {fileID: 5413330473009753689}
-  rearRightSpinVisual: {fileID: 2469463235592804857}
-  steeringWheelVisual: {fileID: 5242858784876754591}
+  frontLeftSteerVisual: {fileID: 2208322650112529362}
+  frontRightSteerVisual: {fileID: 4210705673008742666}
+  frontLeftSpinVisual: {fileID: 8622223220669100530}
+  frontRightSpinVisual: {fileID: 8711140075851172080}
+  rearLeftSpinVisual: {fileID: 162319805129328297}
+  rearRightSpinVisual: {fileID: 8741735643684526137}
+  steeringWheelVisual: {fileID: 6056272247047908608}
   steeringWheelAxis: {x: 0, y: 0.91, z: 0.414}
   steeringWheelRatio: 4
   cameraChasePosition: {x: 0, y: 2.95, z: -7.7}
@@ -7939,71 +8036,6 @@ LODGroup:
     - renderer: {fileID: 109961747666347436}
   m_Enabled: 1
   m_GlobalIlluminationLOD: 0
---- !u!1 &9071691583098074656
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2103233172835087415}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_Cockpit_Root
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2103233172835087415
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9071691583098074656}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 4511861909083865796}
-  - {fileID: 5233086261568355218}
-  - {fileID: 5242858784876754591}
-  m_Father: {fileID: 3047297561088867834}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &9089150010504471163
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6620969550075052984}
-  m_Layer: 0
-  m_Name: RB_DriverSeat
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &6620969550075052984
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9089150010504471163}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.19, y: 0.52999973, z: -0.9000001}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4578946842499514555}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &9103606171727428048
 GameObject:
   m_ObjectHideFlags: 0
@@ -8030,12 +8062,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9103606171727428048}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.54097444, y: 0, z: 0, w: 0.841039}
+  m_LocalRotation: {x: 0.601815, y: 0, z: -0, w: 0.79863554}
   m_LocalPosition: {x: -0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5242858784876754591}
+  m_Father: {fileID: 6056272247047908608}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &787090251747702173
 MeshFilter:
@@ -8094,38 +8126,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1 &9143333830395020355
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7548378579064319792}
-  m_Layer: 0
-  m_Name: Fiat_S76_1910_SteeringWheel_Pivot
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7548378579064319792
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9143333830395020355}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.0023, y: 0.0047999998, z: 0.012499999}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 5252942573861893939}
-  m_Father: {fileID: 5855936420974624984}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &9193018590069901465
 GameObject:
   m_ObjectHideFlags: 0
@@ -8157,7 +8157,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 781236999384523508}
+  m_Father: {fileID: 3457032027225428966}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7339579243760617805
 MeshFilter:
@@ -8216,7 +8216,7 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!1001 &2488585133013594579
+--- !u!1001 &2960960775316034540
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -8294,19 +8294,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 705349194962514304, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.3558482
+      value: 0.065012425
       objectReference: {fileID: 0}
     - target: {fileID: 705349194962514304, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.17400102
+      value: -0.5095259
       objectReference: {fileID: 0}
     - target: {fileID: 705349194962514304, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.050659742
+      value: -0.025233764
       objectReference: {fileID: 0}
     - target: {fileID: 705349194962514304, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.9168039
+      value: 0.8576247
       objectReference: {fileID: 0}
     - target: {fileID: 1194504367283453429, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalPosition.x
@@ -8322,19 +8322,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1194504367283453429, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.4604046
+      value: -0.49650106
       objectReference: {fileID: 0}
     - target: {fileID: 1194504367283453429, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.5716858
+      value: 0.49853438
       objectReference: {fileID: 0}
     - target: {fileID: 1194504367283453429, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.67364085
+      value: -0.70357853
       objectReference: {fileID: 0}
     - target: {fileID: 1194504367283453429, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.08608761
+      value: 0.09963696
       objectReference: {fileID: 0}
     - target: {fileID: 1515330750340973112, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalPosition.x
@@ -8378,19 +8378,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2185928966169705119, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.022078937
+      value: 0.4679943
       objectReference: {fileID: 0}
     - target: {fileID: 2185928966169705119, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.18067619
+      value: -0.4363835
       objectReference: {fileID: 0}
     - target: {fileID: 2185928966169705119, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.043280408
+      value: 0.006938899
       objectReference: {fileID: 0}
     - target: {fileID: 2185928966169705119, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.9823419
+      value: -0.76844174
       objectReference: {fileID: 0}
     - target: {fileID: 2637030460140124538, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.w
@@ -8439,15 +8439,15 @@ PrefabInstance:
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: neck
       value: 
-      objectReference: {fileID: 1985697174662550442}
+      objectReference: {fileID: 1157660202947195285}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: root
       value: 
-      objectReference: {fileID: 7930161745821694188}
+      objectReference: {fileID: 7319423389285997267}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: chest
       value: 
-      objectReference: {fileID: 1369301983155912872}
+      objectReference: {fileID: 1774123839353725591}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: input
       value: 
@@ -8455,11 +8455,11 @@ PrefabInstance:
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: spine
       value: 
-      objectReference: {fileID: 6527997833129541227}
+      objectReference: {fileID: 5838445965839735892}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: pelvis
       value: 
-      objectReference: {fileID: 7567433498429098103}
+      objectReference: {fileID: 7105172168832854600}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: vehicle
       value: 
@@ -8471,71 +8471,71 @@ PrefabInstance:
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: leftFoot
       value: 
-      objectReference: {fileID: 538786687242837720}
+      objectReference: {fileID: 928990011290139879}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: leftHand
       value: 
-      objectReference: {fileID: 4385591442603494220}
+      objectReference: {fileID: 3981895597981165939}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: leftShin
       value: 
-      objectReference: {fileID: 2691078004230453530}
+      objectReference: {fileID: 3370638599694441253}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: gearLever
       value: 
-      objectReference: {fileID: 4511861909083865796}
+      objectReference: {fileID: 8838557976900385103}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: leftThigh
       value: 
-      objectReference: {fileID: 7926075169123253890}
+      objectReference: {fileID: 7377278279296130237}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: rightFoot
       value: 
-      objectReference: {fileID: 4003334720524596203}
+      objectReference: {fileID: 4328235678176317908}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: rightHand
       value: 
-      objectReference: {fileID: 3116734644470333523}
+      objectReference: {fileID: 2368494797591339628}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: rightShin
       value: 
-      objectReference: {fileID: 2544745429583334707}
+      objectReference: {fileID: 2940437832429809420}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: rightThigh
       value: 
-      objectReference: {fileID: 437315103652481193}
+      objectReference: {fileID: 977262532535954070}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: seatAnchor
       value: 
-      objectReference: {fileID: 6620969550075052984}
+      objectReference: {fileID: 9209265827292446978}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: leftForearm
       value: 
-      objectReference: {fileID: 6567155197730068540}
+      objectReference: {fileID: 5817929467951823363}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: leftClavicle
       value: 
-      objectReference: {fileID: 1037755662455368645}
+      objectReference: {fileID: 430253862277433850}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: leftUpperArm
       value: 
-      objectReference: {fileID: 3610340553474100262}
+      objectReference: {fileID: 4144658866149715481}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: rightForearm
       value: 
-      objectReference: {fileID: 7950831674369522132}
+      objectReference: {fileID: 7334480970520468459}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: rightClavicle
       value: 
-      objectReference: {fileID: 2068390703142929311}
+      objectReference: {fileID: 1669198013350420896}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: rightUpperArm
       value: 
-      objectReference: {fileID: 6163286408521405176}
+      objectReference: {fileID: 6779655255655018695}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: steeringWheel
       value: 
-      objectReference: {fileID: 5242858784876754591}
+      objectReference: {fileID: 6056272247047908608}
     - target: {fileID: 2907595980128481523, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: steeringWheelRim
       value: 
@@ -8670,19 +8670,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5538932444095301639, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9030075
+      value: 0.81812155
       objectReference: {fileID: 0}
     - target: {fileID: 5538932444095301639, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.22783959
+      value: -0.41745585
       objectReference: {fileID: 0}
     - target: {fileID: 5538932444095301639, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.16652574
+      value: 0.0100323325
       objectReference: {fileID: 0}
     - target: {fileID: 5538932444095301639, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.32393795
+      value: 0.39535695
       objectReference: {fileID: 0}
     - target: {fileID: 5543859520124826762, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_Name
@@ -8718,19 +8718,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8575239257419850539, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.48196533
+      value: -0.5219328
       objectReference: {fileID: 0}
     - target: {fileID: 8575239257419850539, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.50553864
+      value: 0.42567366
       objectReference: {fileID: 0}
     - target: {fileID: 8575239257419850539, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.7104994
+      value: 0.7324047
       objectReference: {fileID: 0}
     - target: {fileID: 8575239257419850539, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.0856198
+      value: -0.09985758
       objectReference: {fileID: 0}
     - target: {fileID: 8651733257431502776, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.w
@@ -8758,122 +8758,122 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8766821986444274159, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.89237064
+      value: 0.80680615
       objectReference: {fileID: 0}
     - target: {fileID: 8766821986444274159, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.22876818
+      value: -0.41334325
       objectReference: {fileID: 0}
     - target: {fileID: 8766821986444274159, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.16438517
+      value: -0.02282009
       objectReference: {fileID: 0}
     - target: {fileID: 8766821986444274159, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.35258666
+      value: -0.4215334
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
---- !u!4 &437315103652481193 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2637030460140124538, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &538786687242837720 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2734561685628415755, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &1037755662455368645 stripped
+--- !u!4 &430253862277433850 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3238057039047072278, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
+  m_PrefabInstance: {fileID: 2960960775316034540}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &1369301983155912872 stripped
+--- !u!4 &928990011290139879 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 3569531618759078267, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
+  m_CorrespondingSourceObject: {fileID: 2734561685628415755, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 2960960775316034540}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &1985697174662550442 stripped
+--- !u!4 &977262532535954070 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2637030460140124538, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 2960960775316034540}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1157660202947195285 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4109437838692835961, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
+  m_PrefabInstance: {fileID: 2960960775316034540}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &2068390703142929311 stripped
+--- !u!4 &1669198013350420896 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4484842633094099532, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
+  m_PrefabInstance: {fileID: 2960960775316034540}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &2544745429583334707 stripped
+--- !u!4 &1774123839353725591 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 133413100245941472, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
+  m_CorrespondingSourceObject: {fileID: 3569531618759078267, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 2960960775316034540}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &2691078004230453530 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 563402752891422921, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &3116734644470333523 stripped
+--- !u!4 &2368494797591339628 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 705349194962514304, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
+  m_PrefabInstance: {fileID: 2960960775316034540}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &3610340553474100262 stripped
+--- !u!4 &2940437832429809420 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 1194504367283453429, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
+  m_CorrespondingSourceObject: {fileID: 133413100245941472, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 2960960775316034540}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &4003334720524596203 stripped
+--- !u!4 &3370638599694441253 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 1515330750340973112, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
+  m_CorrespondingSourceObject: {fileID: 563402752891422921, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 2960960775316034540}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &4385591442603494220 stripped
+--- !u!4 &3981895597981165939 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2185928966169705119, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
+  m_PrefabInstance: {fileID: 2960960775316034540}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &6163286408521405176 stripped
+--- !u!4 &4144658866149715481 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 8575239257419850539, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
+  m_CorrespondingSourceObject: {fileID: 1194504367283453429, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 2960960775316034540}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &6527997833129541227 stripped
+--- !u!4 &4328235678176317908 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 8651733257431502776, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
+  m_CorrespondingSourceObject: {fileID: 1515330750340973112, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 2960960775316034540}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &6567155197730068540 stripped
+--- !u!4 &5817929467951823363 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8766821986444274159, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
+  m_PrefabInstance: {fileID: 2960960775316034540}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &7290576343623966691 stripped
+--- !u!4 &5838445965839735892 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 5162372504467369520, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
+  m_CorrespondingSourceObject: {fileID: 8651733257431502776, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 2960960775316034540}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &7567433498429098103 stripped
+--- !u!4 &6779655255655018695 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8575239257419850539, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 2960960775316034540}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7105172168832854600 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5444243174146308516, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
+  m_PrefabInstance: {fileID: 2960960775316034540}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &7926075169123253890 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5725809747852349265, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &7930161745821694188 stripped
+--- !u!4 &7319423389285997267 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5513710968665803071, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
+  m_PrefabInstance: {fileID: 2960960775316034540}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &7950831674369522132 stripped
+--- !u!4 &7334480970520468459 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5538932444095301639, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
-  m_PrefabInstance: {fileID: 2488585133013594579}
+  m_PrefabInstance: {fileID: 2960960775316034540}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7377278279296130237 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5725809747852349265, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 2960960775316034540}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7976750511461678556 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5162372504467369520, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
+  m_PrefabInstance: {fileID: 2960960775316034540}
   m_PrefabAsset: {fileID: 0}

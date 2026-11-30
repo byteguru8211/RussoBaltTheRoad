@@ -47,9 +47,9 @@
   ],
   "stats": {
     "meshes": 59,
-    "vertices": 56304,
-    "polygons": 54039,
-    "triangles": 108912,
+    "vertices": 56164,
+    "polygons": 53907,
+    "triangles": 108636,
     "dimensions_m": [
       1.63,
       4.631,
@@ -67,10 +67,10 @@
     ]
   },
   "stats_detailed": {
-    "meshes": 553,
-    "vertices": 25200,
-    "polygons": 22935,
-    "triangles": 46704,
+    "meshes": 552,
+    "vertices": 25180,
+    "polygons": 22923,
+    "triangles": 46668,
     "dimensions_m": [
       1.63,
       4.631,
@@ -95,5 +95,5 @@
     "RussoBalt_C24_55_Collision.fbx"
   ],
   "textures": "game_assets/textures/shared (CC0 procedural maps, packed into BLEND/FBX)",
-  "notes": "Windshield is folded for rally configuration; rotate RB_Windshield_Pivot to 0 radians for road configuration. Spare wheel is rear-mounted."
+  "notes": "Road configuration uses a raised windshield, a horizontal two-spoke steering wheel and an external right-hand gear lever. Spare wheel is rear-mounted."
 }

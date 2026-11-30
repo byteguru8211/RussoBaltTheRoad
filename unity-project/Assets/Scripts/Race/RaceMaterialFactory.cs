@@ -47,8 +47,8 @@ public static class RaceMaterialFactory
     {
         const int atlasSize = 128;
         const int tileSize = 64;
-        const int transparentBorder = 2;
-        Texture2D texture = new Texture2D(atlasSize, atlasSize, TextureFormat.RGBA32, true, true)
+        const int transparentBorder = 6;
+        Texture2D texture = new Texture2D(atlasSize, atlasSize, TextureFormat.RGBA32, false, false)
         {
             name = "SharedSoftSmokeAtlas2x2",
             wrapMode = TextureWrapMode.Clamp,
@@ -89,7 +89,7 @@ public static class RaceMaterialFactory
             }
         }
         texture.SetPixels(pixels);
-        texture.Apply(true, true);
+        texture.Apply(false, false);
         return texture;
     }
 
@@ -204,13 +204,29 @@ public static class RaceMaterialFactory
 
     public static Material CreateParticle(string name, Color color, Texture2D texture)
     {
-        Material template = Resources.Load<Material>("Effects/URPParticleUnlit");
-        Shader shader = template != null ? template.shader : Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        Shader shader = Resources.Load<Shader>("Effects/RussoBaltParticleUnlit");
+        if (shader == null)
+        {
+            Material template = Resources.Load<Material>("Effects/URPParticleUnlit");
+            shader = template != null ? template.shader : Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        }
         if (shader == null) shader = Shader.Find("Universal Render Pipeline/Unlit");
         Material material = new Material(shader) { name = name };
         material.SetColor("_BaseColor", color);
-        if (texture != null) material.SetTexture("_BaseMap", texture);
-        MakeTransparent(material, color);
+        if (texture != null)
+        {
+            material.SetTexture("_BaseMap", texture);
+            material.EnableKeyword("_BASEMAP_ON");
+        }
+        if (shader.name == "RussoBalt/Particles/SoftUnlit")
+        {
+            material.renderQueue = 3000;
+            material.SetOverrideTag("RenderType", "Transparent");
+        }
+        else
+        {
+            MakeTransparent(material, color);
+        }
         bool softParticles = SupportsSoftParticles();
         material.SetFloat("_SoftParticlesEnabled", softParticles ? 1f : 0f);
         material.SetFloat("_SoftParticlesNearFadeDistance", 0.1f);

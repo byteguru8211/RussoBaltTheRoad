@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -83,9 +84,23 @@ public class RaceEnvironmentController : MonoBehaviour
 
     private void ReadRequestedPreset()
     {
+        if (IsNetworkRace())
+        {
+            // The host's replicated choice is authoritative. Never seed or poll a client's
+            // local save file here: doing so would overwrite the selected network weather.
+            if (LobbyManager.Instance != null)
+                requestedWeather = (WeatherPreset)LobbyManager.Instance.WeatherPreset.Value;
+            requestedTimeOfDay = TimeOfDayPreset.Auto;
+            return;
+        }
         SettingsData settings = GameManager.Instance != null ? GameManager.Instance.Settings : null;
         requestedWeather = settings != null ? settings.weather : WeatherPreset.Auto;
         requestedTimeOfDay = settings != null ? settings.timeOfDay : TimeOfDayPreset.Auto;
+    }
+
+    private static bool IsNetworkRace()
+    {
+        return NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
     }
 
     private void ResolvePreset()
@@ -498,9 +513,21 @@ public class RaceEnvironmentController : MonoBehaviour
         if (settingsRefreshTimer <= 0f)
         {
             settingsRefreshTimer = 0.25f;
-            SettingsData settings = GameManager.Instance != null ? GameManager.Instance.Settings : null;
-            if (settings != null && (settings.weather != requestedWeather || settings.timeOfDay != requestedTimeOfDay))
-                Reconfigure(settings.weather, settings.timeOfDay);
+            if (IsNetworkRace())
+            {
+                if (LobbyManager.Instance != null)
+                {
+                    WeatherPreset networkWeather = (WeatherPreset)LobbyManager.Instance.WeatherPreset.Value;
+                    if (networkWeather != requestedWeather)
+                        Reconfigure(networkWeather, TimeOfDayPreset.Auto);
+                }
+            }
+            else
+            {
+                SettingsData settings = GameManager.Instance != null ? GameManager.Instance.Settings : null;
+                if (settings != null && (settings.weather != requestedWeather || settings.timeOfDay != requestedTimeOfDay))
+                    Reconfigure(settings.weather, settings.timeOfDay);
+            }
         }
 
         float targetWetness = Weather == WeatherPreset.Rain ? 1f : Weather == WeatherPreset.Snow ? 0.18f : 0f;

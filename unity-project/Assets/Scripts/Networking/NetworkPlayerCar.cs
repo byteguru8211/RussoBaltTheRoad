@@ -23,10 +23,6 @@ public class NetworkPlayerCar : NetworkBehaviour
         public float Steer;
         public float Clutch;
         public float Handbrake;
-        public int ShiftRequestId;
-        public int RequestedGear;
-        public int StartRequestId;
-        public int ResetRequestId;
         public bool Boost;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
@@ -36,11 +32,28 @@ public class NetworkPlayerCar : NetworkBehaviour
             serializer.SerializeValue(ref Steer);
             serializer.SerializeValue(ref Clutch);
             serializer.SerializeValue(ref Handbrake);
+            serializer.SerializeValue(ref Boost);
+        }
+    }
+
+    /// <summary>
+    /// Discrete owner commands travel on a reliable, ordered RPC channel. Their local
+    /// sequence numbers let the server discard duplicates and out-of-order packets.
+    /// </summary>
+    [Serializable]
+    public struct VehicleNetworkAction : INetworkSerializable
+    {
+        public int ShiftRequestId;
+        public int RequestedGear;
+        public int StartRequestId;
+        public int ResetRequestId;
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
             serializer.SerializeValue(ref ShiftRequestId);
             serializer.SerializeValue(ref RequestedGear);
             serializer.SerializeValue(ref StartRequestId);
             serializer.SerializeValue(ref ResetRequestId);
-            serializer.SerializeValue(ref Boost);
         }
     }
 
@@ -89,6 +102,7 @@ public class NetworkPlayerCar : NetworkBehaviour
     // Zero means unfinished; positive values are unique, server-assigned finish places.
     public NetworkVariable<int> FinishOrder = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<bool> FinishSettled = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+    public NetworkVariable<bool> DidNotFinish = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<VehicleNetworkState> State = new NetworkVariable<VehicleNetworkState>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<FixedString32Bytes> DisplayName = new NetworkVariable<FixedString32Bytes>(new FixedString32Bytes("Гонщик"), NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<bool> NetworkNitroInstalled = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
@@ -102,6 +116,18 @@ public class NetworkPlayerCar : NetworkBehaviour
     private int processedShiftRequest;
     private int processedStartRequest;
     private int processedResetRequest;
+    private int submittedShiftRequest;
+    private int submittedStartRequest;
+    private int submittedResetRequest;
+    private float localOwnerThrottle = -1f;
+    private float replicatedThrottle = -1f;
+    private float lastStateLocalTime = -1f;
+    private float nextDiagnosticsTime;
+    private ulong inputPacketsSent;
+    private ulong inputPacketsReceived;
+    private bool stateSubscribed;
+    private bool nitroSubscribed;
+    private bool wheelSubscribed;
     private int nextCheckpoint = 1;
     private bool displayNameResolved;
     private float continuousProgress;
@@ -137,6 +163,16 @@ public class NetworkPlayerCar : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
+        processedShiftRequest = 0;
+        processedStartRequest = 0;
+        processedResetRequest = 0;
+        lastInputServerTime = 0d;
+        localOwnerThrottle = -1f;
+        replicatedThrottle = -1f;
+        lastStateLocalTime = -1f;
+        nextDiagnosticsTime = 0f;
+        inputPacketsSent = 0;
+        inputPacketsReceived = 0;
         body = GetComponent<Rigidbody>();
         vehicle = GetComponent<VehicleController1912>();
         input = GetComponent<VehicleInput1912>();
@@ -158,24 +194,24 @@ public class NetworkPlayerCar : NetworkBehaviour
             input.enabled = false;
         if (engineAudio != null)
             engineAudio.enabled = IsOwner;
-        networkRigidbody.SetIsKinematic(true);
-        NetworkNitroInstalled.OnValueChanged += OnNitroChanged;
-        NetworkWheelId.OnValueChanged += OnWheelChanged;
+        if (networkRigidbody != null)
+            networkRigidbody.SetIsKinematic(true);
+        SubscribeToNetworkState();
         OnNitroChanged(false, NetworkNitroInstalled.Value);
         OnWheelChanged(default, NetworkWheelId.Value);
-
         if (!IsServer)
-        {
-            State.OnValueChanged += OnVehicleStateChanged;
             OnVehicleStateChanged(default, State.Value);
-        }
+
         if (IsOwner)
         {
+            // Spawn-time engine/grid setup is server work, not a pending owner command.
+            submittedShiftRequest = vehicle != null ? vehicle.ShiftRequestId : 0;
+            submittedStartRequest = vehicle != null ? vehicle.StartRequestId : 0;
+            submittedResetRequest = vehicle != null ? vehicle.ResetRequestId : 0;
             if (GameManager.Instance != null)
             {
-                const string vehicleId = "russo_balt_c24_55";
-                SubmitLoadoutServerRpc(GameManager.Instance.HasNitro(vehicleId),
-                    new FixedString32Bytes(GameManager.Instance.GetEquippedWheel(vehicleId)));
+                string vehicleId = GameManager.Instance.SelectedVehicleId;
+                SubmitLoadoutServerRpc(new FixedString32Bytes(GameManager.Instance.GetEquippedWheel(vehicleId)));
             }
             Camera main = Camera.main;
             if (main != null)
@@ -193,29 +229,98 @@ public class NetworkPlayerCar : NetworkBehaviour
             if (RaceManager.Instance != null && RaceManager.Instance.TrackBuilder != null)
                 InitializeTrackProgress();
         }
+        LogDiagnostics();
+    }
+
+    private void SubscribeToNetworkState()
+    {
+        if (!nitroSubscribed)
+        {
+            NetworkNitroInstalled.OnValueChanged += OnNitroChanged;
+            nitroSubscribed = true;
+        }
+        if (!wheelSubscribed)
+        {
+            NetworkWheelId.OnValueChanged += OnWheelChanged;
+            wheelSubscribed = true;
+        }
+        if (!IsServer && !stateSubscribed)
+        {
+            State.OnValueChanged += OnVehicleStateChanged;
+            stateSubscribed = true;
+        }
+    }
+
+    private void UnsubscribeFromNetworkState()
+    {
+        if (stateSubscribed)
+        {
+            State.OnValueChanged -= OnVehicleStateChanged;
+            stateSubscribed = false;
+        }
+        if (nitroSubscribed)
+        {
+            NetworkNitroInstalled.OnValueChanged -= OnNitroChanged;
+            nitroSubscribed = false;
+        }
+        if (wheelSubscribed)
+        {
+            NetworkWheelId.OnValueChanged -= OnWheelChanged;
+            wheelSubscribed = false;
+        }
     }
 
     public override void OnNetworkDespawn()
     {
-        State.OnValueChanged -= OnVehicleStateChanged;
-        NetworkNitroInstalled.OnValueChanged -= OnNitroChanged;
-        NetworkWheelId.OnValueChanged -= OnWheelChanged;
+        UnsubscribeFromNetworkState();
+        DisableLocalControl();
         base.OnNetworkDespawn();
     }
 
     public override void OnDestroy()
     {
-        State.OnValueChanged -= OnVehicleStateChanged;
-        NetworkNitroInstalled.OnValueChanged -= OnNitroChanged;
-        NetworkWheelId.OnValueChanged -= OnWheelChanged;
+        UnsubscribeFromNetworkState();
+        DisableLocalControl();
         base.OnDestroy();
+    }
+
+    private void DisableLocalControl()
+    {
+        if (input != null)
+            input.enabled = false;
+        vehicle?.SetInput(default);
+        if (cameraController != null && cameraController.vehicle == vehicle)
+            cameraController.vehicle = null;
+        if (engineAudio != null)
+            engineAudio.enabled = false;
     }
 
     private void OnVehicleStateChanged(VehicleNetworkState previous, VehicleNetworkState current)
     {
-        vehicle?.ApplyNetworkState(current.Gear, current.EngineRunning, current.Rpm, current.Throttle,
-            current.Fuel, current.Temperature, current.Damage, current.Steer, current.Distance,
-            current.RequestedGear, current.BoostCharge, current.BoostActive);
+        if (vehicle == null)
+            return;
+        if (IsOwner)
+        {
+            // State is visual/telemetry replication only for the owner. In particular,
+            // a packet received before this frame's input sample must never erase W,
+            // brake/steer, or the locally requested gear.
+            VehicleController1912.VehicleInput localControls = input != null
+                ? (input.enabled ? input.CurrentInput : default)
+                : vehicle.CurrentInput;
+            int localRequestedGear = vehicle.RequestedGear;
+            vehicle.ApplyNetworkState(current.Gear, current.EngineRunning, current.Rpm, localControls.throttle,
+                current.Fuel, current.Temperature, current.Damage, current.Steer, current.Distance,
+                localRequestedGear, current.BoostCharge, current.BoostActive);
+            vehicle.SetInput(localControls);
+        }
+        else
+        {
+            vehicle.ApplyNetworkState(current.Gear, current.EngineRunning, current.Rpm, current.Throttle,
+                current.Fuel, current.Temperature, current.Damage, current.Steer, current.Distance,
+                current.RequestedGear, current.BoostCharge, current.BoostActive);
+        }
+        replicatedThrottle = current.Throttle;
+        lastStateLocalTime = Time.unscaledTime;
     }
 
     private void OnNitroChanged(bool previous, bool current)
@@ -229,28 +334,40 @@ public class NetworkPlayerCar : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server, Delivery = RpcDelivery.Reliable, InvokePermission = RpcInvokePermission.Owner)]
-    private void SubmitLoadoutServerRpc(bool nitroInstalled, FixedString32Bytes wheelId, RpcParams rpcParams = default)
+    private void SubmitLoadoutServerRpc(FixedString32Bytes wheelId, RpcParams rpcParams = default)
     {
-        if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId)
+        if (!IsServer || NetworkManager.Singleton == null || rpcParams.Receive.SenderClientId != OwnerClientId)
             return;
         string wheel = wheelId.ToString();
         if (WheelCatalog.Find(wheel) == null)
             wheel = "stock";
-        NetworkNitroInstalled.Value = nitroInstalled;
+        // LAN has no authoritative client profile. Only the host's local profile may grant nitro.
+        string vehicleId = GameManager.Instance != null ? GameManager.Instance.SelectedVehicleId : "";
+        bool hostNitro = IsOwner && OwnerClientId == NetworkManager.ServerClientId
+            && VehicleCatalog.Find(vehicleId) != null && GameManager.Instance.HasNitro(vehicleId);
+        NetworkNitroInstalled.Value = hostNitro;
         NetworkWheelId.Value = new FixedString32Bytes(wheel);
     }
 
     private void FixedUpdate()
     {
-        if (!IsSpawned || vehicle == null)
+        if (!IsSpawned || vehicle == null || NetworkManager.Singleton == null)
             return;
+        if (LanSessionController.Instance != null && LanSessionController.Instance.IsSessionEnding)
+        {
+            if (IsOwner && input != null) input.enabled = false;
+            return;
+        }
         if (IsServer)
         {
             if (!displayNameResolved)
                 ResolveDisplayName();
             if (IsOwner)
             {
-                serverInput = ToDriveInput(vehicle.CurrentInput);
+                // The host is also an owner: sample the same local input component as a client,
+                // but keep simulation and all authoritative state on the server.
+                serverInput = ToDriveInput(ReadOwnerControls());
+                localOwnerThrottle = serverInput.Throttle;
                 ObserveOwnerActions();
             }
             else
@@ -260,12 +377,19 @@ public class NetworkPlayerCar : NetworkBehaviour
                     serverInput = default;
             }
 
+            if (!NetworkNitroInstalled.Value)
+                serverInput.Boost = false;
+
             bool raceRunning = IsServerRaceRunning();
-            if (Finished.Value)
+            if (DidNotFinish.Value)
+            {
+                serverInput = default;
+            }
+            else if (Finished.Value)
             {
                 finishSettleTimer += Time.fixedDeltaTime;
                 float brake = Mathf.SmoothStep(0f, 1f, (finishSettleTimer - 0.65f) / 1.6f);
-                serverInput = new NetworkDriveInput { RequestedGear = vehicle.gear, Brake = brake };
+                serverInput = new NetworkDriveInput { Brake = brake };
                 bool stopped = finishSettleTimer > 1.4f && vehicle.PlanarSpeedMps < 0.12f;
                 finishStoppedTimer = stopped ? finishStoppedTimer + Time.fixedDeltaTime : 0f;
                 if ((finishStoppedTimer >= 0.35f && finishSettleTimer >= 1.6f) || finishSettleTimer >= 8f)
@@ -273,56 +397,93 @@ public class NetworkPlayerCar : NetworkBehaviour
             }
             else if (!raceRunning)
             {
-                serverInput = new NetworkDriveInput { RequestedGear = vehicle.gear };
+                serverInput = default;
             }
             vehicle.SetInput(ToVehicleInput(serverInput));
-            if (raceRunning && !Finished.Value)
+            if (raceRunning && !Finished.Value && !DidNotFinish.Value)
                 UpdateServerProgress();
             PublishState();
+            MaybeLogDiagnostics(raceRunning);
         }
         else if (IsOwner)
         {
-            // VehicleInput1912 remains the sole local control sampler. The controller is disabled here,
-            // so this copy cannot move the rigidbody; only sanitized controls cross the ServerRpc.
-            VehicleController1912.VehicleInput controls = input != null && input.enabled ? vehicle.CurrentInput : default;
-            SubmitInputServerRpc(new NetworkDriveInput
-            {
-                Throttle = controls.throttle,
-                Brake = controls.brake,
-                Steer = controls.steer,
-                Clutch = controls.clutch,
-                Handbrake = controls.handbrake,
-                Boost = controls.boost,
-                ShiftRequestId = vehicle.ShiftRequestId,
-                RequestedGear = vehicle.RequestedGear,
-                StartRequestId = vehicle.StartRequestId,
-                ResetRequestId = vehicle.ResetRequestId
-            });
+            // VehicleInput1912 remains the sole local sampler. Read its fresh sample rather
+            // than vehicle.CurrentInput, which may have been touched by replication earlier
+            // in this frame. A disabled sampler (pause/countdown/finish) explicitly sends zero.
+            VehicleController1912.VehicleInput controls = ReadOwnerControls();
+            localOwnerThrottle = controls.throttle;
+            SubmitInputServerRpc(ToDriveInput(controls));
+            inputPacketsSent++;
+            SubmitPendingActions();
+            MaybeLogDiagnostics(IsServerRaceRunning());
         }
+    }
+
+    private VehicleController1912.VehicleInput ReadOwnerControls()
+    {
+        return input != null && input.enabled ? input.CurrentInput : default;
     }
 
     [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable, InvokePermission = RpcInvokePermission.Owner)]
     private void SubmitInputServerRpc(NetworkDriveInput controls, RpcParams rpcParams = default)
     {
-        if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId)
+        if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || vehicle == null)
             return;
         controls.Throttle = Sanitize01(controls.Throttle);
         controls.Brake = Sanitize01(controls.Brake);
         controls.Steer = Mathf.Clamp(Finite(controls.Steer), -1f, 1f);
         controls.Clutch = Sanitize01(controls.Clutch);
         controls.Handbrake = Sanitize01(controls.Handbrake);
-        controls.RequestedGear = Mathf.Clamp(controls.RequestedGear, -1, 4);
-        if (controls.ShiftRequestId > processedShiftRequest && controls.RequestedGear != vehicle.gear)
-            vehicle.ShiftTo(controls.RequestedGear);
-        processedShiftRequest = Mathf.Max(processedShiftRequest, controls.ShiftRequestId);
-        if (controls.StartRequestId > processedStartRequest)
-            vehicle.TryStartEngine();
-        processedStartRequest = Mathf.Max(processedStartRequest, controls.StartRequestId);
-        if (controls.ResetRequestId > processedResetRequest)
-            vehicle.ResetVehicle();
-        processedResetRequest = Mathf.Max(processedResetRequest, controls.ResetRequestId);
+        controls.Boost = controls.Boost && NetworkNitroInstalled.Value;
         serverInput = controls;
+        replicatedThrottle = controls.Throttle;
         lastInputServerTime = NetworkManager.Singleton.ServerTime.Time;
+        inputPacketsReceived++;
+    }
+
+    private void SubmitPendingActions()
+    {
+        if (vehicle == null)
+            return;
+        bool changed = vehicle.ShiftRequestId != submittedShiftRequest
+            || vehicle.StartRequestId != submittedStartRequest
+            || vehicle.ResetRequestId != submittedResetRequest;
+        if (!changed)
+            return;
+        SubmitActionsServerRpc(new VehicleNetworkAction
+        {
+            ShiftRequestId = vehicle.ShiftRequestId,
+            RequestedGear = vehicle.RequestedGear,
+            StartRequestId = vehicle.StartRequestId,
+            ResetRequestId = vehicle.ResetRequestId
+        });
+        submittedShiftRequest = vehicle.ShiftRequestId;
+        submittedStartRequest = vehicle.StartRequestId;
+        submittedResetRequest = vehicle.ResetRequestId;
+    }
+
+    [Rpc(SendTo.Server, Delivery = RpcDelivery.Reliable, InvokePermission = RpcInvokePermission.Owner)]
+    private void SubmitActionsServerRpc(VehicleNetworkAction actions, RpcParams rpcParams = default)
+    {
+        if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || vehicle == null)
+            return;
+        actions.RequestedGear = Mathf.Clamp(actions.RequestedGear, -1, 4);
+        if (IsNewerRequest(actions.ShiftRequestId, processedShiftRequest))
+        {
+            if (actions.RequestedGear != vehicle.gear)
+                vehicle.ShiftTo(actions.RequestedGear);
+            processedShiftRequest = actions.ShiftRequestId;
+        }
+        if (IsNewerRequest(actions.StartRequestId, processedStartRequest))
+        {
+            vehicle.TryStartEngine();
+            processedStartRequest = actions.StartRequestId;
+        }
+        if (IsNewerRequest(actions.ResetRequestId, processedResetRequest))
+        {
+            vehicle.ResetVehicle();
+            processedResetRequest = actions.ResetRequestId;
+        }
     }
 
     [Rpc(SendTo.Server, Delivery = RpcDelivery.Reliable, InvokePermission = RpcInvokePermission.Owner)]
@@ -330,25 +491,34 @@ public class NetworkPlayerCar : NetworkBehaviour
     {
         if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || vehicle == null)
             return;
-        vehicle.Repair(45f);
-        PublishState();
+        // Paid repair has no trusted billing/profile path in a LAN race. Never apply it here.
+        if (RaceManager.Instance == null || !RaceManager.Instance.IsNetworkRace)
+            return;
+        Debug.LogWarning("[NetworkCar] Платный ремонт недоступен в сетевой гонке; запрос отклонён.", this);
     }
 
     private void ObserveOwnerActions()
     {
-        if (vehicle.ShiftRequestId > processedShiftRequest && vehicle.RequestedGear != vehicle.gear)
-            vehicle.ShiftTo(vehicle.RequestedGear);
-        processedShiftRequest = Mathf.Max(processedShiftRequest, vehicle.ShiftRequestId);
-        if (vehicle.StartRequestId > processedStartRequest)
+        // VehicleInput1912 already applies these actions on the authoritative host copy.
+        // The guards below prevent applying shift/start twice; reset has already happened
+        // locally and therefore only advances its de-duplication watermark here.
+        if (IsNewerRequest(vehicle.ShiftRequestId, processedShiftRequest))
+        {
+            if (vehicle.RequestedGear != vehicle.gear)
+                vehicle.ShiftTo(vehicle.RequestedGear);
+            processedShiftRequest = vehicle.ShiftRequestId;
+        }
+        if (IsNewerRequest(vehicle.StartRequestId, processedStartRequest))
+        {
             vehicle.TryStartEngine();
-        processedStartRequest = Mathf.Max(processedStartRequest, vehicle.StartRequestId);
-        processedResetRequest = Mathf.Max(processedResetRequest, vehicle.ResetRequestId);
+            processedStartRequest = vehicle.StartRequestId;
+        }
+        if (IsNewerRequest(vehicle.ResetRequestId, processedResetRequest))
+            processedResetRequest = vehicle.ResetRequestId;
     }
 
     private NetworkDriveInput ToDriveInput(VehicleController1912.VehicleInput controls)
     {
-        if (vehicle == null)
-            return default;
         return new NetworkDriveInput
         {
             Throttle = controls.throttle,
@@ -356,12 +526,33 @@ public class NetworkPlayerCar : NetworkBehaviour
             Steer = controls.steer,
             Clutch = controls.clutch,
             Handbrake = controls.handbrake,
-            Boost = controls.boost,
-            ShiftRequestId = vehicle.ShiftRequestId,
-            RequestedGear = vehicle.RequestedGear,
-            StartRequestId = vehicle.StartRequestId,
-            ResetRequestId = vehicle.ResetRequestId
+            Boost = controls.boost
         };
+    }
+
+    private void MaybeLogDiagnostics(bool raceRunning)
+    {
+        if (raceRunning)
+            LogDiagnostics();
+    }
+
+    private void LogDiagnostics()
+    {
+        if (!IsSpawned || vehicle == null || Time.unscaledTime < nextDiagnosticsTime)
+            return;
+        nextDiagnosticsTime = Time.unscaledTime + 3f;
+        double inputAge = IsServer && !IsOwner && lastInputServerTime > 0d
+            ? Math.Max(0d, NetworkManager.Singleton.ServerTime.Time - lastInputServerTime)
+            : 0d;
+        float stateAge = lastStateLocalTime >= 0f ? Mathf.Max(0f, Time.unscaledTime - lastStateLocalTime) : -1f;
+        string role = IsServer ? (IsOwner ? "host/owner" : "server/proxy") : (IsOwner ? "client/owner" : "client/proxy");
+        Debug.Log($"[NetworkCar] owner={OwnerClientId} role={role} localThrottle={localOwnerThrottle:F2} serverThrottle={replicatedThrottle:F2} speed={vehicle.PlanarSpeedMps:F2} inputAge={inputAge:F2}s stateAge={stateAge:F2}s sent={inputPacketsSent} received={inputPacketsReceived}", this);
+    }
+
+    private static bool IsNewerRequest(int current, int previous)
+    {
+        uint serialDifference = unchecked((uint)(current - previous));
+        return serialDifference != 0u && serialDifference < 0x80000000u;
     }
 
     private static VehicleController1912.VehicleInput ToVehicleInput(NetworkDriveInput controls)
@@ -439,6 +630,7 @@ public class NetworkPlayerCar : NetworkBehaviour
         Finished.Value = false;
         FinishOrder.Value = 0;
         FinishSettled.Value = false;
+        DidNotFinish.Value = false;
         finishSettleTimer = 0f;
         finishStoppedTimer = 0f;
     }
@@ -451,6 +643,14 @@ public class NetworkPlayerCar : NetworkBehaviour
         lastTrackPosition = body.position;
         nearestTrackSegmentHint = -1;
         RaceProgress.Value = continuousProgress;
+    }
+
+    public void MarkServerDnf()
+    {
+        if (!IsServer || vehicle == null || DidNotFinish.Value || FinishOrder.Value > 0)
+            return;
+        DidNotFinish.Value = true;
+        StopAtFinish();
     }
 
     public void StopAtFinish()
@@ -504,7 +704,7 @@ public class NetworkPlayerCar : NetworkBehaviour
     private void UpdateServerProgress()
     {
         RaceManager race = RaceManager.Instance;
-        TrackBuilder track = race.TrackBuilder;
+        TrackBuilder track = race != null ? race.TrackBuilder : null;
         if (track == null || track.Samples.Count == 0)
             return;
         if (lastTrackProgress < 0f)
@@ -543,7 +743,10 @@ public class NetworkPlayerCar : NetworkBehaviour
                 nextCheckpoint = targetIndex + 1;
             }
             CheckpointIndex.Value = nextCheckpoint;
-            if (targetIndex == 0 && CompletedLaps.Value >= GameManager.Instance.GetRaceLaps() && !Finished.Value)
+            int raceLaps = GameManager.Instance != null
+                ? GameManager.Instance.GetRaceLaps()
+                : LobbyManager.Instance != null ? LobbyManager.Instance.RaceLaps.Value : 1;
+            if (targetIndex == 0 && CompletedLaps.Value >= Mathf.Max(1, raceLaps) && !Finished.Value)
             {
                 int finishOrder = race.RegisterNetworkFinish(this);
                 if (finishOrder > 0)
@@ -643,6 +846,7 @@ public class NetworkPlayerCar : NetworkBehaviour
 
     private void PublishState()
     {
+        replicatedThrottle = vehicle.Throttle;
         State.Value = new VehicleNetworkState
         {
             Gear = vehicle.gear,

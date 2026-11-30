@@ -11,9 +11,11 @@ IMAGES = {}
 
 
 def reset_scene():
-    bpy.ops.object.select_all(action="SELECT")
-    bpy.ops.object.delete(use_global=False)
-    for datablocks in (bpy.data.meshes, bpy.data.curves, bpy.data.materials, bpy.data.cameras, bpy.data.lights):
+    for obj in list(bpy.data.objects):
+        bpy.data.objects.remove(obj, do_unlink=True)
+    for block in list(bpy.data.materials):
+        bpy.data.materials.remove(block, do_unlink=True)
+    for datablocks in (bpy.data.meshes, bpy.data.curves, bpy.data.cameras, bpy.data.lights):
         for block in list(datablocks):
             if block.users == 0:
                 datablocks.remove(block)
@@ -135,7 +137,8 @@ def palette():
         "wood": material("RB_Wood_Walnut", (0.24, 0.105, 0.04), roughness=0.55, texture="wood_walnut"),
         "fabric": material("RB_Fabric_Charcoal", (0.055, 0.05, 0.041), roughness=0.92, texture="fabric_charcoal"),
         "cream": material("RB_Ivory_Number", (0.83, 0.79, 0.65), roughness=0.62),
-        "glass": material("RB_Acetylene_Glass", (0.63, 0.76, 0.78), metallic=0.05, roughness=0.12, transmission=0.72),
+        "glass": material("RB_Acetylene_Glass", (0.94, 0.76, 0.48), metallic=0.02, roughness=0.16, transmission=0.58),
+        "windshield_glass": material("RB_Windshield_Glass", (0.82, 0.90, 0.92), metallic=0.0, roughness=0.08, transmission=0.90),
         "lamp": material("RB_Acetylene_Flame", (1.0, 0.61, 0.22), roughness=0.25, emission=((1.0, 0.48, 0.12), 3.0)),
         "red": material("RB_Mudguard_Red", (0.25, 0.035, 0.025), metallic=0.35, roughness=0.45),
         "dirt": material("ENV_Road_Dirt", (0.32, 0.23, 0.13), roughness=0.95, texture="road_dirt"),
@@ -329,7 +332,7 @@ def loft_y(name, stations, mat, parent=None, coll=None):
     for i in range(len(stations) - 1):
         for j in range(ring):
             nj = (j + 1) % ring
-            faces.append((i * ring + j, (i + 1) * ring + j, (i + 1) * ring + nj, i * ring + nj))
+            faces.append((i * ring + j, i * ring + nj, (i + 1) * ring + nj, (i + 1) * ring + j))
     faces.append(tuple(reversed(range(ring))))
     faces.append(tuple((len(stations) - 1) * ring + j for j in range(ring)))
     return mesh(name, verts, faces, mat, parent, coll, True, uvs)

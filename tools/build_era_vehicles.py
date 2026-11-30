@@ -152,7 +152,7 @@ def fiat(p):
     chassis,front_y,rear_y=add_common_chassis(prefix,3.70,1.30,.46,p,root,coll)
     red=material("FIAT_Paint_RecordRed",(.30,.035,.022),metallic=.38,roughness=.32,coat=.5)
     body=empty(f"{prefix}_Body_Root",parent=root,coll=body_coll)
-    loft_y(f"{prefix}_High_Hood",[(-1.94,.25,.58,.92),(-1.72,.34,.56,1.34),(-1.18,.38,.55,1.45),(-.35,.40,.56,1.42),(.02,.39,.58,1.24)],red,body,body_coll)
+    loft_y(f"{prefix}_High_Hood",[(-1.94,.25,.58,.92),(-1.72,.46,.56,1.34),(-1.18,.52,.55,1.45),(-.35,.54,.56,1.42),(.02,.50,.58,1.24)],red,body,body_coll)
     box(f"{prefix}_Blade_Radiator",(0,-2.00,.99),(.34,.12,1.20),p["brass"],body,body_coll,.09)
     box(f"{prefix}_Radiator_Core",(0,-2.075,.99),(.25,.02,1.02),p["iron"],body,body_coll,.04)
     for i in range(9):
@@ -165,8 +165,8 @@ def fiat(p):
     for side in (-1,1):
         for i in range(4):
             y=-1.45+i*.36
-            box(f"{prefix}_Engine_Cylinder_{side}_{i}",(side*.39,y,.90),(.24,.28,.48),p["iron"],body,body_coll,.025)
-            cylinder(f"{prefix}_Cylinder_Head_{side}_{i}",(side*.39,y,1.17),.13,.06,p["steel"],body,body_coll,"Z",20)
+            box(f"{prefix}_Engine_Cylinder_{side}_{i}",(side*.30,y,.90),(.24,.28,.48),p["iron"],body,body_coll,.025)
+            cylinder(f"{prefix}_Cylinder_Head_{side}_{i}",(side*.30,y,1.17),.13,.06,p["steel"],body,body_coll,"Z",20)
             tube(f"{prefix}_Exhaust_{side}_{i}",[(side*.49,y,1.05),(side*.64,y,1.18),(side*.68,y+.12,1.35)],.035,p["steel"],body,body_coll,10)
         tube(f"{prefix}_Exhaust_Header_{side}",[(side*.68,-1.50,1.30),(side*.70,-.70,1.34),(side*.72,.20,1.32),(side*.78,1.40,1.22)],.045,p["steel"],body,body_coll,12)
         cylinder(f"{prefix}_Headlamp_{side}",(side*.40,-1.88,1.24),.11,.15,p["brass"],body,body_coll,"Y",22)

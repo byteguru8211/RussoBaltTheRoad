@@ -40,7 +40,13 @@ public class GameManager : MonoBehaviour
             new GameObject("LanSessionController").AddComponent<LanSessionController>();
         Application.targetFrameRate = 60;
         if (!Application.isEditor && !Application.isBatchMode)
-            Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
+        {
+            string[] arguments = Environment.GetCommandLineArgs();
+            bool qaWindowed = Array.IndexOf(arguments, "-qaWindowed") >= 0;
+            Screen.SetResolution(qaWindowed ? 960 : Display.main.systemWidth,
+                qaWindowed ? 540 : Display.main.systemHeight,
+                qaWindowed ? FullScreenMode.Windowed : FullScreenMode.FullScreenWindow);
+        }
     }
 
     private void RestoreSelections()

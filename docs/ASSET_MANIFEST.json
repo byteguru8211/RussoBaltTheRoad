@@ -2,13 +2,13 @@
   "generated": "2026-11-24",
   "root": "D:/programming/RussoBaltTheRoad",
   "counts": {
-    "fbx": 117,
-    "blend": 18,
-    "png": 95,
+    "fbx": 118,
+    "blend": 19,
+    "png": 112,
     "wav": 18,
-    "manifest_files": 373
+    "manifest_files": 413
   },
-  "total_bytes": 420208582,
+  "total_bytes": 465348404,
   "files": [
     {
       "file": "game_assets/characters/asset_metadata.json",
@@ -526,6 +526,16 @@
       "sha256": "3e5405cea887c44be6714a449f737a71efb40b6d10fac5bcc538235f13c82033"
     },
     {
+      "file": "game_assets/prerace/PreRace_EngineCutaway.blend",
+      "bytes": 154834,
+      "sha256": "5e17c1664b905f07c40831a0603403ddb35f30fc878b5e388b7712670c1bb4ad"
+    },
+    {
+      "file": "game_assets/prerace/PreRace_EngineCutaway.fbx",
+      "bytes": 314444,
+      "sha256": "7f10a11bcbc19aba98ffb29313aa6cfaa95609121402f5b74f1b1e6bb5604cf1"
+    },
+    {
       "file": "game_assets/textures/shared/bark_birch_basecolor.png",
       "bytes": 81113,
       "sha256": "02562a46b3354be3747433981dc1a1bf63a67a040d5a185aaa5a1cbd191dc5e9"
@@ -757,48 +767,48 @@
     },
     {
       "file": "game_assets/vehicles/Benz_1912_Prototype/Benz_1912_Racer_Concept.blend",
-      "bytes": 6327900,
-      "sha256": "9256ad23c38fe7b0f87dce3dc1b3429555bc3250582f49f56ded36195df69c8f"
+      "bytes": 6474154,
+      "sha256": "94423181242b7251615fa1a82e65c778d84045c09e40d0bf53714868cd4d2a08"
     },
     {
       "file": "game_assets/vehicles/Benz_1912_Prototype/Benz_1912_Racer_Concept.blend1",
-      "bytes": 6328389,
-      "sha256": "b9745dd6a88a48d4c92fa3f4c455e3dec9f96283ed714fbc65a80727b70af37d"
+      "bytes": 10124497,
+      "sha256": "4c22d572c61ccaf301a73bbf317faab33e22dd6ae0222e23b44712d39b3634af"
     },
     {
       "file": "game_assets/vehicles/Benz_1912_Prototype/Benz_1912_Racer_Concept_Collision.fbx",
-      "bytes": 31580,
-      "sha256": "8540ca2aae727b6356ffd19313559da785cec8afa3c1d2b81122d35074d0c5be"
+      "bytes": 31676,
+      "sha256": "f8bd3e6cba4c9b36293896271f684f2a30939fc5cb22dc3b49ddd82fe356c9e0"
     },
     {
       "file": "game_assets/vehicles/Benz_1912_Prototype/Benz_1912_Racer_Concept_Detailed.fbx",
-      "bytes": 4023644,
-      "sha256": "cd18699a8debb7048a4497c5cbae68a227d332993bab04655578681b8f7b1ce1"
+      "bytes": 4023660,
+      "sha256": "f11eb2dd78a84141015ade8c87fb360680f5b8a5d1600a26fcfd8b22a8ddab2d"
     },
     {
       "file": "game_assets/vehicles/Benz_1912_Prototype/Benz_1912_Racer_Concept_LOD0.fbx",
-      "bytes": 3023916,
-      "sha256": "a1a0035b8625c43f7bbe34d8a09f7884ebf2a3d267bace2021a53cf743e35fac"
+      "bytes": 3024332,
+      "sha256": "854cada138c94ae6c454016b40aef8267b3475f7c48b872e59221e0cb0855aa1"
     },
     {
       "file": "game_assets/vehicles/Benz_1912_Prototype/Benz_1912_Racer_Concept_LOD1.fbx",
-      "bytes": 2788956,
-      "sha256": "02e5175fa0c6ef2cb0f349b559f21589376973d646e5d1543b6d51c4bd471e9b"
+      "bytes": 2789052,
+      "sha256": "a9c6d95e6c35b4b542ce132ff0a764658b0f3c7c57f09558567a1a6c04fa8730"
     },
     {
       "file": "game_assets/vehicles/Benz_1912_Prototype/Benz_1912_Racer_Concept_LOD2.fbx",
       "bytes": 2314396,
-      "sha256": "552de97e9186f97f7232c48e8363ec13b46bc90592875aacb44c8e562e141225"
+      "sha256": "0907006eac76f18d4882d3ad2ea5fac18d7df83daaf8638c12b800206a96bb7d"
     },
     {
       "file": "game_assets/vehicles/Era_Vehicles_1910_1914.blend",
-      "bytes": 6507156,
-      "sha256": "207e5db0f5c2c58b6b365560e8d0f3aa7d71bab225b64107206f25551a71f415"
+      "bytes": 6733890,
+      "sha256": "cb98711211c95841fee0e26de1bbf46d76de052e4e93c0ac79e046a62e4eadb0"
     },
     {
       "file": "game_assets/vehicles/Era_Vehicles_1910_1914.blend1",
-      "bytes": 6474727,
-      "sha256": "f6ddbce6709cfb25d3e98399eff7df78c45c9e07347326ad3d93cd4df22ae090"
+      "bytes": 11437127,
+      "sha256": "e4dc2b8975f3289938f49a49543f164d19ae8f36cef59f0980a670db893f6e5c"
     },
     {
       "file": "game_assets/vehicles/Era_Vehicles_Manifest.json",
@@ -812,28 +822,28 @@
     },
     {
       "file": "game_assets/vehicles/Fiat_S76_1910/Fiat_S76_1910_Collision.fbx",
-      "bytes": 31468,
-      "sha256": "fb20374d3df97f9017dd19440c6c494c21ca616a3d5c7ce8b57def817fdec686"
+      "bytes": 31564,
+      "sha256": "3b9df1f2ab331bbb4d941aaf700399129cbcb24d759048c4ca976dd72e9cb92a"
     },
     {
       "file": "game_assets/vehicles/Fiat_S76_1910/Fiat_S76_1910_Detailed.fbx",
-      "bytes": 2624460,
-      "sha256": "734d915304ba9a282abf49efc01e1d7d8b5b5ab0b69ceb3110fb610aea60956e"
+      "bytes": 2624524,
+      "sha256": "6317665b4b4a20b913949597b33a39038ace17e6707ae958de5e6c73666bb9b0"
     },
     {
       "file": "game_assets/vehicles/Fiat_S76_1910/Fiat_S76_1910_LOD0.fbx",
-      "bytes": 2240828,
-      "sha256": "ef3add2a8b364f69aabb3c398c0c81c0b3dbaabd5e33c040485a79d799b7c052"
+      "bytes": 2240924,
+      "sha256": "61763d7cf27766e9e75a3cb6952029601835506fe966aa966198433ecf229722"
     },
     {
       "file": "game_assets/vehicles/Fiat_S76_1910/Fiat_S76_1910_LOD1.fbx",
-      "bytes": 2123676,
-      "sha256": "29476befd3291e8217df5d11c10f2706a6a0671c60938944444e1d2ab94ab9e1"
+      "bytes": 2123788,
+      "sha256": "3948f108ba90fa750ede85c8ec12b5b843d0332c0bb7f7749553647280a2a709"
     },
     {
       "file": "game_assets/vehicles/Fiat_S76_1910/Fiat_S76_1910_LOD2.fbx",
-      "bytes": 1907868,
-      "sha256": "0250a9c1277144ce724c9df28d2e44e6a378bc3115098073dfe93a9badcdbd08"
+      "bytes": 1907980,
+      "sha256": "3b7054e43ace87bff4fc063f7f0e5214525bd8f6cd7ad9b2ff7eba7aefc904e4"
     },
     {
       "file": "game_assets/vehicles/Ford_ModelT_1912/asset_metadata.json",
@@ -842,28 +852,28 @@
     },
     {
       "file": "game_assets/vehicles/Ford_ModelT_1912/Ford_ModelT_1912_Collision.fbx",
-      "bytes": 31388,
-      "sha256": "4e9d409c2208440c8c30ae935e97ac8552e3cca30557a1b91690faa8f4767641"
+      "bytes": 31500,
+      "sha256": "74b9246fc209cb29554452801e57fbc03852bc9e7ae98b6518ffcdce2c6a41bf"
     },
     {
       "file": "game_assets/vehicles/Ford_ModelT_1912/Ford_ModelT_1912_Detailed.fbx",
-      "bytes": 2504412,
-      "sha256": "ccbdbeba576e5974a32c7b16bf2786b21294f45e420fedb4d2c671a6ac42c52d"
+      "bytes": 2504492,
+      "sha256": "ef7461473e94689b8b5819694e700a109aa4740615b4b53c6b217529b18048d9"
     },
     {
       "file": "game_assets/vehicles/Ford_ModelT_1912/Ford_ModelT_1912_LOD0.fbx",
-      "bytes": 2198860,
-      "sha256": "f46ea0e17465c95546aaeb96a2dde739db587ea53168d162d4eaf6c91d9c0a8d"
+      "bytes": 2198924,
+      "sha256": "d1099547dacda9886d7f2d69dc6cc7253006fcf9a7e43552187444014cc84cc4"
     },
     {
       "file": "game_assets/vehicles/Ford_ModelT_1912/Ford_ModelT_1912_LOD1.fbx",
-      "bytes": 2092828,
-      "sha256": "7e5b0ab3e8264e755600923b0511aaba9ca8392d8bb593bdda25048eb6e2058d"
+      "bytes": 2092924,
+      "sha256": "3bb6081f0ac601b2c07db3c1c51861b616c6bc0b0f7e14f81cec2bec4f77b97e"
     },
     {
       "file": "game_assets/vehicles/Ford_ModelT_1912/Ford_ModelT_1912_LOD2.fbx",
-      "bytes": 1896412,
-      "sha256": "df215697edb03cf07882b6533ad95960bd2b1af680a17f9c75d1c3cb05ae0534"
+      "bytes": 1896572,
+      "sha256": "5a9c71d86ba14203a3f3a1e0bec410690b05aa1e236e1192a254a7b0716bb53a"
     },
     {
       "file": "game_assets/vehicles/Mercedes_37_90_1912/asset_metadata.json",
@@ -872,68 +882,68 @@
     },
     {
       "file": "game_assets/vehicles/Mercedes_37_90_1912/Mercedes_37_90_1912_Collision.fbx",
-      "bytes": 31516,
-      "sha256": "1d6e46d00eff29e2dc94b11f28d5620ad202b98c163931190c07dd503cdaeaea"
+      "bytes": 31612,
+      "sha256": "67a7822fd8c790184efc3433a4f20ec52c742286dbf714127e01a4e27d65f3ab"
     },
     {
       "file": "game_assets/vehicles/Mercedes_37_90_1912/Mercedes_37_90_1912_Detailed.fbx",
-      "bytes": 2582076,
-      "sha256": "8323b05555738ab3ccbd51530c02fe74af36792fd0dd03c0301e25cc56cdd3ee"
+      "bytes": 2582204,
+      "sha256": "f961c88f326557c4f6896ffc832cc2da9100597cb4bbfaa459f832900ba54c32"
     },
     {
       "file": "game_assets/vehicles/Mercedes_37_90_1912/Mercedes_37_90_1912_LOD0.fbx",
-      "bytes": 2227660,
-      "sha256": "c0b5fdad92ab79fbb220fbd3dfe826894318a21060ed91ba02802e14d65b331a"
+      "bytes": 2227692,
+      "sha256": "8985be40a97caba70150d9260abd79af847d4c3ca1aac658313b189b5b23e17e"
     },
     {
       "file": "game_assets/vehicles/Mercedes_37_90_1912/Mercedes_37_90_1912_LOD1.fbx",
-      "bytes": 2113900,
-      "sha256": "907a31f0c1b992b41e08a68fb3cf7ed4b05b96f23197e112bf3b1ad4b2645035"
+      "bytes": 2113932,
+      "sha256": "c6bc29cf4e6670637c4de01778eb8f58b0398d661424419fa0f214d81267833f"
     },
     {
       "file": "game_assets/vehicles/Mercedes_37_90_1912/Mercedes_37_90_1912_LOD2.fbx",
-      "bytes": 1901388,
-      "sha256": "2369e8596114fd6f9027ce175ea9aca399388ad8118b9207605d4aa77146209c"
+      "bytes": 1901404,
+      "sha256": "ed687f5fb8c5f3b014c1fe2ac4ee2538b880f93ca0e20a690841ea0d4e8b7d67"
     },
     {
       "file": "game_assets/vehicles/RussoBalt_C24_55/asset_metadata.json",
-      "bytes": 2435,
-      "sha256": "9e3cdc4937888a6d230447d429e35500a32afc763f6379eea744ef54724ee7c6"
+      "bytes": 2437,
+      "sha256": "327ac57e35fe0d97e1c529418fccc24f008427f5b44d6152d9cafb0843532373"
     },
     {
       "file": "game_assets/vehicles/RussoBalt_C24_55/RussoBalt_C24_55.blend",
-      "bytes": 6991099,
-      "sha256": "4afa1086b367b0e62e3069e6576b8ae10fda7762529c61b299e5f357275dacaf"
+      "bytes": 7184918,
+      "sha256": "2c4f00a384a3551bce2a71e016c2f71fc5c1537c3c15edf68f31d69307063202"
     },
     {
       "file": "game_assets/vehicles/RussoBalt_C24_55/RussoBalt_C24_55.blend1",
-      "bytes": 6994976,
-      "sha256": "49a78f03e3a504cbba955f2b8b336844e3a5ceb58d8fbc33d52007f142975992"
+      "bytes": 9504781,
+      "sha256": "b02af7131536d2c8e61fef4a93c39c63f50515e8e40492f0d69455dae7021801"
     },
     {
       "file": "game_assets/vehicles/RussoBalt_C24_55/RussoBalt_C24_55_Collision.fbx",
-      "bytes": 31532,
-      "sha256": "76b87efb1976fb6d23b853392ed598b5c4cafca4475634f2cc276fcf7b1c6d72"
+      "bytes": 31628,
+      "sha256": "e713136a881be564d4f7a8524943bf68694d86099730a1ea65e098979c313ae2"
     },
     {
       "file": "game_assets/vehicles/RussoBalt_C24_55/RussoBalt_C24_55_Detailed.fbx",
-      "bytes": 5922028,
-      "sha256": "7a83bb862f77af6e261d4641635bd32870792547cdc45aae5313a663b647fd35"
+      "bytes": 5913260,
+      "sha256": "6574a2770b3d9c62b3c12d0e3cd4d711dd11f4ef977685430b722e17696f4473"
     },
     {
       "file": "game_assets/vehicles/RussoBalt_C24_55/RussoBalt_C24_55_LOD0.fbx",
-      "bytes": 4344524,
-      "sha256": "d09935b35d30727ac17803036378bcd866bb8df3328dfd2b0fc2d76ed756621f"
+      "bytes": 4340924,
+      "sha256": "e897020f9cd5523e868b9c5800178f7ab2dcea295653f9ee98db042f69e9897b"
     },
     {
       "file": "game_assets/vehicles/RussoBalt_C24_55/RussoBalt_C24_55_LOD1.fbx",
-      "bytes": 3933340,
-      "sha256": "3a3963a763a434a14c08570022c40de4754b484cb9c3e1f34875a0578384cbd8"
+      "bytes": 3929372,
+      "sha256": "05ab5a8d1bf5dbc4cd1eb1e3a55a577f898e25dce1a9288efa0bdd24398caffa"
     },
     {
       "file": "game_assets/vehicles/RussoBalt_C24_55/RussoBalt_C24_55_LOD2.fbx",
-      "bytes": 3182060,
-      "sha256": "45a4026615956014a09deafe3f5cfa791d7f65c7a3db6039498a3d4f77839fd1"
+      "bytes": 3179964,
+      "sha256": "2cba244d29f4f3438b791e322794b153e47025cd6ba7f9d93d9b0a5107be5d71"
     },
     {
       "file": "game_assets/vehicles/WheelDesigns_1912/manifest.json",
@@ -1117,8 +1127,8 @@
     },
     {
       "file": "previews/Benz_1912_Racer_Concept_preview.png",
-      "bytes": 1243284,
-      "sha256": "80a7d1b329b0c80defcd5e1572083520773772b2c458984cc69ac18223058717"
+      "bytes": 1243412,
+      "sha256": "788c82f5cf67780b9f72b30d9ffb90abc7a32ef1f87feb214b26945972c60fff"
     },
     {
       "file": "previews/Build_MainMenu.png",
@@ -1127,8 +1137,8 @@
     },
     {
       "file": "previews/Contact_Sheet.png",
-      "bytes": 1187399,
-      "sha256": "22e58d7e513a14623f5c2fa6de076442d0553b7729f28a15a7272c3c1edf8c36"
+      "bytes": 1187538,
+      "sha256": "ac5f05d9cf987a0cac430e2bf51641b92191bbfc37bd1735b5cdc907e85ffd8e"
     },
     {
       "file": "previews/Driver_HD_Final.png",
@@ -1137,8 +1147,8 @@
     },
     {
       "file": "previews/Era_Vehicles_preview.png",
-      "bytes": 1771499,
-      "sha256": "761cc65a9a0a35619be82cd2e730b7f8a73bd3f89ce0217db41413a0c9b5ed73"
+      "bytes": 1771816,
+      "sha256": "91b969f543c027af112fa7f81f3afa029407f2027555c2b898cbc5ed7a6306e7"
     },
     {
       "file": "previews/Historical_Characters_detail.png",
@@ -1159,6 +1169,11 @@
       "file": "previews/PreRace_Blender.png",
       "bytes": 1024444,
       "sha256": "10134197a8925fb3d7d69d5d7e04f9d97e10717b0eae51ab53dc57cd631f3fa7"
+    },
+    {
+      "file": "previews/PreRace_EngineCutaway_preview.png",
+      "bytes": 1091455,
+      "sha256": "6bc99eeb73e3951326a026f1f449be5e74a786afb5b5234d368930f5b63ca693"
     },
     {
       "file": "previews/QA_v080_Baseline_MainMenu.png",
@@ -1531,14 +1546,184 @@
       "sha256": "a7a5c79f540dc665d3568cc7ee1fc4239285495b903b6427db6b5a48f5c7dcac"
     },
     {
-      "file": "previews/QA_v090_Garage_3D.png",
-      "bytes": 1020364,
-      "sha256": "feb7ab69edb6f06144089079f5fa3c0584e108c145a4a4a2e3e5daca78a4ef2b"
+      "file": "previews/QA_v090_Driver_Cockpit_Gear2.png",
+      "bytes": 1533375,
+      "sha256": "feb441de4ffb3c31c65ad7f1226ea570f8f962acc248f120fca52c587eb910eb"
+    },
+    {
+      "file": "previews/QA_v090_Driver_Rear_Arms.png",
+      "bytes": 792030,
+      "sha256": "cc4fbfcc9236e516b15fc6ee841b381f4e09ac688c75a9a88f3e1204b969b9dd"
+    },
+    {
+      "file": "previews/QA_v090_Driver_Rear_Arms_Close.png",
+      "bytes": 782835,
+      "sha256": "5aa01e1208e28d58b0aa6703331cc7e01e7c58db256cde1b5ffcb5b774391571"
+    },
+    {
+      "file": "previews/QA_v090_Effects_Rain_Exhaust_Debris.png",
+      "bytes": 1852644,
+      "sha256": "e3f8b965100c5270e26527d57e210dda97d0ae2b648ede72cdea04d02b378d9a"
     },
     {
       "file": "previews/QA_v090_Garage_3D_fixed.png",
-      "bytes": 305594,
-      "sha256": "d851872566d54fe96f772bc8ca76ac224cfa3df0d2bd79c37fe1ddd6d2427963"
+      "bytes": 1120612,
+      "sha256": "1907c44bb0b3341f0822f62465edda09674decc59829f08cfad4c024d48e39e5"
+    },
+    {
+      "file": "previews/QA_v090_Garage_Upgrades.png",
+      "bytes": 1123957,
+      "sha256": "740bf39a45806d1bf9987bf12ac5ccddfabdd654473e4f6f8c77d2bae44a4b55"
+    },
+    {
+      "file": "previews/QA_v090_MainMenu_Fullscreen.png",
+      "bytes": 2294857,
+      "sha256": "f51cbf2e06bda9c1d418ba46b672860ef926cec18c713e22e27f403ff151ed02"
+    },
+    {
+      "file": "previews/QA_v090_PreRace_Intro_Approach_3D.png",
+      "bytes": 373779,
+      "sha256": "c495806ee53877bd52d5e7e292f97a575cf4d146ccfb178018ee600db352ab45"
+    },
+    {
+      "file": "previews/QA_v090_PreRace_Intro_Cutaway_3D.png",
+      "bytes": 466668,
+      "sha256": "d1e6c2eaad620e8bb65e5bde1687c3e27af01c1a4f694c4b77712669fe0c63ad"
+    },
+    {
+      "file": "previews/QA_v090_PreRace_Intro_Rev_3D.png",
+      "bytes": 489262,
+      "sha256": "e6b0c022b4d3a5b8f223db3a920c8ab6b24ba1cf7316a67a5954d3d7e06025c7"
+    },
+    {
+      "file": "previews/QA_v090_ReleaseValidation.txt",
+      "bytes": 1664,
+      "sha256": "d755eb4bcab632c4db1cff2fcd57beef17287456822c66e39a871a1b7109648d"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/01_main_menu.png",
+      "bytes": 1194825,
+      "sha256": "2b4460eda68cc840f58e1f50943082341b07f9d4677b2c5236d68f1d1c496173"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/02_settings_camera.png",
+      "bytes": 578322,
+      "sha256": "ba51fb747540ca1e4bd982224ba22795c0d9ed96df21235a2d55eeb4ed00c35c"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/03_race_selection.png",
+      "bytes": 405332,
+      "sha256": "dd40f4c82c276c785eb4f4064b7deb72ce936521ac202209f187e4f5f8cbbdfe"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/04_race_selection_configured.png",
+      "bytes": 405330,
+      "sha256": "553fe72bbda2c3469a7f710668ba66a679f135db14733a8376d811fe071fb01c"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/05_pre_race.png",
+      "bytes": 359213,
+      "sha256": "589c7e7b3065434ed29edc143f2b066e0e688042543c7faba8a54e28156d60e5"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/06_pre_race_controls_before.png",
+      "bytes": 359926,
+      "sha256": "4b3f80bdd300d430952b9656adce462d994d900627ef998bafacf31005e8ad82"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/06_pre_race_intro_1.png",
+      "bytes": 655607,
+      "sha256": "ab2a51d226cfbf49a0a4fd47aa2a7690055a3a1e884c13aba25771a8bcac2576"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/06_pre_race_intro_2.png",
+      "bytes": 698848,
+      "sha256": "ccac2428f6f46ac4f24be359058c4bbc68d62a6ee2fd5603900426375885efc7"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/06_pre_race_intro_3.png",
+      "bytes": 733636,
+      "sha256": "c5bffe2ca233ccb0a394c35978428db2f2c2e349af3aa9efc75a66988059ec5e"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/06_pre_race_intro_4.png",
+      "bytes": 363845,
+      "sha256": "2ecaf5d9fc279b22bfddbec90d642ec4659082286d40e3e3590bdd5173f17bfd"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/07_pre_race_laps_adjusted.png",
+      "bytes": 359797,
+      "sha256": "2400ce599c711b218f454f6991241d065fbe763a45a97e3d8c9f72ed90e96e3c"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/08_pre_race_adjusted.png",
+      "bytes": 359912,
+      "sha256": "95870f73e96c0080b175f705a4b1e869202d06f6c0b5e1c130d9683ddf07c669"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/09_story.png",
+      "bytes": 1512110,
+      "sha256": "18f105ae9bbb15f03053b7426b266e3150f7d843de8df94d36fc41b8137f81c9"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/10_countdown.png",
+      "bytes": 1124965,
+      "sha256": "2e7a06afd3adc45bb4ec6bfe1211d1369aa00b8bd10303a3f96908416bc0efc0"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/11_racing_chase.png",
+      "bytes": 1120990,
+      "sha256": "709f3614ef7f0290488478e6fb843d37ea847459b51489a01cea29bdf1161b07"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/12_racing_boost.png",
+      "bytes": 1073421,
+      "sha256": "f5d1d6783cce3fbf90d0615f534764ddfdbb48623a26c48b227c54619f75a8d9"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/13_racing_cockpit.png",
+      "bytes": 801768,
+      "sha256": "784dad59efb9b09695b33fda6fc4c5a8cb53d1403999136c4cacbdca2c9bfe80"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/14_racing_chase_final.png",
+      "bytes": 1099416,
+      "sha256": "c7bd12adb4c6cd8f2ff00ec97c635e614035e22adfa615114fddfb93a6e7c196"
+    },
+    {
+      "file": "previews/QA_v090_Standalone/standalone_20261129T015028_441237Z_94136a7d/qa_report.json",
+      "bytes": 17424,
+      "sha256": "1986fca495e91baaa278002a737b43164af01e7a5aaee363e967650e1ccbd788"
+    },
+    {
+      "file": "previews/QA_v090_Summary.json",
+      "bytes": 1401,
+      "sha256": "05afb781fe52e735332025da618e9ec3879952214853100d48b64bb16aa55d39"
+    },
+    {
+      "file": "previews/QA_v090_Weather_Night_Fog.png",
+      "bytes": 1491438,
+      "sha256": "e33a02fc88ef28f1431ebb497ec0884c80c92b07c1f9b9e55ba6b73079997cf8"
+    },
+    {
+      "file": "previews/QA_v090_Weather_Rain_Day.png",
+      "bytes": 1503125,
+      "sha256": "ecb6221978e74423e84407fc63fcadb5c51df49e201f797dd069ba9f423763aa"
+    },
+    {
+      "file": "previews/QA_v091_Garage_Fiat_Model.png",
+      "bytes": 1125883,
+      "sha256": "16737f491135d1d287a272be4926668ca78efb9e970395517027012e55af9037"
+    },
+    {
+      "file": "previews/QA_v091_Garage_Ford_Model.png",
+      "bytes": 1102947,
+      "sha256": "7a1f855affac40a1ee3cf4e8c43644a3c83bcb0c6cd26e3d498d43797fb0103f"
+    },
+    {
+      "file": "previews/QA_v091_Garage_Mercedes_Model.png",
+      "bytes": 1133265,
+      "sha256": "a0fccf60be9de28e7c8fac04a796b45877c9e497363cf613beff664e08630588"
     },
     {
       "file": "previews/Release_Alpine_Chalet.png",
@@ -1566,9 +1751,24 @@
       "sha256": "f81d2844eeb8888b77a583bfd7e421992287f94f0be15195f9ff1731a032e289"
     },
     {
+      "file": "previews/russobalt_blender_before.png",
+      "bytes": 482673,
+      "sha256": "537ac2893b95da97fb569eaa4d3e13b382d0e1d8e8d5d474edfc34cbf3c48b9f"
+    },
+    {
       "file": "previews/RussoBalt_C24_55_preview.png",
-      "bytes": 1261278,
-      "sha256": "9f7a3fce1779b16eddb5a5d752a2c21299028b0c965c3873591485e2823e2d15"
+      "bytes": 1267240,
+      "sha256": "d1552faa1a7685a9f2a8451842bd964d35796c911836a7147169226a8633d2b2"
+    },
+    {
+      "file": "previews/russobalt_cockpit_after.png",
+      "bytes": 1135643,
+      "sha256": "2272050457f6a84fbab064849c3692fca664c8d5c95f0bc05fb0a64c0163dccf"
+    },
+    {
+      "file": "previews/russobalt_cockpit_before.png",
+      "bytes": 1046402,
+      "sha256": "716502728b9d9eb73fafa8620b0a91f8fb5770e9cdbb5b8ede922f31d4e3d48e"
     },
     {
       "file": "previews/RussoBalt_The_Road_Hero.png",
@@ -1812,8 +2012,8 @@
     },
     {
       "file": "docs/FBX_VALIDATION.json",
-      "bytes": 104930,
-      "sha256": "f741dd389a30244d59e4ea5ca1b0cf9988b8b950ae6694821762fe51164921c2"
+      "bytes": 105578,
+      "sha256": "7ab524c0b3664c890de415a1ba21c5b406eabda79ac5017117f57c3c69e49ee1"
     },
     {
       "file": "docs/GAME_PRODUCTION_PLAN.md",

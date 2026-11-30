@@ -160,6 +160,38 @@ public static class ReleaseValidation
             }
         }
 
+        GameObject networkPlayerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Vehicles/network_russo_balt.prefab");
+        GameObject lobbyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Networking/LobbyManager.prefab");
+        if (networkPlayerPrefab == null || lobbyPrefab == null)
+        {
+            errors.Add("Network player or lobby prefab is missing.");
+        }
+        else
+        {
+            Unity.Netcode.NetworkObject playerNetworkObject = networkPlayerPrefab.GetComponent<Unity.Netcode.NetworkObject>();
+            Unity.Netcode.NetworkObject lobbyNetworkObject = lobbyPrefab.GetComponent<Unity.Netcode.NetworkObject>();
+            if (playerNetworkObject == null || lobbyNetworkObject == null)
+            {
+                errors.Add("Network prefabs must contain NetworkObject.");
+            }
+            else
+            {
+                uint playerHash = new Unity.Netcode.NetworkPrefab { Prefab = networkPlayerPrefab }.SourcePrefabGlobalObjectIdHash;
+                uint lobbyHash = new Unity.Netcode.NetworkPrefab { Prefab = lobbyPrefab }.SourcePrefabGlobalObjectIdHash;
+                if (playerHash == 0u || lobbyHash == 0u || playerHash == lobbyHash)
+                    errors.Add($"Network prefab hashes must be nonzero and unique (player={playerHash}, lobby={lobbyHash}).");
+                report.AppendLine($"Network prefabs: player={playerHash}, lobby={lobbyHash}");
+            }
+            if (networkPlayerPrefab.GetComponent<NetworkPlayerCar>() == null)
+                errors.Add("Network player prefab is missing NetworkPlayerCar.");
+            if (networkPlayerPrefab.GetComponent<Unity.Netcode.Components.NetworkTransform>() == null)
+                errors.Add("Network player prefab is missing NetworkTransform.");
+            if (networkPlayerPrefab.GetComponent<Unity.Netcode.Components.NetworkRigidbody>() == null)
+                errors.Add("Network player prefab is missing NetworkRigidbody.");
+            if (lobbyPrefab.GetComponent<LobbyManager>() == null)
+                errors.Add("Lobby prefab is missing LobbyManager.");
+        }
+
         GameObject[] regional = Resources.LoadAll<GameObject>("Environment/RegionalKit");
         report.AppendLine($"Regional models: {regional.Length}");
         if (regional.Length < 20) errors.Add("RegionalKit should contain detailed and LOD1 models.");

@@ -1,5 +1,5 @@
 {
-  "validated": "2026-11-29",
+  "validated": "2026-11-30",
   "blender": "5.2.1 LTS",
   "status": "passed",
   "fbx_count": 154,
@@ -3321,7 +3321,7 @@
         "triangles": 9842,
         "dimensions_m": [
           1.77,
-          4.7435,
+          4.7631,
           1.9896
         ],
         "bounds_min_m": [
@@ -3331,7 +3331,7 @@
         ],
         "bounds_max_m": [
           0.885,
-          2.2302,
+          2.2498,
           1.99
         ]
       },
@@ -3375,10 +3375,10 @@
       "file": "game_assets/vehicles/RussoBalt_C24_55/RussoBalt_C24_55_Detailed.fbx",
       "root": "RB_C24_55_Root",
       "stats": {
-        "meshes": 553,
-        "vertices": 56960,
-        "polygons": 54695,
-        "triangles": 110224,
+        "meshes": 552,
+        "vertices": 56820,
+        "polygons": 54563,
+        "triangles": 109948,
         "dimensions_m": [
           1.63,
           4.631,
@@ -3395,7 +3395,7 @@
           1.41
         ]
       },
-      "materials": 12,
+      "materials": 13,
       "missing_uv": [],
       "invalid_values": [],
       "armatures": [],
@@ -3407,9 +3407,9 @@
       "root": "RB_C24_55_Root",
       "stats": {
         "meshes": 59,
-        "vertices": 43362,
-        "polygons": 76606,
-        "triangles": 83028,
+        "vertices": 43371,
+        "polygons": 76206,
+        "triangles": 83050,
         "dimensions_m": [
           1.63,
           4.631,
@@ -3426,7 +3426,7 @@
           1.41
         ]
       },
-      "materials": 12,
+      "materials": 13,
       "missing_uv": [],
       "invalid_values": [],
       "armatures": [],
@@ -3438,9 +3438,9 @@
       "root": "RB_C24_55_Root",
       "stats": {
         "meshes": 59,
-        "vertices": 32657,
-        "polygons": 60350,
-        "triangles": 61618,
+        "vertices": 32579,
+        "polygons": 60198,
+        "triangles": 61466,
         "dimensions_m": [
           1.63,
           4.631,
@@ -3457,7 +3457,7 @@
           1.41
         ]
       },
-      "materials": 12,
+      "materials": 13,
       "missing_uv": [],
       "invalid_values": [],
       "armatures": [],
@@ -3469,9 +3469,9 @@
       "root": "RB_C24_55_Root",
       "stats": {
         "meshes": 59,
-        "vertices": 18495,
-        "polygons": 32266,
-        "triangles": 33534,
+        "vertices": 18455,
+        "polygons": 32190,
+        "triangles": 33458,
         "dimensions_m": [
           1.63,
           4.6309,
@@ -3488,7 +3488,7 @@
           1.41
         ]
       },
-      "materials": 12,
+      "materials": 13,
       "missing_uv": [],
       "invalid_values": [],
       "armatures": [],

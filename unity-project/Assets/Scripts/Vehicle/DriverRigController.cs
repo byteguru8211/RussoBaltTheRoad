@@ -100,8 +100,6 @@ public class DriverRigController : MonoBehaviour
     private Vector3 leftHandPosition;
     private Vector3 rightHandPosition;
     private bool handPositionsInitialized;
-    private int lastGear;
-    private float shiftTimer;
     private bool shiftHandCached;
     private bool staticPoseApplied;
     private CameraController1912 viewCamera;
@@ -207,7 +205,6 @@ public class DriverRigController : MonoBehaviour
     private void Awake()
     {
         Rebind();
-        lastGear = vehicle != null ? vehicle.gear : 0;
         previousVelocity = Vector3.zero;
         if (vehicle != null)
         {
@@ -320,9 +317,7 @@ public class DriverRigController : MonoBehaviour
         ApplyStaticSeatedPose();
         CacheRestPose();
         handPositionsInitialized = false;
-        shiftTimer = 0f;
         shiftHandCached = false;
-        lastGear = vehicle != null ? vehicle.gear : 0;
         ActiveShiftHand = ShiftHand.Right;
         float initialSteer = input != null ? input.SteeringVisualAngle : vehicle != null && vehicle.frontLeft != null ? vehicle.frontLeft.steerAngle : 0f;
         initialSteer = Mathf.Clamp(initialSteer, -maximumSteerAngle, maximumSteerAngle) / Mathf.Max(1f, maximumSteerAngle);
@@ -390,14 +385,6 @@ public class DriverRigController : MonoBehaviour
         float steerNormalized = steer / Mathf.Max(1f, maximumSteerAngle);
         float speedRatio = Mathf.Clamp01(Mathf.Abs(vehicle.SpeedKmh) / 100f);
 
-        if (vehicle.gear != lastGear)
-        {
-            lastGear = vehicle.gear;
-            shiftTimer = shiftDuration;
-            CacheShiftHandSelection();
-        }
-        shiftTimer = Mathf.Max(0f, shiftTimer - deltaTime);
-
         if (!staticSeatedPose)
         {
             ApplyBodyMotion(deltaTime, steerNormalized, speedRatio);
@@ -411,7 +398,6 @@ public class DriverRigController : MonoBehaviour
             if (body != null)
                 previousVelocity = body.linearVelocity;
         }
-        // Move the real knob before solving the hands so the shift target is the current knob position.
         ApplyGearLever(deltaTime);
         if (CanPoseArms && (steeringWheel != null || (leftHandTarget != null && rightHandTarget != null)))
             ApplyArms(deltaTime, steerNormalized, speedRatio);
@@ -468,24 +454,6 @@ public class DriverRigController : MonoBehaviour
         BuildSteeringTargets(steeringWheelRim != null ? steeringWheelRim : steeringWheel,
             out Vector3 leftTarget, out Vector3 rightTarget);
 
-        bool shifting = shiftTimer > 0f && gearGrip != null && IsFiniteVector(gearGrip.position);
-        if (shifting && !shiftHandCached)
-            CacheShiftHandSelection();
-        Transform shiftUpper = ActiveShiftHand == ShiftHand.Left ? leftUpperArm : rightUpperArm;
-        Transform shiftLower = ActiveShiftHand == ShiftHand.Left ? leftForearm : rightForearm;
-        Transform shiftEnd = ActiveShiftHand == ShiftHand.Left ? leftHand : rightHand;
-        shifting = shifting && shiftUpper != null && shiftLower != null && shiftEnd != null;
-        float shiftReach = 0f;
-        if (shifting)
-        {
-            float progress = 1f - shiftTimer / Mathf.Max(0.001f, shiftDuration);
-            shiftReach = Mathf.Clamp01(Mathf.Sin(progress * Mathf.PI));
-            if (ActiveShiftHand == ShiftHand.Left)
-                leftTarget = Vector3.Lerp(leftTarget, gearGrip.position, shiftReach);
-            else
-                rightTarget = Vector3.Lerp(rightTarget, gearGrip.position, shiftReach);
-        }
-
         float response = 1f - Mathf.Exp(-Mathf.Max(0f, armResponse) * deltaTime);
         if (!handPositionsInitialized || !IsFiniteVector(leftHandPosition) || !IsFiniteVector(rightHandPosition))
         {
@@ -509,12 +477,6 @@ public class DriverRigController : MonoBehaviour
             AimBone(leftHand, wheelCenter - leftHand.position);
             AimBone(rightHand, wheelCenter - rightHand.position);
         }
-        if (shifting && shiftEnd != null && IsFiniteVector(gearGrip.position))
-        {
-            Vector3 knobAim = Vector3.Lerp(wheelCenter, gearGrip.position, shiftReach);
-            AimBone(shiftEnd, knobAim - shiftEnd.position);
-        }
-
         if (leftClavicle != null)
             leftClavicle.localRotation = Quaternion.Slerp(leftClavicle.localRotation, leftClavicleRest * Quaternion.Euler(0f, 0f, -steer * 1.2f - speedRatio * 1.5f), response);
         if (rightClavicle != null)

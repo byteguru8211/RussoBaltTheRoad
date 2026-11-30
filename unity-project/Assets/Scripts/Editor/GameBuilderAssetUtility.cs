@@ -116,8 +116,12 @@ public static class GameBuilderAssetUtility
                     material.SetFloat("_Thickness", Mathf.Max(0.02f, thickness));
                     material.SetTexture("_EmissionMap", emissionMap);
                     material.SetColor("_EmissionColor", emission);
-                    float alpha = sourceAlpha < 0.999f ? sourceAlpha : 0.3f;
-                    Color shaderColor = baseColor;
+                    bool windshieldGlass = sourceName.Contains("windshield") || sourceName.Contains("windscreen");
+                    bool acetyleneGlass = sourceName.Contains("acetylene");
+                    float alpha = windshieldGlass ? 0.16f : acetyleneGlass ? 0.30f : sourceAlpha < 0.999f ? sourceAlpha : 0.28f;
+                    Color shaderColor = windshieldGlass
+                        ? new Color(0.72f, 0.82f, 0.84f, 1f)
+                        : acetyleneGlass ? new Color(1f, 0.92f, 0.74f, 1f) : baseColor;
                     shaderColor.a = 1f;
                     material.SetColor("_BaseColor", shaderColor);
                     material.SetFloat("_Alpha", alpha);
@@ -126,7 +130,8 @@ public static class GameBuilderAssetUtility
                     material.globalIlluminationFlags = emission.maxColorComponent > 0.001f || emissionMap != null ? MaterialGlobalIlluminationFlags.RealtimeEmissive : MaterialGlobalIlluminationFlags.EmissiveIsBlack;
                     if (material.shader == null || material.shader.name == "Universal Render Pipeline/Lit")
                     {
-                        RaceMaterialFactory.MakeTransparent(material, new Color(baseColor.r, baseColor.g, baseColor.b, alpha));
+                        RaceMaterialFactory.MakeTransparent(material, new Color(shaderColor.r, shaderColor.g, shaderColor.b, alpha));
+                        material.SetFloat("_Smoothness", windshieldGlass ? 0.95f : 0.90f);
                         if (normalMap != null) material.EnableKeyword("_NORMALMAP");
                     }
                 }
@@ -308,13 +313,8 @@ public static class GameBuilderAssetUtility
 
     private static Shader EnsureGlassShader()
     {
-        Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(GlassShaderPath);
-        if (shader != null) return shader;
-        Directory.CreateDirectory(Path.GetDirectoryName(GlassShaderPath));
-        shader = ShaderUtil.CreateShaderAsset(GlassShaderSource);
-        if (shader == null) return Shader.Find("Universal Render Pipeline/Lit");
-        AssetDatabase.CreateAsset(shader, GlassShaderPath);
-        return shader;
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+        return shader != null ? shader : Shader.Find("Standard");
     }
 
     public static void AddLODGroup(GameObject wrapper, GameObject[] models, float[] transitionHeights)

@@ -1,14 +1,17 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
+using Unity.Collections;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 [DefaultExecutionOrder(-100)]
 public class LanSessionController : MonoBehaviour
@@ -21,6 +24,13 @@ public class LanSessionController : MonoBehaviour
     public const int MaxPlayers = 6;
 
     private GameObject lobbyPrefab;
+    private bool callbacksSubscribed;
+    private bool destroying;
+    private bool sessionEnding;
+    private bool returningToMenu;
+
+    public bool IsSessionEnding => sessionEnding || returningToMenu;
+    public string LastDisconnectReason { get; private set; } = "";
 
     private void Awake()
     {
@@ -47,9 +57,14 @@ public class LanSessionController : MonoBehaviour
         Network.NetworkConfig.EnableSceneManagement = true;
         Network.NetworkConfig.ConnectionApproval = true;
         Network.NetworkConfig.ConnectionData = BuildConnectionPayload();
-        Network.ConnectionApprovalCallback += ApproveConnection;
-        Network.OnClientConnectedCallback += OnClientConnected;
-        Network.OnClientDisconnectCallback += OnClientDisconnect;
+        if (!callbacksSubscribed)
+        {
+            Network.ConnectionApprovalCallback += ApproveConnection;
+            Network.OnClientConnectedCallback += OnClientConnected;
+            Network.OnClientDisconnectCallback += OnClientDisconnect;
+            Network.OnClientStopped += OnClientStopped;
+            callbacksSubscribed = true;
+        }
     }
 
     private void Start()
@@ -87,24 +102,112 @@ public class LanSessionController : MonoBehaviour
 
     private void OnClientDisconnect(ulong clientId)
     {
-        Debug.Log($"[LAN] Игрок отключился: {clientId}");
-        if (Network.IsServer && LobbyManager.Instance != null)
+        if (destroying || sessionEnding || returningToMenu || Network == null)
+            return;
+        // NGO recommends copying this during the callback; it can be cleared afterwards.
+        string reason = Network.DisconnectReason;
+        LastDisconnectReason = reason;
+        Debug.Log($"[LAN] Игрок отключился: {clientId}. {(string.IsNullOrWhiteSpace(reason) ? "Причина не передана." : reason)}");
+        bool localDisconnect = clientId == Network.LocalClientId;
+        if (localDisconnect)
         {
-            LobbyManager.Instance.RefreshRoster();
+            string sceneName = SceneManager.GetActiveScene().name;
+            if (LobbyManager.Instance == null && sceneName != "Lobby" && !sceneName.StartsWith("Race_", StringComparison.Ordinal))
+                return; // NetworkMenuUI is still connecting and will show the failure.
+            BeginDisconnectReturn("Соединение с хостом потеряно. " + (string.IsNullOrWhiteSpace(reason) ? "Сеанс завершён." : reason));
+            return;
+        }
+        if (!Network.IsServer || LobbyManager.Instance == null)
+            return;
+
+        string departedName = FindLobbyName(clientId);
+        bool raceWasStarted = LobbyManager.Instance.RaceStarted.Value;
+        LobbyManager.Instance.RefreshRoster();
+        if (raceWasStarted)
+        {
+            string message = $"Игрок {departedName} отключился. Гонка остановлена, возврат в главное меню.";
+            LobbyManager.Instance.LobbyNotice.Value = new FixedString128Bytes(message);
+            EndSessionForEveryone(message);
+        }
+        else
+        {
+            LobbyManager.Instance.LobbyNotice.Value = new FixedString128Bytes($"Игрок {departedName} отключился. Готовность сброшена.");
             LobbyManager.Instance.TryScheduleCountdown();
         }
+    }
+
+    private void OnClientStopped(bool wasHost)
+    {
+        if (destroying || sessionEnding || returningToMenu) return;
+        string sceneName = SceneManager.GetActiveScene().name;
+        if (sceneName != "Lobby" && !sceneName.StartsWith("Race_", StringComparison.Ordinal)) return;
+        string reason = string.IsNullOrWhiteSpace(LastDisconnectReason) ? "Сетевое соединение остановлено." : LastDisconnectReason;
+        BeginDisconnectReturn(reason);
+    }
+
+    private static string FindLobbyName(ulong clientId)
+    {
+        if (LobbyManager.Instance == null) return $"пилот {clientId + 1}";
+        foreach (LobbyEntry entry in LobbyManager.Instance.Entries)
+            if (entry.ClientId == clientId) return entry.Name.ToString();
+        return $"пилот {clientId + 1}";
+    }
+
+    public void EndSessionForEveryone(string reason)
+    {
+        if (sessionEnding || returningToMenu || Network == null || !Network.IsListening)
+            return;
+        LastDisconnectReason = reason;
+        if (Network.IsServer && LobbyManager.Instance != null)
+            LobbyManager.Instance.NotifySessionEndedClientRpc(new FixedString128Bytes(reason ?? "Сетевая гонка остановлена."));
+        BeginDisconnectReturn(reason);
+    }
+
+    public void ReceiveSessionEnded(string reason)
+    {
+        LastDisconnectReason = reason;
+        BeginDisconnectReturn(reason);
+    }
+
+    private void BeginDisconnectReturn(string reason)
+    {
+        if (sessionEnding || returningToMenu)
+            return;
+        sessionEnding = true;
+        Time.timeScale = 1f;
+        RaceManager.Instance?.AbortNetworkRace(reason);
+        NetworkMenuUI.Instance?.Close();
+        NetworkDisconnectUI.Show(reason, ReturnToMainMenu);
+        StartCoroutine(AutoReturnFromDisconnect());
+    }
+
+    private IEnumerator AutoReturnFromDisconnect()
+    {
+        float remaining = 4f;
+        while (remaining > 0f)
+        {
+            remaining -= Time.unscaledDeltaTime;
+            NetworkDisconnectUI.SetCountdown(Mathf.Max(0, Mathf.CeilToInt(remaining)));
+            yield return null;
+        }
+        ReturnToMainMenu();
     }
 
     public void Host(string address = "127.0.0.1")
     {
         if (Network.IsListening || !ValidateNetworkPrefabs()) return;
+        sessionEnding = false;
+        returningToMenu = false;
+        LastDisconnectReason = "";
         Network.NetworkConfig.ConnectionData = BuildConnectionPayload();
         Transport.SetConnectionData("127.0.0.1", Port, "0.0.0.0");
         if (!Network.StartHost()) return;
         if (lobbyPrefab == null)
         {
             Debug.LogError("[LAN] Отсутствует Resources/Networking/LobbyManager");
+            sessionEnding = true;
             Network.Shutdown();
+            sessionEnding = false;
             return;
         }
         GameObject lobby = Instantiate(lobbyPrefab);
@@ -116,6 +219,9 @@ public class LanSessionController : MonoBehaviour
     public void Join(string address)
     {
         if (Network.IsListening || string.IsNullOrWhiteSpace(address) || !ValidateNetworkPrefabs()) return;
+        sessionEnding = false;
+        returningToMenu = false;
+        LastDisconnectReason = "";
         Network.NetworkConfig.ConnectionData = BuildConnectionPayload();
         Transport.SetConnectionData(address.Trim(), Port);
         Network.StartClient();
@@ -123,9 +229,36 @@ public class LanSessionController : MonoBehaviour
 
     public void ShutdownSession()
     {
-        if (Network != null && Network.IsListening) Network.Shutdown();
+        if (returningToMenu)
+            return;
+        sessionEnding = true;
+        returningToMenu = true;
+        Time.timeScale = 1f;
+        RaceManager.Instance?.AbortNetworkRace("Сеанс завершён.");
+        NetworkDisconnectUI.Hide();
+        NetworkMenuUI.Instance?.Close();
+        if (Network != null && Network.IsListening)
+            Network.Shutdown();
+        LoadMainMenu();
+    }
+
+    private void ReturnToMainMenu()
+    {
+        if (returningToMenu)
+            return;
+        returningToMenu = true;
+        Time.timeScale = 1f;
+        if (Network != null && Network.IsListening)
+            Network.Shutdown();
+        NetworkDisconnectUI.Hide();
+        LoadMainMenu();
+    }
+
+    private static void LoadMainMenu()
+    {
+        GameManager.Instance?.ResetRaceTransientState();
         if (SceneManager.GetActiveScene().name != "MainMenu")
-            SceneManager.LoadScene("MainMenu");
+            SceneManager.LoadScene("MainMenu", LoadSceneMode.Single);
     }
 
     public bool IsHost => Network != null && Network.IsHost;
@@ -172,6 +305,11 @@ public class LanSessionController : MonoBehaviour
         }
         uint playerHash = new NetworkPrefab { Prefab = Network.NetworkConfig.PlayerPrefab }.SourcePrefabGlobalObjectIdHash;
         uint lobbyHash = new NetworkPrefab { Prefab = lobbyPrefab }.SourcePrefabGlobalObjectIdHash;
+        if (playerHash == 0u || lobbyHash == 0u)
+        {
+            Debug.LogError("[LAN] Сетевой префаб не является корректным asset-префабом. Пересоздайте network_russo_balt и LobbyManager в Unity.");
+            return false;
+        }
         if (playerHash == lobbyHash)
         {
             Debug.LogError($"[LAN] GlobalObjectIdHash {playerHash} совпадает у network_russo_balt и LobbyManager. Пересоздайте сетевые префабы в Unity.");
@@ -197,10 +335,75 @@ public class LanSessionController : MonoBehaviour
 
     private void OnDestroy()
     {
+        destroying = true;
+        if (Instance == this) Instance = null;
         if (Network == null) return;
-        Network.ConnectionApprovalCallback -= ApproveConnection;
-        Network.OnClientConnectedCallback -= OnClientConnected;
-        Network.OnClientDisconnectCallback -= OnClientDisconnect;
+        if (callbacksSubscribed)
+        {
+            Network.ConnectionApprovalCallback -= ApproveConnection;
+            Network.OnClientConnectedCallback -= OnClientConnected;
+            Network.OnClientDisconnectCallback -= OnClientDisconnect;
+            Network.OnClientStopped -= OnClientStopped;
+            callbacksSubscribed = false;
+        }
         if (Network.IsListening) Network.Shutdown();
+        NetworkDisconnectUI.Hide();
+    }
+
+    /// <summary>Runtime-generated network failure screen; no scene/prefab wiring required.</summary>
+    private static class NetworkDisconnectUI
+    {
+        private static GameObject root;
+        private static Text countdownText;
+        private static bool completed;
+
+        public static void Show(string reason, Action returnAction)
+        {
+            Hide();
+            completed = false;
+            root = new GameObject("NetworkDisconnectUI");
+            DontDestroyOnLoad(root);
+            Build(string.IsNullOrWhiteSpace(reason) ? "Сетевое соединение потеряно." : reason.Trim(), returnAction);
+        }
+
+        public static void Hide()
+        {
+            if (root != null) Destroy(root);
+            root = null;
+            countdownText = null;
+        }
+
+        public static void SetCountdown(int seconds)
+        {
+            if (countdownText != null)
+                countdownText.text = $"Возврат в главное меню через {seconds} с…";
+        }
+
+        private static void Build(string reason, Action returnAction)
+        {
+            Canvas canvas = UIUtils.CreateCanvas("NetworkDisconnectCanvas", 100);
+            canvas.transform.SetParent(root.transform, false);
+            UIUtils.Scrim(canvas.transform, "Shade", new Color(0.006f, 0.016f, 0.012f, 0.97f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            RectTransform card = UIUtils.Card(canvas.transform, "DisconnectCard", UITheme.Dark,
+                new Vector2(0.18f, 0.25f), new Vector2(0.82f, 0.76f), Vector2.zero, Vector2.zero).rectTransform;
+            UIUtils.Text(card, "Kicker", "RUSSO-BALT  /  NETWORK SESSION", 17, UITheme.Brass, TextAnchor.MiddleCenter,
+                new Vector2(0.06f, 0.82f), new Vector2(0.94f, 0.90f), Vector2.zero, Vector2.zero);
+            UIUtils.Text(card, "Title", "СЕТЕВАЯ СЕССИЯ ОСТАНОВЛЕНА", 38, UITheme.Cream, TextAnchor.MiddleCenter,
+                new Vector2(0.06f, 0.66f), new Vector2(0.94f, 0.80f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
+            UIUtils.Text(card, "Reason", reason, 23, UITheme.Muted, TextAnchor.UpperCenter,
+                new Vector2(0.10f, 0.36f), new Vector2(0.90f, 0.63f), Vector2.zero, Vector2.zero);
+            countdownText = UIUtils.Text(card, "Countdown", "Возврат в главное меню через 4 с…", 19, UITheme.Brass, TextAnchor.MiddleCenter,
+                new Vector2(0.06f, 0.24f), new Vector2(0.94f, 0.32f), Vector2.zero, Vector2.zero);
+            UIUtils.Button(card, "Menu", "В главное меню", new Vector2(0.30f, 0.07f), new Vector2(0.70f, 0.18f),
+                Vector2.zero, Vector2.zero, () => Leave(returnAction), 25);
+        }
+
+        private static void Leave(Action returnAction)
+        {
+            if (completed) return;
+            completed = true;
+            Hide();
+            returnAction?.Invoke();
+        }
     }
 }

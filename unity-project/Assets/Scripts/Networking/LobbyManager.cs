@@ -30,25 +30,57 @@ public class LobbyManager : NetworkBehaviour
     public static LobbyManager Instance { get; private set; }
     public NetworkList<LobbyEntry> Entries { get; } = new NetworkList<LobbyEntry>();
     public NetworkVariable<bool> RaceStarted = new NetworkVariable<bool>(false);
+    public NetworkVariable<int> RaceSessionNonce = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<double> RaceStartServerTime = new NetworkVariable<double>(0d);
     public NetworkVariable<FixedString32Bytes> TrackId = new NetworkVariable<FixedString32Bytes>(new FixedString32Bytes("winter_departure"), NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<int> RaceType = new NetworkVariable<int>((int)global::RaceType.Circuit, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     public NetworkVariable<int> RaceLaps = new NetworkVariable<int>(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+    public NetworkVariable<int> WeatherPreset = new NetworkVariable<int>((int)global::WeatherPreset.Auto, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+    public NetworkVariable<FixedString128Bytes> LobbyNotice = new NetworkVariable<FixedString128Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     private readonly HashSet<ulong> raceReadyClients = new HashSet<ulong>();
+    private bool settingsSubscribed;
+
+    private void SubscribeToSettings()
+    {
+        if (settingsSubscribed) return;
+        TrackId.OnValueChanged += OnTrackChanged;
+        RaceType.OnValueChanged += OnRaceTypeChanged;
+        RaceLaps.OnValueChanged += OnRaceLapsChanged;
+        WeatherPreset.OnValueChanged += OnWeatherChanged;
+        settingsSubscribed = true;
+    }
+
+    private void UnsubscribeFromSettings()
+    {
+        if (!settingsSubscribed) return;
+        TrackId.OnValueChanged -= OnTrackChanged;
+        RaceType.OnValueChanged -= OnRaceTypeChanged;
+        RaceLaps.OnValueChanged -= OnRaceLapsChanged;
+        WeatherPreset.OnValueChanged -= OnWeatherChanged;
+        settingsSubscribed = false;
+    }
+
+    private void OnTrackChanged(FixedString32Bytes previous, FixedString32Bytes current) => LogSettings();
+    private void OnRaceTypeChanged(int previous, int current) => LogSettings();
+    private void OnRaceLapsChanged(int previous, int current) => LogSettings();
+    private void OnWeatherChanged(int previous, int current) => LogSettings();
+
+    private void LogSettings()
+    {
+        Debug.Log($"[Lobby] Settings track={TrackId.Value} raceType={RaceType.Value} laps={RaceLaps.Value} weather={WeatherPreset.Value} role={(IsServer ? "server" : "client")}");
+    }
 
     public override void OnNetworkSpawn()
     {
         base.OnNetworkSpawn();
+        DontDestroyOnLoad(gameObject);
         Instance = this;
+        SubscribeToSettings();
+        LogSettings();
         if (IsServer)
         {
-            if (GameManager.Instance != null && GameManager.Instance.CanStartRace())
-            {
-                TrackId.Value = new FixedString32Bytes(GameManager.Instance.SelectedTrackId);
-                RaceType.Value = (int)GameManager.Instance.SelectedRaceType;
-                RaceLaps.Value = GameManager.Instance.GetRaceLaps();
-            }
+            InitializeFromHostSettings();
             RefreshRoster();
         }
         else if (GameManager.Instance != null)
@@ -58,8 +90,158 @@ public class LobbyManager : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         if (Instance == this) Instance = null;
+        UnsubscribeFromSettings();
         raceReadyClients.Clear();
         base.OnNetworkDespawn();
+    }
+
+    public override void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+        UnsubscribeFromSettings();
+        raceReadyClients.Clear();
+        base.OnDestroy();
+    }
+
+    private void InitializeFromHostSettings()
+    {
+        if (!IsServer || GameManager.Instance == null)
+            return;
+        string trackId = GameManager.Instance.SelectedTrackId;
+        TrackData track = GameManager.LoadTrack(trackId);
+        if (track == null)
+        {
+            track = GameManager.LoadTrack("winter_departure");
+            trackId = track != null ? track.id : "winter_departure";
+        }
+        global::RaceType raceType = Enum.IsDefined(typeof(global::RaceType), GameManager.Instance.SelectedRaceType)
+            ? GameManager.Instance.SelectedRaceType
+            : global::RaceType.Circuit;
+        int laps = raceType == global::RaceType.Circuit
+            ? Mathf.Clamp(GameManager.Instance.GetRaceLaps(), 1, 10)
+            : 1;
+        global::WeatherPreset weather = Enum.IsDefined(typeof(global::WeatherPreset), GameManager.Instance.Settings.weather)
+            ? GameManager.Instance.Settings.weather
+            : global::WeatherPreset.Auto;
+        if (!TryValidateRaceSettings(trackId, raceType, laps, weather, out TrackData validTrack, out _))
+        {
+            raceType = global::RaceType.Circuit;
+            laps = Mathf.Max(1, validTrack != null ? validTrack.laps : 1);
+            weather = global::WeatherPreset.Auto;
+            if (!TryValidateRaceSettings(trackId, raceType, laps, weather, out _, out _))
+            {
+                trackId = "winter_departure";
+                laps = 1;
+            }
+        }
+        ApplyServerSettings(trackId, raceType, laps, weather, false);
+    }
+
+    public static bool TryValidateRaceSettings(string trackId, global::RaceType raceType, int laps,
+        global::WeatherPreset weather, out TrackData track, out string error)
+    {
+        track = null;
+        if (string.IsNullOrWhiteSpace(trackId) || (track = GameManager.LoadTrack(trackId)) == null || track.id != trackId)
+        {
+            error = "Выбранная трасса не существует.";
+            return false;
+        }
+        string sceneName = TrackData.SceneNameForTrack(track);
+        if (string.IsNullOrWhiteSpace(sceneName) || !IsSceneAvailable(sceneName))
+        {
+            error = $"Сцена трассы недоступна: {sceneName}";
+            return false;
+        }
+        if (!Enum.IsDefined(typeof(global::RaceType), raceType))
+        {
+            error = "Некорректный тип заезда.";
+            return false;
+        }
+        if (!Enum.IsDefined(typeof(global::WeatherPreset), weather))
+        {
+            error = "Некорректная погода.";
+            return false;
+        }
+        bool validLaps = raceType == global::RaceType.Circuit ? laps >= 1 && laps <= 10 : laps == 1;
+        if (!validLaps)
+        {
+            error = raceType == global::RaceType.Circuit ? "Количество кругов: от 1 до 10." : "Для этого заезда доступен один круг.";
+            return false;
+        }
+        error = "";
+        return true;
+    }
+
+    private static bool IsSceneAvailable(string sceneName)
+    {
+        int sceneCount = SceneManager.sceneCountInBuildSettings;
+        for (int i = 0; i < sceneCount; i++)
+        {
+            string path = SceneUtility.GetScenePathByBuildIndex(i);
+            if (System.IO.Path.GetFileNameWithoutExtension(path) == sceneName)
+                return true;
+        }
+        return false;
+    }
+
+    [Rpc(SendTo.NotServer, Delivery = RpcDelivery.Reliable)]
+    public void NotifySessionEndedClientRpc(FixedString128Bytes reason, RpcParams rpcParams = default)
+    {
+        if (NetworkManager.Singleton == null || rpcParams.Receive.SenderClientId != NetworkManager.ServerClientId)
+            return;
+        LanSessionController.Instance?.ReceiveSessionEnded(reason.ToString());
+    }
+
+    [Rpc(SendTo.Server, Delivery = RpcDelivery.Reliable, InvokePermission = RpcInvokePermission.Owner)]
+    public void ConfigureRaceServerRpc(FixedString32Bytes trackId, int raceType, int laps, int weather, RpcParams rpcParams = default)
+    {
+        if (!IsServer || NetworkManager.Singleton == null || rpcParams.Receive.SenderClientId != 0
+            || !NetworkManager.Singleton.ConnectedClientsIds.Contains(0UL) || RaceStarted.Value)
+            return;
+        string id = trackId.ToString();
+        if (!Enum.IsDefined(typeof(global::RaceType), raceType) || !Enum.IsDefined(typeof(global::WeatherPreset), weather))
+            return;
+        if (!TryValidateRaceSettings(id, (global::RaceType)raceType, laps, (global::WeatherPreset)weather, out _, out string error))
+        {
+            Debug.LogWarning($"[Lobby] Настройки хоста отклонены: {error}", this);
+            return;
+        }
+        ApplyServerSettings(id, (global::RaceType)raceType, laps, (global::WeatherPreset)weather, true);
+    }
+
+    private void ApplyServerSettings(string trackId, global::RaceType raceType, int laps,
+        global::WeatherPreset weather, bool resetReady)
+    {
+        if (!IsServer)
+            return;
+        bool changed = TrackId.Value.ToString() != trackId || RaceType.Value != (int)raceType
+            || RaceLaps.Value != laps || WeatherPreset.Value != (int)weather;
+        if (!changed && !resetReady)
+            return;
+        RaceStarted.Value = false;
+        RaceStartServerTime.Value = 0d;
+        raceReadyClients.Clear();
+        TrackId.Value = new FixedString32Bytes(trackId);
+        RaceType.Value = (int)raceType;
+        RaceLaps.Value = laps;
+        WeatherPreset.Value = (int)weather;
+        Debug.Log($"[Lobby] Settings track={trackId} raceType={(int)raceType} laps={laps} weather={(int)weather} role=server");
+        if (resetReady)
+        {
+            ResetAllReady();
+            LobbyNotice.Value = new FixedString128Bytes("Настройки изменены. Все пилоты должны отметиться готовыми.");
+        }
+    }
+
+    private void ResetAllReady()
+    {
+        for (int i = 0; i < Entries.Count; i++)
+        {
+            LobbyEntry entry = Entries[i];
+            if (!entry.Ready) continue;
+            entry.Ready = false;
+            Entries[i] = entry;
+        }
     }
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
@@ -76,12 +258,19 @@ public class LobbyManager : NetworkBehaviour
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
     public void ToggleReadyServerRpc(bool ready, RpcParams rpcParams = default)
     {
-        if (!IsServer || NetworkManager.Singleton == null || !NetworkManager.Singleton.ConnectedClientsIds.Contains(rpcParams.Receive.SenderClientId))
+        if (!IsServer || NetworkManager.Singleton == null || RaceStarted.Value
+            || !NetworkManager.Singleton.ConnectedClientsIds.Contains(rpcParams.Receive.SenderClientId))
             return;
+        Debug.Log($"[Lobby] Ready request client={rpcParams.Receive.SenderClientId} ready={ready}", this);
         int index = EnsureEntry(rpcParams.Receive.SenderClientId);
         LobbyEntry entry = Entries[index];
         entry.Ready = ready;
         Entries[index] = entry;
+        bool allReady = Entries.Count > 0;
+        foreach (LobbyEntry participant in Entries)
+            if (!participant.Ready) allReady = false;
+        if (allReady)
+            LobbyNotice.Value = default;
     }
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
@@ -89,30 +278,43 @@ public class LobbyManager : NetworkBehaviour
     {
         if (!IsServer || NetworkManager.Singleton == null || rpcParams.Receive.SenderClientId != 0 || RaceStarted.Value || Entries.Count == 0)
             return;
+        Debug.Log($"[Lobby] Start request entries={Entries.Count}", this);
         if (Entries.Count != NetworkManager.Singleton.ConnectedClientsIds.Count)
             return;
         foreach (LobbyEntry entry in Entries)
             if (!entry.Ready) return;
 
-        if (GameManager.Instance == null || !GameManager.Instance.CanStartRace())
+        string trackId = TrackId.Value.ToString();
+        if (!TryValidateRaceSettings(trackId, (global::RaceType)RaceType.Value, RaceLaps.Value,
+            (global::WeatherPreset)WeatherPreset.Value, out TrackData track, out string error))
+        {
+            Debug.LogWarning($"[Lobby] Старт отклонён: {error}", this);
             return;
-        TrackId.Value = new FixedString32Bytes(GameManager.Instance.SelectedTrackId);
-        RaceType.Value = (int)GameManager.Instance.SelectedRaceType;
-        RaceLaps.Value = GameManager.Instance.GetRaceLaps();
+        }
+        if (GameManager.Instance == null)
+            return;
+        GameManager.Instance.SelectedTrackId = track.id;
+        GameManager.Instance.SelectedRaceType = (global::RaceType)RaceType.Value;
+        GameManager.Instance.NetworkRaceLaps = RaceLaps.Value;
+        if (VehicleCatalog.Find(GameManager.Instance.SelectedVehicleId) == null)
+            return;
+        RaceSessionNonce.Value = unchecked(RaceSessionNonce.Value + 1);
         RaceStarted.Value = true;
         // The server assigns this only after every peer has built its track and placed its cars.
         RaceStartServerTime.Value = 0d;
         raceReadyClients.Clear();
-        NetworkManager.Singleton.SceneManager.LoadScene(GameManager.Instance.GetRaceSceneName(), LoadSceneMode.Single);
+        LobbyNotice.Value = new FixedString128Bytes("Синхронизация старта…");
+        NetworkManager.Singleton.SceneManager.LoadScene(TrackData.SceneNameForTrack(track), LoadSceneMode.Single);
     }
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-    public void MarkRaceReadyServerRpc(RpcParams rpcParams = default)
+    public void MarkRaceReadyServerRpc(int raceSessionNonce, RpcParams rpcParams = default)
     {
-        if (!IsServer || NetworkManager.Singleton == null || !RaceStarted.Value)
+        if (!IsServer || NetworkManager.Singleton == null || !RaceStarted.Value
+            || raceSessionNonce != RaceSessionNonce.Value)
             return;
         ulong clientId = rpcParams.Receive.SenderClientId;
-        if (!NetworkManager.Singleton.ConnectedClientsIds.Contains(clientId))
+        if (!NetworkManager.Singleton.ConnectedClientsIds.Contains(clientId) || !IsClientCarReady(clientId))
             return;
         raceReadyClients.Add(clientId);
         TryScheduleCountdown();
@@ -122,10 +324,18 @@ public class LobbyManager : NetworkBehaviour
     {
         if (!IsServer || NetworkManager.Singleton == null || !RaceStarted.Value)
             return;
-        if (!NetworkManager.Singleton.ConnectedClientsIds.Contains(clientId))
+        if (!NetworkManager.Singleton.ConnectedClientsIds.Contains(clientId) || !IsClientCarReady(clientId))
             return;
         raceReadyClients.Add(clientId);
         TryScheduleCountdown();
+    }
+
+    private bool IsClientCarReady(ulong clientId)
+    {
+        foreach (NetworkPlayerCar car in FindObjectsByType<NetworkPlayerCar>())
+            if (car != null && car.IsSpawned && car.OwnerClientId == clientId)
+                return car.vehicle != null && car.GridSlot.Value >= 0;
+        return false;
     }
 
     public void TryScheduleCountdown()
@@ -142,7 +352,10 @@ public class LobbyManager : NetworkBehaviour
         if (!IsServer || NetworkManager.Singleton == null)
             return;
 
-        // Remove only departed clients. Existing entries keep their names and ready state.
+        // Remove only departed clients. A roster change invalidates every ready flag so
+        // no player can start against a stale participant list.
+        bool hadEntries = Entries.Count > 0;
+        bool rosterChanged = false;
         for (int i = Entries.Count - 1; i >= 0; i--)
         {
             ulong clientId = Entries[i].ClientId;
@@ -151,7 +364,10 @@ public class LobbyManager : NetworkBehaviour
             for (int j = 0; j < i; j++)
                 if (Entries[j].ClientId == clientId) duplicate = true;
             if (!connected || duplicate)
+            {
                 Entries.RemoveAt(i);
+                rosterChanged = true;
+            }
         }
 
         int rosterIndex = 0;
@@ -169,8 +385,14 @@ public class LobbyManager : NetworkBehaviour
                     Name = new FixedString32Bytes(name),
                     Ready = clientId == 0
                 });
+                rosterChanged = true;
             }
             rosterIndex++;
+        }
+        if (hadEntries && rosterChanged && !RaceStarted.Value)
+        {
+            ResetAllReady();
+            LobbyNotice.Value = new FixedString128Bytes("Состав лобби изменился. Готовность сброшена.");
         }
         TryScheduleCountdown();
     }
