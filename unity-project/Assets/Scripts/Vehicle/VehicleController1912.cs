@@ -535,8 +535,24 @@ public class VehicleController1912 : MonoBehaviour
     public void ResetVehicle()
     {
         ResetRequestId++;
-        Vector3 position = body.position + Vector3.up * 0.65f;
-        Quaternion rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+        Vector3 position;
+        Quaternion rotation;
+        TrackBuilder track = RaceManager.Instance != null ? RaceManager.Instance.TrackBuilder : null;
+        if (track != null && track.Samples != null && track.Samples.Count > 0)
+        {
+            // Place the car on the nearest road centre so repeated resets cannot stack height
+            // and a stuck car is pulled back onto the track instead of deeper into the shoulder.
+            float along = track.DistanceAlongTrack(body != null ? body.position : transform.position);
+            track.FrameAtDistance(along, out Vector3 point, out Vector3 tangent, out Vector3 right, out Vector3 normal);
+            float heightOffset = track.RoadHeightOffsetAtDistance(along);
+            position = point + normal * heightOffset + Vector3.up * 0.5f;
+            rotation = Quaternion.LookRotation(tangent, normal);
+        }
+        else
+        {
+            position = body != null ? body.position : transform.position;
+            rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+        }
         PlaceAt(position, rotation);
         distanceSinceReset = 0f;
         lastPosition = position;
