@@ -38,5 +38,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Race_Runtime.unity
     guid: 7cee407b70d38214f8f544d511fd2f5c
+  - enabled: 1
+    path: Assets/Scenes/Repair.unity
+    guid: c20f11021a6ba7040bc5308c1bfd630a
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

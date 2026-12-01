@@ -85,14 +85,8 @@ public class GarageVehicleViewerUI : MonoBehaviour
         foreach (Renderer renderer in activeModel.GetComponentsInChildren<Renderer>(true))
         {
             string name = renderer.name.ToLowerInvariant();
-            bool isBody = name.Contains("body") || name.Contains("hull") || name.Contains("paint")
-                || name.Contains("chassis") || name.Contains("panel") || name.Contains("hood")
-                || name.Contains("bonnet") || name.Contains("fender");
-            bool excluded = name.Contains("wheel") || name.Contains("tire") || name.Contains("tyre")
-                || name.Contains("driver") || name.Contains("seat") || name.Contains("interior")
-                || name.Contains("glass") || name.Contains("window") || name.Contains("lamp")
-                || name.Contains("headlamp") || name.Contains("exhaust") || name.Contains("steering");
-            if (!isBody || excluded)
+            bool isPaint = name.Contains("paint");
+            if (!isPaint)
                 continue;
             foreach (Material material in renderer.materials)
                 if (material != null && material.HasProperty("_Color"))

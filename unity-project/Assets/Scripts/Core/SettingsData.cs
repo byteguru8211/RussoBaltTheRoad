@@ -84,7 +84,12 @@ public class SettingsData
     public TimeOfDayPreset timeOfDay = TimeOfDayPreset.Auto;
     public int raceLaps;
     public AIDifficulty aiDifficulty = AIDifficulty.Normal;
-    public int vehicleColorIndex = 0;
+    public int vehicleColorIndex = 3;
+
+    public SettingsData()
+    {
+        vehicleColorIndex = 3;
+    }
 
     public bool IsValidCameraMode()
     {

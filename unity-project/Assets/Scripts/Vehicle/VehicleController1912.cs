@@ -392,15 +392,9 @@ public class VehicleController1912 : MonoBehaviour
         foreach (Renderer renderer in GetComponentsInChildren<Renderer>(true))
         {
             string name = renderer.name.ToLowerInvariant();
-            // Paint only body panels: never the driver, seats, wheels, glass or lamps.
-            bool isBody = name.Contains("body") || name.Contains("hull") || name.Contains("paint")
-                || name.Contains("chassis") || name.Contains("panel") || name.Contains("hood")
-                || name.Contains("bonnet") || name.Contains("fender") || name.Contains("carrosserie");
-            bool excluded = name.Contains("wheel") || name.Contains("tire") || name.Contains("tyre")
-                || name.Contains("driver") || name.Contains("seat") || name.Contains("interior")
-                || name.Contains("glass") || name.Contains("window") || name.Contains("lamp")
-                || name.Contains("headlamp") || name.Contains("exhaust") || name.Contains("steering");
-            if (!isBody || excluded)
+            // Paint only the actual paintable body surfaces (mesh/material names containing "Paint").
+            bool isPaint = name.Contains("paint");
+            if (!isPaint)
                 continue;
             foreach (Material material in renderer.materials)
                 if (material != null && material.HasProperty("_Color"))
@@ -890,63 +884,76 @@ public class VehicleController1912 : MonoBehaviour
             {
                 ContactPoint contact = collision.GetContact(0);
                 GetComponent<VehicleEffects1912>()?.EmitImpact(contact.point, contact.normal, impact);
-                ApplyDamageDeformation(contact, impact);
+                ApplyDamageDeformation(contact.point, contact.normal, impact);
             }
         }
     }
 
-    private void ApplyDamageDeformation(ContactPoint contact, float impact)
+    public int ApplyDamageDebug(Vector3 point, Vector3 normal, float impact)
     {
-        float amount = Mathf.Clamp((impact - 4f) * 0.0018f, 0.001f, 0.025f);
-        // Keep the deformation local and proportional to the model scale so a small impact never
-        // collapses the whole body and large imported scales do not blow the mesh apart.
+        return ApplyDamageDeformation(point, normal, impact);
+    }
+
+    private int ApplyDamageDeformation(Vector3 contactPoint, Vector3 contactNormal, float impact)
+    {
+        int deformedCount = 0;
+        // Realistic dent: small world-space radius and depth, affected only near the contact point.
+        float radius = Mathf.Clamp(0.35f + (impact - 4f) * 0.01f, 0.35f, 0.6f);
+        float depth = Mathf.Clamp((impact - 4f) * 0.006f, 0.01f, 0.08f);
+        Vector3 normal = contactNormal.sqrMagnitude > 0.0001f ? contactNormal.normalized : Vector3.up;
+
         foreach (MeshFilter filter in GetComponentsInChildren<MeshFilter>(true))
         {
             if (filter == null || filter.sharedMesh == null)
                 continue;
-            string name = filter.name.ToLowerInvariant();
-            if (name.Contains("wheel") || name.Contains("steer") || name.Contains("tire") || name.Contains("tyre")
-                || name.Contains("driver") || name.Contains("seat") || name.Contains("glass") || name.Contains("window")
-                || name.Contains("lamp") || name.Contains("exhaust") || name.Contains("interior") || name.Contains("cockpit"))
+            string lowerName = filter.name.ToLowerInvariant();
+            // Only deform body panels; skip wheels, glass, interior, accessories and small hardware.
+            bool isBody = lowerName.Contains("body") || lowerName.Contains("hood") || lowerName.Contains("bonnet")
+                || lowerName.Contains("fender") || lowerName.Contains("panel") || lowerName.Contains("chassis")
+                || lowerName.Contains("frame") || lowerName.Contains("quarter") || lowerName.Contains("door")
+                || lowerName.Contains("roof") || lowerName.Contains("trunk") || lowerName.Contains("cowling")
+                || lowerName.Contains("cowl") || lowerName.Contains("shell") || lowerName.Contains("radiator")
+                || lowerName.Contains("radiator");
+            bool excluded = lowerName.Contains("wheel") || lowerName.Contains("steer") || lowerName.Contains("tire")
+                || lowerName.Contains("tyre") || lowerName.Contains("driver") || lowerName.Contains("seat")
+                || lowerName.Contains("glass") || lowerName.Contains("window") || lowerName.Contains("lamp")
+                || lowerName.Contains("light") || lowerName.Contains("exhaust") || lowerName.Contains("interior")
+                || lowerName.Contains("cockpit") || lowerName.Contains("pedal") || lowerName.Contains("lever")
+                || lowerName.Contains("column") || lowerName.Contains("dashboard") || lowerName.Contains("gauge")
+                || lowerName.Contains("badge") || lowerName.Contains("decal") || lowerName.Contains("number")
+                || lowerName.Contains("plate") || lowerName.Contains("chain") || lowerName.Contains("acetylene")
+                || lowerName.Contains("brass") || lowerName.Contains("leather") || lowerName.Contains("wood")
+                || lowerName.Contains("ivory") || lowerName.Contains("steel") || lowerName.Contains("brake");
+            if (!isBody || excluded)
                 continue;
 
-            Mesh mesh = filter.mesh;
-            if (mesh == null || !mesh.isReadable)
-            {
-                if (!dentedMeshes.Contains(filter))
-                {
-                    try { filter.mesh = Instantiate(filter.sharedMesh); } catch { continue; }
-                    dentedMeshes.Add(filter);
-                }
-                mesh = filter.mesh;
-                if (mesh == null || !mesh.isReadable) continue;
-            }
+            // Work through sharedMesh so LOD groups keep rendering the deformed mesh.
             if (!dentedMeshes.Contains(filter))
             {
-                try { filter.mesh = Instantiate(filter.sharedMesh); } catch { continue; }
+                if (filter.sharedMesh == null)
+                    continue;
+                try { filter.sharedMesh = Instantiate(filter.sharedMesh); }
+                catch { continue; }
                 dentedMeshes.Add(filter);
-                mesh = filter.mesh;
-                if (mesh == null || !mesh.isReadable) continue;
             }
+            Mesh mesh = filter.sharedMesh;
+            if (mesh == null || !mesh.isReadable)
+                continue;
 
-            Vector3 lossyScale = filter.transform.lossyScale;
-            float scale = Mathf.Max(0.001f, (Mathf.Abs(lossyScale.x) + Mathf.Abs(lossyScale.y) + Mathf.Abs(lossyScale.z)) / 3f);
-            float radius = 0.42f / scale;
-            float localAmount = amount / scale;
-            Vector3 localPoint = filter.transform.InverseTransformPoint(contact.point);
-            Vector3 localNormal = filter.transform.InverseTransformDirection(contact.normal);
-            if (localNormal.sqrMagnitude < 0.0001f) localNormal = Vector3.up;
-            else localNormal.Normalize();
-
+            Transform t = filter.transform;
             Vector3[] vertices = mesh.vertices;
             bool changed = false;
             for (int i = 0; i < vertices.Length; i++)
             {
-                float distance = Vector3.Distance(vertices[i], localPoint);
+                Vector3 worldVertex = t.TransformPoint(vertices[i]);
+                float distance = Vector3.Distance(worldVertex, contactPoint);
                 if (distance >= radius)
                     continue;
                 float falloff = 1f - distance / radius;
-                vertices[i] -= localNormal * localAmount * falloff * falloff;
+                falloff *= falloff;
+                Vector3 worldDisplacement = -normal * depth * falloff;
+                Vector3 newWorld = worldVertex + worldDisplacement;
+                vertices[i] = t.InverseTransformPoint(newWorld);
                 changed = true;
             }
             if (changed)
@@ -954,8 +961,10 @@ public class VehicleController1912 : MonoBehaviour
                 mesh.vertices = vertices;
                 mesh.RecalculateNormals();
                 mesh.RecalculateBounds();
+                deformedCount++;
             }
         }
+        return deformedCount;
     }
 
     private void UpdateVisuals(float dt)

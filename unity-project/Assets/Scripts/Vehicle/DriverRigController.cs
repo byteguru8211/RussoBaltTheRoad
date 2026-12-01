@@ -150,7 +150,7 @@ public class DriverRigController : MonoBehaviour
     {
         leftTarget = Vector3.zero;
         rightTarget = Vector3.zero;
-        Transform gripReference = steeringWheelRim != null ? steeringWheelRim : steeringWheel;
+        Transform gripReference = steeringWheel;
         if (gripReference == null && (leftHandTarget == null || rightHandTarget == null))
             return false;
         BuildSteeringTargets(gripReference, out leftTarget, out rightTarget);
@@ -279,15 +279,9 @@ public class DriverRigController : MonoBehaviour
             Dictionary<string, Transform> vehicleParts = BuildTransformMap(vehicle.transform);
             if (steeringWheel == null)
                 steeringWheel = FindContains(vehicleParts, "SteeringWheel_Pivot") ?? vehicle.steeringWheelVisual;
-            if (steeringWheelRim == null && steeringWheel != null)
-            {
-                foreach (Transform child in steeringWheel.GetComponentsInChildren<Transform>(true))
-                {
-                    if (child.name.IndexOf("Rim", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
-                    steeringWheelRim = child;
-                    break;
-                }
-            }
+            // Do not bind the rim: its axes can pull the driver's hands behind the back.
+            // Use the steering wheel pivot for targets and the wheel centre for aiming.
+            steeringWheelRim = null;
             if (gearLever == null)
                 gearLever = FindContains(vehicleParts, "GearLever_Pivot");
             if (gearGrip == null)
@@ -451,7 +445,7 @@ public class DriverRigController : MonoBehaviour
 
     private void ApplyArms(float deltaTime, float steer, float speedRatio)
     {
-        BuildSteeringTargets(steeringWheelRim != null ? steeringWheelRim : steeringWheel,
+        BuildSteeringTargets(steeringWheel,
             out Vector3 leftTarget, out Vector3 rightTarget);
 
         float response = 1f - Mathf.Exp(-Mathf.Max(0f, armResponse) * deltaTime);
@@ -472,7 +466,7 @@ public class DriverRigController : MonoBehaviour
         SolveTwoBone(leftUpperArm, leftForearm, leftHand, leftHandPosition, leftPole);
         SolveTwoBone(rightUpperArm, rightForearm, rightHand, rightHandPosition, rightPole);
         Vector3 wheelCenter = steeringWheel != null ? steeringWheel.position : (leftHandPosition + rightHandPosition) * 0.5f;
-        Transform rim = steeringWheelRim != null ? steeringWheelRim : null;
+        Transform rim = null;
         Vector3 gripDown = rim != null ? SafeNormalized(rim.up, Vector3.down) : Vector3.down;
         if (rim != null)
         {

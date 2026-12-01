@@ -11,6 +11,9 @@ public class PersistentAudioService1912 : MonoBehaviour
     private AudioSource menuMusicSource;
     private AudioSource menuAmbienceSource;
     private AudioSource raceAmbienceSource;
+    private AudioSource raceMusicSource;
+    private AudioClip[] raceMusicClips;
+    private int raceMusicIndex = -1;
     private AudioSource clickSource;
     private float contextRefreshTimer;
     private float engineAudioElapsed;
@@ -48,6 +51,13 @@ public class PersistentAudioService1912 : MonoBehaviour
         menuMusicSource = CreateSource("MenuMusic_1912", "Audio/menu_1912_original", true, 0f);
         menuAmbienceSource = CreateSource("MenuAmbience", "Audio/ambience_birds_loop", true, 0f);
         raceAmbienceSource = CreateSource("RaceAmbience", "Audio/ambience_crowd_loop", true, 0f);
+        raceMusicSource = CreateSource("RaceMusic", null, false, 0f);
+        raceMusicClips = new[]
+        {
+            Resources.Load<AudioClip>("Audio/race_music_1"),
+            Resources.Load<AudioClip>("Audio/race_music_2"),
+            Resources.Load<AudioClip>("Audio/race_music_3")
+        };
         clickSource = CreateSource("UIClick", "Audio/gear_lever_clack", false, 0f);
         SceneManager.sceneLoaded += OnSceneLoaded;
         RefreshContext();
@@ -85,9 +95,38 @@ public class PersistentAudioService1912 : MonoBehaviour
         float musicTarget = inRace || paused || results ? 0f : Mathf.Clamp01(settings.musicVolume) * 0.62f;
         float menuAmbienceTarget = inRace || results ? 0f : Mathf.Clamp01(settings.ambientVolume) * 0.2f;
         float raceAmbienceTarget = IsRaceAudioAudible ? Mathf.Clamp01(settings.ambientVolume) * 0.34f : 0f;
+        float raceMusicTarget = IsRaceAudioAudible ? Mathf.Clamp01(settings.musicVolume) * 0.72f : 0f;
         Fade(menuMusicSource, musicTarget, deltaTime, 0.32f);
         Fade(menuAmbienceSource, menuAmbienceTarget, deltaTime, 0.45f);
         Fade(raceAmbienceSource, raceAmbienceTarget, deltaTime, 1.4f);
+        Fade(raceMusicSource, raceMusicTarget, deltaTime, 0.6f);
+
+        if (IsRaceAudioAudible)
+        {
+            if (raceMusicSource != null && !raceMusicSource.isPlaying)
+            {
+                raceMusicIndex = (raceMusicIndex + 1) % Mathf.Max(1, raceMusicClips.Length);
+                if (raceMusicClips != null && raceMusicClips.Length > 0 && raceMusicClips[raceMusicIndex] != null)
+                {
+                    raceMusicSource.clip = raceMusicClips[raceMusicIndex];
+                    raceMusicSource.loop = false;
+                    raceMusicSource.Play();
+                }
+            }
+            if (raceMusicSource != null && !raceMusicSource.isPlaying && raceMusicClips != null && raceMusicClips.Length > 0)
+            {
+                raceMusicIndex = (raceMusicIndex + 1) % raceMusicClips.Length;
+                if (raceMusicClips[raceMusicIndex] != null)
+                {
+                    raceMusicSource.clip = raceMusicClips[raceMusicIndex];
+                    raceMusicSource.Play();
+                }
+            }
+        }
+        else if (raceMusicSource != null && raceMusicSource.isPlaying)
+        {
+            raceMusicSource.Stop();
+        }
 
         engineAudioElapsed += deltaTime;
         if (engineAudioElapsed >= 0.2f)
