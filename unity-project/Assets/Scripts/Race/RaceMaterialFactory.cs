@@ -213,6 +213,7 @@ public static class RaceMaterialFactory
         if (shader == null) shader = Shader.Find("Universal Render Pipeline/Unlit");
         Material material = new Material(shader) { name = name };
         material.SetColor("_BaseColor", color);
+        if (material.HasProperty("_BaseMap_ST")) material.SetVector("_BaseMap_ST", new Vector4(1f, 1f, 0f, 0f));
         if (texture != null)
         {
             material.SetTexture("_BaseMap", texture);
