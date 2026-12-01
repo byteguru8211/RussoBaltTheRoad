@@ -86,7 +86,26 @@ public class GarageUI : MonoBehaviour
         wheelNameText = UIUtils.Text(canvas.transform, "WheelName", "", 14, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.745f, 0.405f), new Vector2(0.905f, 0.455f), Vector2.zero, Vector2.zero);
         wheelNextButton = UIUtils.Button(canvas.transform, "WheelNext", "→", new Vector2(0.905f, 0.405f), new Vector2(0.95f, 0.455f), Vector2.zero, Vector2.zero, () => CycleWheel(1), 20);
         wheelActionButton = UIUtils.Button(canvas.transform, "WheelAction", "Установлено", new Vector2(0.70f, 0.35f), new Vector2(0.95f, 0.395f), Vector2.zero, Vector2.zero, BuyOrEquipWheel, 17);
-        UIUtils.Button(canvas.transform, "PaintVehicle", "Покрасить", new Vector2(0.70f, 0.30f), new Vector2(0.95f, 0.345f), Vector2.zero, Vector2.zero, PaintVehicle, 17);
+        UIUtils.Button(canvas.transform, "PaintVehicle", "Покрасить (следующий цвет)", new Vector2(0.70f, 0.27f), new Vector2(0.95f, 0.315f), Vector2.zero, Vector2.zero, PaintVehicle, 17);
+
+        // Color selection swatches: click to paint the body directly.
+        string[] colorNames = { "Белый", "Красный", "Синий", "Зелёный", "Чёрный", "Жёлтый" };
+        Color[] colorValues =
+        {
+            Color.white,
+            new Color(0.72f, 0.18f, 0.16f),
+            new Color(0.16f, 0.28f, 0.62f),
+            new Color(0.18f, 0.42f, 0.22f),
+            new Color(0.12f, 0.12f, 0.14f),
+            new Color(0.72f, 0.58f, 0.24f)
+        };
+        for (int i = 0; i < 6; i++)
+        {
+            int colorIndex = i;
+            float left = 0.70f + i * 0.0415f;
+            Button swatch = UIUtils.Button(canvas.transform, $"ColorSwatch{i}", colorNames[i], new Vector2(left, 0.21f), new Vector2(left + 0.038f, 0.255f), Vector2.zero, Vector2.zero, () => PaintColor(colorIndex), 9);
+            UIUtils.SetButtonColor(swatch, colorValues[i]);
+        }
 
         UIUtils.Text(canvas.transform, "TrackTitle", "МАРШРУТ", 20, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.04f, 0.31f), new Vector2(0.30f, 0.35f), Vector2.zero, Vector2.zero);
         routeStatus = UIUtils.Text(canvas.transform, "RouteStatus", "", 18, UITheme.Muted, TextAnchor.MiddleRight, new Vector2(0.34f, 0.31f), new Vector2(0.96f, 0.35f), Vector2.zero, Vector2.zero);
@@ -281,13 +300,20 @@ public class GarageUI : MonoBehaviour
             return;
         int current = GameManager.Instance.Settings != null ? GameManager.Instance.Settings.vehicleColorIndex : 0;
         int next = (current + 1) % 6;
-        if (!GameManager.Instance.TryPaintVehicle(selectedVehicle, next))
+        PaintColor(next);
+    }
+
+    private void PaintColor(int colorIndex)
+    {
+        if (!GameManager.Instance.IsVehicleUnlocked(selectedVehicle))
+            return;
+        if (!GameManager.Instance.TryPaintVehicle(selectedVehicle, colorIndex))
         {
             priceText.text = "Недостаточно рублей";
             priceText.color = UITheme.Danger;
             return;
         }
-        preview.SetBodyColor(next);
+        preview.SetBodyColor(colorIndex);
         UpdateSelection();
     }
 
