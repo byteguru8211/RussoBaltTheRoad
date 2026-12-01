@@ -42,14 +42,13 @@
     "Clutch_Pedal_Pivot",
     "Brake_Pedal_Pivot",
     "Throttle_Pedal_Pivot",
-    "GearLever_Pivot",
     "Windshield_Pivot"
   ],
   "stats": {
-    "meshes": 59,
-    "vertices": 56164,
-    "polygons": 53907,
-    "triangles": 108636,
+    "meshes": 57,
+    "vertices": 56026,
+    "polygons": 53765,
+    "triangles": 108368,
     "dimensions_m": [
       1.63,
       4.631,
@@ -67,10 +66,10 @@
     ]
   },
   "stats_detailed": {
-    "meshes": 552,
-    "vertices": 25180,
-    "polygons": 22923,
-    "triangles": 46668,
+    "meshes": 550,
+    "vertices": 25042,
+    "polygons": 22781,
+    "triangles": 46400,
     "dimensions_m": [
       1.63,
       4.631,
@@ -95,5 +94,5 @@
     "RussoBalt_C24_55_Collision.fbx"
   ],
   "textures": "game_assets/textures/shared (CC0 procedural maps, packed into BLEND/FBX)",
-  "notes": "Road configuration uses a raised windshield, a horizontal two-spoke steering wheel and an external right-hand gear lever. Spare wheel is rear-mounted."
+  "notes": "Road configuration uses a raised windshield, a flat two-spoke steering wheel and a right-hand gear lever mounted on the 2 o'clock spoke gap. Spare wheel is rear-mounted."
 }

@@ -42,14 +42,13 @@
     "Clutch_Pedal_Pivot",
     "Brake_Pedal_Pivot",
     "Throttle_Pedal_Pivot",
-    "GearLever_Pivot",
     "Windshield_Pivot"
   ],
   "stats": {
-    "meshes": 62,
-    "vertices": 56224,
-    "polygons": 53943,
-    "triangles": 108744,
+    "meshes": 57,
+    "vertices": 56026,
+    "polygons": 53765,
+    "triangles": 108368,
     "dimensions_m": [
       1.63,
       4.631,
@@ -67,10 +66,10 @@
     ]
   },
   "stats_detailed": {
-    "meshes": 555,
-    "vertices": 25240,
-    "polygons": 22959,
-    "triangles": 46776,
+    "meshes": 550,
+    "vertices": 25042,
+    "polygons": 22781,
+    "triangles": 46400,
     "dimensions_m": [
       1.63,
       4.631,

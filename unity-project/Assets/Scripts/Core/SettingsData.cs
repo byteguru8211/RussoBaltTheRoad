@@ -49,18 +49,18 @@ public static class AIDifficultyInfo
 
     public static float MinimumSkill(AIDifficulty difficulty) => difficulty switch
     {
-        AIDifficulty.Easy => 0.50f,
-        AIDifficulty.Hard => 0.76f,
-        AIDifficulty.Expert => 0.84f,
-        _ => 0.64f
+        AIDifficulty.Easy => 0.60f,
+        AIDifficulty.Hard => 0.84f,
+        AIDifficulty.Expert => 0.90f,
+        _ => 0.74f
     };
 
     public static float MaximumSkill(AIDifficulty difficulty) => difficulty switch
     {
-        AIDifficulty.Easy => 0.70f,
-        AIDifficulty.Hard => 0.91f,
-        AIDifficulty.Expert => 0.94f,
-        _ => 0.84f
+        AIDifficulty.Easy => 0.80f,
+        AIDifficulty.Hard => 0.95f,
+        AIDifficulty.Expert => 0.97f,
+        _ => 0.90f
     };
 }
 
@@ -84,6 +84,7 @@ public class SettingsData
     public TimeOfDayPreset timeOfDay = TimeOfDayPreset.Auto;
     public int raceLaps;
     public AIDifficulty aiDifficulty = AIDifficulty.Normal;
+    public int vehicleColorIndex = 0;
 
     public bool IsValidCameraMode()
     {

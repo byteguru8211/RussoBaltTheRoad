@@ -86,6 +86,7 @@ public class GarageUI : MonoBehaviour
         wheelNameText = UIUtils.Text(canvas.transform, "WheelName", "", 14, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.745f, 0.405f), new Vector2(0.905f, 0.455f), Vector2.zero, Vector2.zero);
         wheelNextButton = UIUtils.Button(canvas.transform, "WheelNext", "→", new Vector2(0.905f, 0.405f), new Vector2(0.95f, 0.455f), Vector2.zero, Vector2.zero, () => CycleWheel(1), 20);
         wheelActionButton = UIUtils.Button(canvas.transform, "WheelAction", "Установлено", new Vector2(0.70f, 0.35f), new Vector2(0.95f, 0.395f), Vector2.zero, Vector2.zero, BuyOrEquipWheel, 17);
+        UIUtils.Button(canvas.transform, "PaintVehicle", "Покрасить  75 ₽", new Vector2(0.70f, 0.30f), new Vector2(0.95f, 0.345f), Vector2.zero, Vector2.zero, PaintVehicle, 17);
 
         UIUtils.Text(canvas.transform, "TrackTitle", "МАРШРУТ", 20, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.04f, 0.31f), new Vector2(0.30f, 0.35f), Vector2.zero, Vector2.zero);
         routeStatus = UIUtils.Text(canvas.transform, "RouteStatus", "", 18, UITheme.Muted, TextAnchor.MiddleRight, new Vector2(0.34f, 0.31f), new Vector2(0.96f, 0.35f), Vector2.zero, Vector2.zero);
@@ -183,6 +184,7 @@ public class GarageUI : MonoBehaviour
         creditsText.text = $"Рубли: {GameManager.Instance.Profile.credits:F0}";
         UpdateWheelUI();
         preview.SetVehicle(selectedCard.id, WheelCatalog.All[wheelIndex].id);
+        preview.SetBodyColor(GameManager.Instance.Settings != null ? GameManager.Instance.Settings.vehicleColorIndex : 0);
         if (string.IsNullOrEmpty(routeStatus.text))
         {
             TrackData track = GameManager.LoadTrack(selectedTrack);
@@ -271,6 +273,22 @@ public class GarageUI : MonoBehaviour
             if (WheelCatalog.All[i].id == id)
                 return i;
         return 0;
+    }
+
+    private void PaintVehicle()
+    {
+        if (!GameManager.Instance.IsVehicleUnlocked(selectedVehicle))
+            return;
+        int current = GameManager.Instance.Settings != null ? GameManager.Instance.Settings.vehicleColorIndex : 0;
+        int next = (current + 1) % 6;
+        if (!GameManager.Instance.TryPaintVehicle(selectedVehicle, next))
+        {
+            priceText.text = "Недостаточно рублей";
+            priceText.color = UITheme.Danger;
+            return;
+        }
+        preview.SetBodyColor(next);
+        UpdateSelection();
     }
 
     private void StartRace()

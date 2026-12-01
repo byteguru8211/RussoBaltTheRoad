@@ -16,10 +16,10 @@
     "unity_fbx": "meters, Y up, forward +Z"
   },
   "stats": {
-    "meshes": 44,
-    "vertices": 34150,
-    "polygons": 32298,
-    "triangles": 66796,
+    "meshes": 42,
+    "vertices": 34012,
+    "polygons": 32156,
+    "triangles": 66528,
     "dimensions_m": [
       1.67,
       4.857,
@@ -37,10 +37,10 @@
     ]
   },
   "stats_detailed": {
-    "meshes": 355,
-    "vertices": 13998,
-    "polygons": 12146,
-    "triangles": 26492,
+    "meshes": 353,
+    "vertices": 13860,
+    "polygons": 12004,
+    "triangles": 26224,
     "dimensions_m": [
       1.67,
       4.857,

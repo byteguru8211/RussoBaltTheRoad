@@ -49,11 +49,12 @@ public class VehicleController1912 : MonoBehaviour
     public float finalDrive = 3.8f;
     public float wheelRadius = 0.44f;
     public float surfaceGrip = 1f;
+    public float wheelHandlingMultiplier = 1f;
     public bool isPlayer = true;
 
     [Header("Race tuning")]
     [Tooltip("Period cars keep their modest engine torque, but the race build adds a consistent multiplier so every car feels alive without changing the historical power hierarchy.")]
-    public float racePowerMultiplier = 1.45f;
+    public float racePowerMultiplier = 1.22f;
     public float raceRpmLimiter = 3000f;
     public float raceShiftUpRpm = 2750f;
     public float raceShiftDownRpm = 900f;
@@ -337,9 +338,9 @@ public class VehicleController1912 : MonoBehaviour
             _ => 1f
         };
         WheelFrictionCurve forward = wheel.forwardFriction;
-        forward.stiffness = forwardStiffness * Mathf.Clamp(surfaceGrip * surfaceFactor, 0.12f, 1.5f);
+        forward.stiffness = forwardStiffness * Mathf.Clamp(surfaceGrip * wheelHandlingMultiplier * surfaceFactor, 0.12f, 1.6f);
         WheelFrictionCurve sideways = wheel.sidewaysFriction;
-        sideways.stiffness = sideStiffness * Mathf.Clamp(surfaceGrip * surfaceFactor, 0.12f, 1.5f);
+        sideways.stiffness = sideStiffness * Mathf.Clamp(surfaceGrip * wheelHandlingMultiplier * surfaceFactor, 0.12f, 1.6f);
         wheel.forwardFriction = forward;
         wheel.sidewaysFriction = sideways;
     }
@@ -366,6 +367,38 @@ public class VehicleController1912 : MonoBehaviour
         if (cosmetics == null)
             cosmetics = gameObject.AddComponent<WheelCosmetics1912>();
         cosmetics.ApplyWheelDesign(wheelId, wheelRadius);
+        wheelHandlingMultiplier = wheelId switch
+        {
+            "wheel_wire" => 1.06f,
+            "wheel_wood_sport" => 1.14f,
+            "wheel_steel_disc" => 1.04f,
+            _ => 1f
+        };
+        ConfigureWheels();
+    }
+
+    public void SetBodyColor(int colorIndex)
+    {
+        Color[] colors =
+        {
+            Color.white,
+            new Color(0.72f, 0.18f, 0.16f),
+            new Color(0.16f, 0.28f, 0.62f),
+            new Color(0.18f, 0.42f, 0.22f),
+            new Color(0.12f, 0.12f, 0.14f),
+            new Color(0.72f, 0.58f, 0.24f)
+        };
+        Color color = colors[Mathf.Clamp(colorIndex, 0, colors.Length - 1)];
+        foreach (Renderer renderer in GetComponentsInChildren<Renderer>(true))
+        {
+            string name = renderer.name.ToLowerInvariant();
+            if (name.Contains("body") || name.Contains("hull") || name.Contains("paint"))
+            {
+                foreach (Material material in renderer.materials)
+                    if (material != null && material.HasProperty("_Color"))
+                        material.color = color;
+            }
+        }
     }
 
     public void SetInput(VehicleInput value)
@@ -838,6 +871,8 @@ public class VehicleController1912 : MonoBehaviour
         if (rearRight != null) { rearRight.motorTorque = 0f; rearRight.brakeTorque = 0f; }
     }
 
+    private readonly HashSet<MeshFilter> dentedMeshes = new HashSet<MeshFilter>();
+
     private void OnCollisionEnter(Collision collision)
     {
         float impact = collision.relativeVelocity.magnitude;
@@ -848,6 +883,46 @@ public class VehicleController1912 : MonoBehaviour
             {
                 ContactPoint contact = collision.GetContact(0);
                 GetComponent<VehicleEffects1912>()?.EmitImpact(contact.point, contact.normal, impact);
+                ApplyDamageDeformation(contact, impact);
+            }
+        }
+    }
+
+    private void ApplyDamageDeformation(ContactPoint contact, float impact)
+    {
+        float amount = Mathf.Clamp((impact - 4f) * 0.0018f, 0.001f, 0.025f);
+        float radius = 0.42f;
+        foreach (MeshFilter filter in GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (filter == null || filter.sharedMesh == null)
+                continue;
+            string name = filter.name.ToLowerInvariant();
+            if (name.Contains("wheel") || name.Contains("steer") || name.Contains("tire") || name.Contains("tyre"))
+                continue;
+            if (!dentedMeshes.Contains(filter))
+            {
+                filter.mesh = Instantiate(filter.sharedMesh);
+                dentedMeshes.Add(filter);
+            }
+            Mesh mesh = filter.mesh;
+            Vector3[] vertices = mesh.vertices;
+            Vector3 localPoint = filter.transform.InverseTransformPoint(contact.point);
+            Vector3 localNormal = filter.transform.InverseTransformDirection(contact.normal).normalized;
+            bool changed = false;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                float distance = Vector3.Distance(vertices[i], localPoint);
+                if (distance >= radius)
+                    continue;
+                float falloff = 1f - distance / radius;
+                vertices[i] -= localNormal * amount * falloff * falloff;
+                changed = true;
+            }
+            if (changed)
+            {
+                mesh.vertices = vertices;
+                mesh.RecalculateNormals();
+                mesh.RecalculateBounds();
             }
         }
     }
@@ -873,7 +948,8 @@ public class VehicleController1912 : MonoBehaviour
         if (steeringWheelVisual != null)
         {
             Vector3 axis = steeringWheelAxis.sqrMagnitude > 0.001f ? steeringWheelAxis.normalized : Vector3.up;
-            steeringWheelVisual.localRotation = steeringWheelRestRotation * Quaternion.AngleAxis(steeringVisualAngle * steeringWheelRatio, axis);
+            // The wheel mesh is authored with the opposite handedness, so invert only its visual rotation.
+            steeringWheelVisual.localRotation = steeringWheelRestRotation * Quaternion.AngleAxis(-steeringVisualAngle * steeringWheelRatio, axis);
         }
     }
 

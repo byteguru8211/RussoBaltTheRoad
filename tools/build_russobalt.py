@@ -176,23 +176,7 @@ def build_russobalt():
         pedal_pivot = empty(f"RB_{code}_Pedal_Pivot", (x, 0.04, 0.59), cockpit, cockpit_coll)
         box(f"RB_{code}_Pedal", (0, -0.08, 0.04), (0.075, 0.18, 0.025), p["steel"], pedal_pivot, cockpit_coll, 0.008, (0.35, 0, 0))
         cylinder_between(f"RB_{code}_Pedal_Arm", (0, 0, 0), (0, 0.13, -0.03), 0.012, p["steel"], pedal_pivot, cockpit_coll, 10)
-    # Russo-Balt raced with a wheel-mounted gear lever. Build it on the rim's 2 o'clock spoke gap;
-    # the arm is aimed at the driver's right hand by the Unity release fixup.
-    rim_angle = math.radians(-120)
-    rim_base = (0.185 * math.cos(rim_angle), 0.185 * math.sin(rim_angle), 0.0)
-    gear_pivot = empty("RB_GearLever_Pivot", (rim_base[0], rim_base[1], 0.014), steering_rim, cockpit_coll)
-    tangent = (-math.sin(rim_angle), math.cos(rim_angle), 0.0)
-    cylinder_between(
-        "RB_GearLever_Clamp",
-        (rim_base[0] - tangent[0] * 0.038, rim_base[1] - tangent[1] * 0.038, 0.0),
-        (rim_base[0] + tangent[0] * 0.038, rim_base[1] + tangent[1] * 0.038, 0.0),
-        0.026, p["brass"], gear_pivot, cockpit_coll, 12)
-    box("RB_GearLever_Bracket", (0, 0, 0.034), (0.055, 0.058, 0.048), p["steel"], gear_pivot, cockpit_coll, 0.008)
-    # The arm is its own pivot so the rig can aim the stalk at the driver's right hand without moving the clamp.
-    gear_arm = empty("RB_GearLever_Arm", (0, 0, 0.03), gear_pivot, cockpit_coll)
-    cylinder_between("RB_GearLever", (0, 0, 0), (0, 0, 0.135), 0.011, p["steel"], gear_arm, cockpit_coll, 12)
-    cylinder("RB_GearLever_Ferrule", (0, 0, 0.124), 0.019, 0.018, p["brass_bright"], gear_arm, cockpit_coll, "Z", 14)
-    sphere("RB_GearKnob", (0, 0, 0.162), (0.033, 0.033, 0.042), p["wood"], gear_arm, cockpit_coll, 16, 8)
+    # Wheel-mounted gear lever intentionally removed for the production steering wheel.
     cylinder_between("RB_HandBrake_Lever", (0.36, 0.40, 0.61), (0.36, 0.30, 0.92), 0.013, p["steel"], cockpit, cockpit_coll, 12)
     sphere("RB_HandBrake_Knob", (0.36, 0.30, 0.94), (0.028, 0.028, 0.035), p["wood"], cockpit, cockpit_coll, 16, 8)
     windshield_pivot = empty("RB_Windshield_Pivot", (0, -0.08, 1.00), cockpit, cockpit_coll)
@@ -257,7 +241,7 @@ def build_russobalt():
         "confirmed": {"engine_cc": 4939, "power_hp_approx": 55, "drive": "RWD", "gears": 3, "brakes": "rear mechanical drums", "steering": "right-hand drive", "suspension": "solid axles, semi-elliptic leaf springs", "tire_size_mm": "880x120"},
         "assumptions": {"length_m": 4.435, "width_body_m": 1.544, "height_m": 1.23, "wheelbase_m": 3.20, "mass_kg": 1300, "paint": "film-inspired racing green; original rally color unproven"},
         "coordinate_system": {"blender": "meters, Z up, front -Y", "unity_fbx": "meters, Y up, forward +Z", "pivot": "ground center between axles"},
-        "unity_nodes": ["Wheel_FL_Steer", "Wheel_FR_Steer", "Wheel_FL_Spin", "Wheel_FR_Spin", "Wheel_RL_Spin", "Wheel_RR_Spin", "SteeringWheel_Pivot", "Clutch_Pedal_Pivot", "Brake_Pedal_Pivot", "Throttle_Pedal_Pivot", "GearLever_Pivot", "Windshield_Pivot"],
+        "unity_nodes": ["Wheel_FL_Steer", "Wheel_FR_Steer", "Wheel_FL_Spin", "Wheel_FR_Spin", "Wheel_RL_Spin", "Wheel_RR_Spin", "SteeringWheel_Pivot", "Clutch_Pedal_Pivot", "Brake_Pedal_Pivot", "Throttle_Pedal_Pivot", "Windshield_Pivot"],
         "stats": stats,
         "stats_detailed": detailed_stats,
         "exports": ["RussoBalt_C24_55_LOD0.fbx", "RussoBalt_C24_55_LOD1.fbx", "RussoBalt_C24_55_LOD2.fbx", "RussoBalt_C24_55_Detailed.fbx", "RussoBalt_C24_55_Collision.fbx"],

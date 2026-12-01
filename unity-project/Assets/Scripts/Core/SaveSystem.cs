@@ -263,6 +263,7 @@ public static class SaveSystem
         if (!Enum.IsDefined(typeof(AIDifficulty), settings.aiDifficulty))
             settings.aiDifficulty = AIDifficulty.Normal;
         settings.raceLaps = Mathf.Clamp(settings.raceLaps, 0, 10);
+        settings.vehicleColorIndex = Mathf.Clamp(settings.vehicleColorIndex, 0, 5);
         settings.selectedVehicleId = NormalizeIdentifier(settings.selectedVehicleId, DefaultVehicleId);
         settings.selectedTrackId = NormalizeIdentifier(settings.selectedTrackId, DefaultTrackId);
         int qualityCount = QualitySettings.names.Length;

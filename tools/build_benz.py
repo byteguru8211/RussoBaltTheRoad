@@ -131,9 +131,7 @@ def build():
     for code, x in (("Clutch", 0.32), ("Brake", 0.15), ("Throttle", -0.02)):
         pedal = empty(f"BENZ_{code}_Pedal_Pivot", (x, -0.05, 0.62), cockpit, cockpit_coll)
         box(f"BENZ_{code}_Pedal", (0, -0.07, 0.04), (0.075, 0.17, 0.025), p["steel"], pedal, cockpit_coll, 0.006, (0.35, 0, 0))
-    gear = empty("BENZ_GearLever_Pivot", (-0.18, 0.43, 0.86), cockpit, cockpit_coll)
-    cylinder_between("BENZ_GearLever", (0, 0, 0), (0, 0.16, 0.25), 0.012, p["steel"], gear, cockpit_coll, 12)
-    sphere("BENZ_GearKnob", (0, 0.17, 0.26), (0.034, 0.034, 0.043), p["wood"], gear, cockpit_coll, 16, 8)
+    # Wheel-mounted gear lever intentionally removed.
 
     for code, x, y, front in (("FL", -0.70, -1.65, True), ("FR", 0.70, -1.65, True), ("RL", -0.70, 1.70, False), ("RR", 0.70, 1.70, False)):
         wheel(code, (x, y, 0.46), p, root, wheel_coll, front)

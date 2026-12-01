@@ -54,12 +54,6 @@ def collision(prefix, length, width, height, track, wheelbase, radius, p):
     return root
 
 
-def add_gear_lever(prefix, cockpit, cockpit_coll, p, pivot_position):
-    gear = empty(f"{prefix}_GearLever_Pivot", pivot_position, cockpit, cockpit_coll)
-    cylinder_between(f"{prefix}_GearLever", (0, 0, 0), (0, 0.16, 0.25), 0.012, p["steel"], gear, cockpit_coll, 12)
-    sphere(f"{prefix}_GearKnob", (0, 0.17, 0.26), (0.034, 0.034, 0.043), p["wood"], gear, cockpit_coll, 16, 8)
-    return gear
-
 
 def export_vehicle(root, prefix, coll_root, p, display_location, metadata):
     ensure_uvs(root)
@@ -134,7 +128,6 @@ def ford(p):
     for code,x in (("Clutch",-.12),("Brake",.02),("Throttle",.16)):
         pedal=empty(f"{prefix}_{code}_Pedal_Pivot",(x,.10,.62),cockpit,cockpit_coll)
         box(f"{prefix}_{code}_Pedal",(0,-.06,.03),(.07,.16,.025),p["steel"],pedal,cockpit_coll,.006,(.3,0,0))
-    add_gear_lever(prefix, cockpit, cockpit_coll, p, (0.02, 0.34, 1.10))
     for code,x,y,front in (("FL",-.715,front_y,True),("FR",.715,front_y,True),("RL",-.715,rear_y,False),("RR",.715,rear_y,False)):
         wheel(prefix,code,(x,y,.381),.381,.10,12,p,root,wheel_coll,front,False)
     coll_root=collision(prefix,3.42,1.73,1.95,1.43,2.54,.381,p)
@@ -176,7 +169,6 @@ def fiat(p):
     steering=empty(f"{prefix}_SteeringWheel_Pivot",(-.23,.48,1.25),cockpit,cockpit_coll,"CIRCLE")
     torus(f"{prefix}_SteeringWheel_Rim",(0,0,0),.18,.014,p["wood"],steering,cockpit_coll,"Z",34,8).rotation_euler=(math.radians(74),0,0)
     cylinder_between(f"{prefix}_Steering_Column",(-.23,.02,1.04),(-.23,.48,1.25),.018,p["steel"],cockpit,cockpit_coll,12)
-    add_gear_lever(prefix, cockpit, cockpit_coll, p, (0.10, 0.66, 1.04))
     for code,x,y,front in (("FL",-.65,front_y,True),("FR",.65,front_y,True),("RL",-.65,rear_y,False),("RR",.65,rear_y,False)):
         wheel(prefix,code,(x,y,.46),.46,.12,16,p,root,wheel_coll,front,True)
     coll_root=collision(prefix,3.75,1.30,1.75,1.30,3.70,.46,p)
@@ -221,7 +213,6 @@ def mercedes(p):
     steering=empty(f"{prefix}_SteeringWheel_Pivot",(-.27,.06,1.25),cockpit,cockpit_coll,"CIRCLE")
     torus(f"{prefix}_SteeringWheel_Rim",(0,0,0),.19,.015,p["wood"],steering,cockpit_coll,"Z",36,8).rotation_euler=(math.radians(74),0,0)
     cylinder_between(f"{prefix}_Steering_Column",(-.27,-.18,1.02),(-.27,.06,1.25),.018,p["steel"],cockpit,cockpit_coll,12)
-    add_gear_lever(prefix, cockpit, cockpit_coll, p, (0.12, 0.54, 1.04))
     for code,x,y,front in (("FL",-.775,front_y,True),("FR",.775,front_y,True),("RL",-.775,rear_y,False),("RR",.775,rear_y,False)):
         wheel(prefix,code,(x,y,.46),.46,.13,16,p,root,wheel_coll,front,False)
     coll_root=collision(prefix,4.95,1.75,1.75,1.55,3.45,.46,p)

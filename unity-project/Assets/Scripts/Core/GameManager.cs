@@ -313,6 +313,28 @@ public class GameManager : MonoBehaviour
         return true;
     }
 
+    public bool TryPaintVehicle(string vehicleId, int colorIndex)
+    {
+        if (Profile == null || !IsVehicleUnlocked(vehicleId))
+            return false;
+        const float price = 75f;
+        if (!CanAfford(price))
+            return false;
+        float previousCredits = Profile.credits;
+        Profile.credits -= price;
+        if (Settings != null)
+        {
+            Settings.vehicleColorIndex = Mathf.Clamp(colorIndex, 0, 5);
+            SaveSystem.SaveSettings(Settings);
+        }
+        if (!CommitProfile())
+        {
+            Profile.credits = previousCredits;
+            return false;
+        }
+        return true;
+    }
+
     public bool SelectVehicle(string vehicleId)
     {
         if (!IsVehicleUnlocked(vehicleId) || VehicleCatalog.Find(vehicleId) == null) return false;

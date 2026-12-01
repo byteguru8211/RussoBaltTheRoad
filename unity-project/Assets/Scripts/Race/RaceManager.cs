@@ -49,6 +49,9 @@ public class RaceManager : MonoBehaviour
     private const float FinishBrakeRamp = 1.6f;
     private const float FinishSettleTimeout = 8f;
     private bool finishPending;
+    private AudioSource raceMusicSource;
+    private AudioClip[] raceMusicClips;
+    private int raceMusicIndex;
     private bool finishResult;
     private float finishSettleTimer;
     private float finishStoppedTimer;
@@ -134,6 +137,7 @@ public class RaceManager : MonoBehaviour
             Player.isPlayer = true;
             Player.SetNitroInstalled(GameManager.Instance.HasNitro(vehicleId));
             Player.ApplyWheelDesign(GameManager.Instance.GetEquippedWheel(vehicleId));
+            Player.SetBodyColor(GameManager.Instance.Settings != null ? GameManager.Instance.Settings.vehicleColorIndex : 0);
             Player.SetTransmissionMode(GameManager.Instance.Settings.automaticTransmission);
             // Leave the player alone in the protected rear row, using the exact same GridPose as the AI.
             PlayerGridSlot = aiCount + aiCount % 2;
@@ -264,6 +268,7 @@ public class RaceManager : MonoBehaviour
         finishSettleTimer = 0f;
         finishStoppedTimer = 0f;
         SetupCamera();
+        SetupRaceMusic();
         if (!networkMode || NetworkManager.Singleton.IsClient)
             HUD = RaceHUD.Create(this);
         State = RaceState.Intro;
@@ -278,6 +283,37 @@ public class RaceManager : MonoBehaviour
         {
             StoryUI.Show(TrackData.storyTitle, TrackData.storyText, TrackData.previewResource, BeginCountdown);
         }
+    }
+
+    private void SetupRaceMusic()
+    {
+        raceMusicClips = Resources.LoadAll<AudioClip>("Audio/Music");
+        if (raceMusicClips == null || raceMusicClips.Length == 0)
+            return;
+        raceMusicSource = gameObject.AddComponent<AudioSource>();
+        raceMusicSource.loop = false;
+        raceMusicSource.playOnAwake = false;
+        raceMusicSource.spatialBlend = 0f;
+        raceMusicSource.volume = GameManager.Instance != null && GameManager.Instance.Settings != null
+            ? GameManager.Instance.Settings.musicVolume
+            : 0.45f;
+        StartCoroutine(PlayRaceMusic());
+    }
+
+    private IEnumerator PlayRaceMusic()
+    {
+        while (State != RaceState.Finished)
+        {
+            if (raceMusicSource != null && !raceMusicSource.isPlaying && raceMusicClips.Length > 0)
+            {
+                raceMusicSource.clip = raceMusicClips[raceMusicIndex];
+                raceMusicSource.Play();
+                raceMusicIndex = (raceMusicIndex + 1) % raceMusicClips.Length;
+            }
+            yield return new WaitForSeconds(0.5f);
+        }
+        if (raceMusicSource != null)
+            raceMusicSource.Stop();
     }
 
     private void SetupCamera()
@@ -794,11 +830,29 @@ public class RaceManager : MonoBehaviour
             HUD?.SetMessage("Недостаточно средств или ремонт уже не нужен", 2f);
             return;
         }
+        if (Player.PlanarSpeedMps > 3f)
+        {
+            HUD?.SetMessage("Остановитесь на обочине для ремонта", 2.5f);
+            return;
+        }
+        StartCoroutine(RepairSequence());
+    }
+
+    private IEnumerator RepairSequence()
+    {
         GameManager.Instance.Profile.credits -= 50f;
         GameManager.Instance.Profile.repairs++;
+        Player.SetInput(default);
+        VehicleInput1912 playerInput = Player.GetComponent<VehicleInput1912>();
+        if (playerInput != null) playerInput.enabled = false;
+        HUD?.SetMessage("Водитель выходит и открывает капот...", 2f);
+        yield return new WaitForSeconds(1.5f);
+        HUD?.SetMessage("Ремонт двигателя и ходовой...", 2.5f);
+        yield return new WaitForSeconds(2.5f);
         Player.Repair(45f);
         GameManager.Instance.Save();
-        HUD?.SetMessage("Машина отремонтирована", 2f);
+        HUD?.SetMessage("Ремонт завершён · можно ехать", 2f);
+        if (playerInput != null) playerInput.enabled = true;
     }
 
     public void Pause()

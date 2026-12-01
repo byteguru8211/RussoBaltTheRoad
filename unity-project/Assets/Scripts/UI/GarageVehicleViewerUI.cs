@@ -69,6 +69,29 @@ public class GarageVehicleViewerUI : MonoBehaviour
         nextRenderTime = 0f;
     }
 
+    public void SetBodyColor(int colorIndex)
+    {
+        if (activeModel == null) return;
+        Color[] colors =
+        {
+            Color.white,
+            new Color(0.72f, 0.18f, 0.16f),
+            new Color(0.16f, 0.28f, 0.62f),
+            new Color(0.18f, 0.42f, 0.22f),
+            new Color(0.12f, 0.12f, 0.14f),
+            new Color(0.72f, 0.58f, 0.24f)
+        };
+        Color color = colors[Mathf.Clamp(colorIndex, 0, colors.Length - 1)];
+        foreach (Renderer renderer in activeModel.GetComponentsInChildren<Renderer>(true))
+        {
+            string name = renderer.name.ToLowerInvariant();
+            if (name.Contains("body") || name.Contains("hull") || name.Contains("paint"))
+                foreach (Material material in renderer.materials)
+                    if (material != null && material.HasProperty("_Color"))
+                        material.color = color;
+        }
+    }
+
     public void SetWheel(string selectedWheel)
     {
         wheelId = WheelCatalog.Find(selectedWheel) != null ? selectedWheel : "stock";
