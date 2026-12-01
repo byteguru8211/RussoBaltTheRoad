@@ -45,7 +45,7 @@ public class TrackTerrainBuilder
         float routeExtent = Mathf.Max(max.x - min.x, max.z - min.z);
         float roadsideMargin = roadHalfWidth + shoulderWidth + environment.barrierOffset + environment.roadCutBlend + 36f;
         Size = Mathf.Ceil(Mathf.Max(environment.terrainSize, routeExtent + roadsideMargin * 2f) / 20f) * 20f;
-        Resolution = Mathf.Clamp(Mathf.Max(environment.terrainResolution, Mathf.CeilToInt(Size / 3f) + 1), 65, 385);
+        Resolution = Mathf.Clamp(Mathf.Max(environment.terrainResolution, Mathf.CeilToInt(Size / 3f) + 1), 65, 513);
         edgeFadeStart = Mathf.Min(Size * 0.46f, Mathf.Max(
             routeExtent * 0.5f + roadHalfWidth + shoulderWidth + environment.barrierOffset + environment.roadCutBlend + 10f,
             Size * 0.32f));
@@ -73,11 +73,12 @@ public class TrackTerrainBuilder
                 float natural = NaturalHeight(worldX, worldZ);
                 float startDistance = Mathf.Min(along, builder.TrackLength - along);
                 if (startDistance <= TrackBuilder.StartSafeZoneMeters) natural = roadHeight - 0.16f;
-                float blend = SmoothStep(0f, 1f, (nearestDistance - corridor) / Mathf.Max(1f, profile.roadCutBlend));
+                const float vergeWidth = 3.6f;
+                float blend = SmoothStep(0f, 1f, (nearestDistance - corridor - vergeWidth) / Mathf.Max(1f, profile.roadCutBlend));
                 float height = Mathf.Lerp(roadHeight - 0.16f, natural, blend);
                 if (profile.enableRoadsideDitches && !profile.seaEnabled && nearestDistance > corridor && startDistance > TrackBuilder.StartSafeZoneMeters + 4f)
                 {
-                    float ditchCenter = corridor + 2.1f;
+                    float ditchCenter = corridor + vergeWidth + 1.9f;
                     float ditch = Mathf.Exp(-Mathf.Pow((nearestDistance - ditchCenter) / 0.85f, 2f));
                     if (lateral < 0f) height -= profile.roadsideDitchDepth * ditch;
                 }

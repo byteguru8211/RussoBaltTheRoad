@@ -335,6 +335,7 @@ public class VehicleController1912 : MonoBehaviour
             TrackSurface1912.SurfaceKind.Snow => 0.9f,
             TrackSurface1912.SurfaceKind.Grass => 0.7f,
             TrackSurface1912.SurfaceKind.Cobblestone => 0.96f,
+            TrackSurface1912.SurfaceKind.Asphalt => 1f,
             _ => 1f
         };
         WheelFrictionCurve forward = wheel.forwardFriction;

@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class TrackSurface1912 : MonoBehaviour
 {
-    public enum SurfaceKind { Dirt, Cobblestone, Snow, Ice, Grass, Stone }
+    public enum SurfaceKind { Dirt, Cobblestone, Asphalt, Snow, Ice, Grass, Stone }
 
     public SurfaceKind Kind { get; private set; } = SurfaceKind.Dirt;
     public float Grip { get; private set; } = 1f;

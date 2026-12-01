@@ -206,7 +206,9 @@ public class TrackBuilder : MonoBehaviour
         roadHasRoughnessMap = roadMaterial.GetTexture("_MetallicGlossMap") != null;
         shoulderHasRoughnessMap = shoulderMaterial.GetTexture("_MetallicGlossMap") != null;
         stoneMaterial = RaceMaterialFactory.CreateLit("RetainingStone", new Color(0.42f, 0.43f, 0.39f), 0.08f);
+        ApplySurfaceTexture(stoneMaterial, "stone_wall", 2.2f, 0.75f);
         woodMaterial = RaceMaterialFactory.CreateLit("FenceWood", new Color(0.24f, 0.16f, 0.09f), 0.12f);
+        ApplySurfaceTexture(woodMaterial, "wood_planks", 2f, 0.55f);
         metalMaterial = RaceMaterialFactory.CreateLit("GuardrailSteel", new Color(0.52f, 0.56f, 0.55f), 0.48f, 0.65f);
         bannerMaterial = RaceMaterialFactory.CreateLit("BannerCloth", new Color(0.86f, 0.8f, 0.64f), 0.08f);
         Texture2D checks = CreateCheckerTexture();
@@ -243,6 +245,25 @@ public class TrackBuilder : MonoBehaviour
         generatedAssets.AddRange(generatedTextures);
     }
 
+    private static void ApplySurfaceTexture(Material material, string prefix, float tileMeters, float bumpScale)
+    {
+        if (material == null) return;
+        Texture2D baseMap = Resources.Load<Texture2D>($"Textures/{prefix}_basecolor");
+        Texture2D normalMap = Resources.Load<Texture2D>($"Textures/{prefix}_normal");
+        if (baseMap != null)
+        {
+            material.SetTexture("_BaseMap", baseMap);
+            material.EnableKeyword("_BASEMAP");
+        }
+        if (normalMap != null)
+        {
+            material.SetTexture("_BumpMap", normalMap);
+            material.SetFloat("_BumpScale", bumpScale);
+            material.EnableKeyword("_NORMALMAP");
+        }
+        RaceMaterialFactory.SetWorldTiling(material, tileMeters);
+    }
+
     private Texture2D CreateCheckerTexture()
     {
         const int width = 128;
@@ -277,8 +298,8 @@ public class TrackBuilder : MonoBehaviour
         RenderSettings.fogColor = profile.fogColor;
         RenderSettings.ambientMode = AmbientMode.Flat;
         RenderSettings.ambientSkyColor = Color.Lerp(profile.skyTint, Color.white, 0.15f);
-        RenderSettings.ambientEquatorColor = profile.fogColor * 0.72f;
-        RenderSettings.ambientGroundColor = profile.skyGroundColor * 0.5f;
+        RenderSettings.ambientEquatorColor = profile.fogColor * 0.9f;
+        RenderSettings.ambientGroundColor = profile.skyGroundColor * 0.85f;
         Material skyboxTemplate = Resources.Load<Material>("Effects/ProceduralSkybox");
         Shader skyShader = skyboxTemplate != null ? skyboxTemplate.shader : Shader.Find("Skybox/Procedural");
         if (skyShader != null)
@@ -298,6 +319,7 @@ public class TrackBuilder : MonoBehaviour
         foreach (Light light in lights)
         {
             if (light.type != LightType.Directional) continue;
+            if (light.name == "FillLight") continue;
             light.color = profile.sunColor;
             light.intensity = profile.sunIntensity;
             light.shadows = LightShadows.Soft;
@@ -323,6 +345,18 @@ public class TrackBuilder : MonoBehaviour
             sun.shadowStrength = 0.82f;
         }
         RenderSettings.sun = sun;
+        Transform existingFill = generatedRoot.transform.Find("FillLight");
+        if (existingFill == null)
+        {
+            GameObject fillObject = new GameObject("FillLight", typeof(Light));
+            fillObject.transform.SetParent(generatedRoot.transform, false);
+            fillObject.transform.rotation = Quaternion.Euler(34f, 148f, 0f);
+            Light fill = fillObject.GetComponent<Light>();
+            fill.type = LightType.Directional;
+            fill.color = new Color(0.62f, 0.73f, 0.9f);
+            fill.intensity = 0.26f;
+            fill.shadows = LightShadows.None;
+        }
 
         foreach (Camera camera in FindObjectsByType<Camera>(FindObjectsInactive.Include)) ConfigureCamera(camera);
         Camera main = Camera.main;
@@ -359,6 +393,21 @@ public class TrackBuilder : MonoBehaviour
         vignette.intensity.value = profile.vignetteIntensity;
         vignette.smoothness.overrideState = true;
         vignette.smoothness.value = 0.35f;
+        Tonemapping tonemapping = volumeProfile.Add<Tonemapping>(true);
+        tonemapping.mode.overrideState = true;
+        tonemapping.mode.value = TonemappingMode.ACES;
+        WhiteBalance whiteBalance = volumeProfile.Add<WhiteBalance>(true);
+        whiteBalance.temperature.overrideState = true;
+        whiteBalance.temperature.value = 4f;
+        whiteBalance.tint.overrideState = true;
+        whiteBalance.tint.value = -2f;
+        FilmGrain grain = volumeProfile.Add<FilmGrain>(true);
+        grain.type.overrideState = true;
+        grain.type.value = FilmGrainLookup.Thin2;
+        grain.intensity.overrideState = true;
+        grain.intensity.value = 0.08f;
+        grain.response.overrideState = true;
+        grain.response.value = 0.65f;
         GameObject volumeObject = new GameObject("AtmosphereVolume", typeof(Volume));
         volumeObject.transform.SetParent(generatedRoot.transform, false);
         Volume volume = volumeObject.GetComponent<Volume>();
@@ -519,6 +568,8 @@ public class TrackBuilder : MonoBehaviour
         roadSurface = roadObject.AddComponent<TrackSurface1912>();
         if (profile.roadTexturePrefix.Contains("snow"))
             roadSurface.Configure(TrackSurface1912.SurfaceKind.Snow, track.surfaceGrip, 1.35f);
+        else if (profile.roadTexturePrefix.Contains("asphalt"))
+            roadSurface.Configure(TrackSurface1912.SurfaceKind.Asphalt, track.surfaceGrip, 1.02f);
         else if (profile.roadTexturePrefix.Contains("cobble"))
             roadSurface.Configure(TrackSurface1912.SurfaceKind.Cobblestone, track.surfaceGrip, 1.18f);
         else
@@ -725,6 +776,12 @@ public class TrackBuilder : MonoBehaviour
             if (i == 0)
                 continue;
 
+            if (track.id == "livonian_ring")
+            {
+                CreateCheckpointSign(checkpoint.transform, i, half);
+                continue;
+            }
+
             GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
             marker.name = "Marker";
             marker.transform.SetParent(checkpoint.transform, false);
@@ -749,6 +806,36 @@ public class TrackBuilder : MonoBehaviour
                 post.isStatic = true;
             }
         }
+    }
+
+    private void CreateCheckpointSign(Transform checkpoint, int index, float halfWidth)
+    {
+        int side = index % 2 == 0 ? -1 : 1;
+        float offset = halfWidth + 2.4f;
+        GameObject post = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        post.name = "CheckpointSignPost";
+        post.transform.SetParent(checkpoint, false);
+        post.transform.localPosition = new Vector3(side * offset, 1.2f, 0f);
+        post.transform.localScale = new Vector3(0.14f, 2.4f, 0.14f);
+        post.GetComponent<MeshRenderer>().sharedMaterial = woodMaterial;
+        DestroyImmediateSafe(post.GetComponent<Collider>());
+        post.isStatic = true;
+
+        GameObject board = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        board.name = "CheckpointSignBoard";
+        board.transform.SetParent(checkpoint, false);
+        board.transform.localPosition = new Vector3(side * offset, 2.18f, 0f);
+        board.transform.localScale = new Vector3(0.92f, 0.5f, 0.08f);
+        board.GetComponent<MeshRenderer>().sharedMaterial = bannerMaterial;
+        DestroyImmediateSafe(board.GetComponent<Collider>());
+        board.isStatic = true;
+    }
+
+    private static void DestroyImmediateSafe(Object target)
+    {
+        if (target == null) return;
+        if (Application.isPlaying) Object.Destroy(target);
+        else Object.DestroyImmediate(target);
     }
 
     private void CreateScenery()

@@ -23,15 +23,15 @@ public static class LivonianLandmarks
             AddLocalCollider(paddock.transform, "GantryRightCollider", new Vector3(7f, 4f, -1f), new Vector3(1.4f, 8f, 1.4f));
         }
 
-        Place("Livonian_Village", 0.37f, 1f, 66f, route, parent, true, new Vector2(104f, 86f), out GameObject village);
-        if (village != null) AddBoundsCollider(village);
+        Place("Livonian_Village", 0.16f, -1f, 64f, route, parent, true, new Vector2(104f, 86f), out GameObject village);
+        if (village != null) AddMeshColliders(village);
 
-        Place("Livonian_Manor", 0.63f, -1f, 82f, route, parent, true, new Vector2(78f, 62f), out GameObject manor);
-        if (manor != null) AddBoundsCollider(manor);
+        Place("Livonian_Manor", 0.70f, -1f, 78f, route, parent, true, new Vector2(70f, 48f), out GameObject manor);
+        if (manor != null) AddMeshColliders(manor);
 
-        Place("Livonian_MarshalPost", 0.47f, -1f, 13f, route, parent, true, new Vector2(15f, 13f), out _);
-        Place("Livonian_MarshalPost", 0.735f, 1f, 13f, route, parent, true, new Vector2(15f, 13f), out _);
-        Place("Livonian_MarshalPost", 0.905f, -1f, 13f, route, parent, true, new Vector2(15f, 13f), out _);
+        Place("Livonian_MarshalPost", 0.08f, -1f, 13f, route, parent, true, new Vector2(15f, 13f), out _);
+        Place("Livonian_MarshalPost", 0.40f, 1f, 13f, route, parent, true, new Vector2(15f, 13f), out _);
+        Place("Livonian_MarshalPost", 0.78f, -1f, 13f, route, parent, true, new Vector2(15f, 13f), out _);
     }
 
     private static GameObject Place(string asset, float progress, float side, float clearance, TrackBuilder route, Transform parent,
@@ -54,12 +54,19 @@ public static class LivonianLandmarks
         instance = Object.Instantiate(prefab, position, rotation, parent);
         instance.name = asset;
         SetStatic(instance);
+        BoxCollider boundsProxy = instance.GetComponent<BoxCollider>();
+        if (boundsProxy != null)
+        {
+            if (Application.isPlaying) Object.Destroy(boundsProxy);
+            else Object.DestroyImmediate(boundsProxy);
+        }
 
         if (terrace)
         {
             float top = SamplePadTop(route, position, padSize);
             instance.transform.position = new Vector3(position.x, top, position.z);
-            CreatePad(parent, new Vector3(position.x, top - 1.05f, position.z), new Vector3(padSize.x, 2f, padSize.y), TerraceMaterial(), true);
+            CreatePad(parent, new Vector3(position.x, top - 3.05f, position.z), new Vector3(padSize.x, 6f, padSize.y), TerraceMaterial(), true);
+            AddMeshColliders(instance);
         }
         return instance;
     }
@@ -67,7 +74,24 @@ public static class LivonianLandmarks
     private static Material TerraceMaterial()
     {
         if (terraceMaterial == null)
-            terraceMaterial = RaceMaterialFactory.CreateLit("LivonianTerrace", new Color(0.36f, 0.33f, 0.27f), 0.12f);
+        {
+            terraceMaterial = RaceMaterialFactory.CreateLit("LivonianTerrace", new Color(0.62f, 0.58f, 0.48f), 0.06f);
+            Texture2D baseMap = Resources.Load<Texture2D>("Textures/gravel_basecolor");
+            Texture2D normalMap = Resources.Load<Texture2D>("Textures/gravel_normal");
+            if (baseMap != null)
+            {
+                terraceMaterial.SetTexture("_BaseMap", baseMap);
+                terraceMaterial.SetTextureScale("_BaseMap", new Vector2(22f, 22f));
+                terraceMaterial.EnableKeyword("_BASEMAP");
+            }
+            if (normalMap != null)
+            {
+                terraceMaterial.SetTexture("_BumpMap", normalMap);
+                terraceMaterial.SetTextureScale("_BumpMap", new Vector2(22f, 22f));
+                terraceMaterial.SetFloat("_BumpScale", 0.7f);
+                terraceMaterial.EnableKeyword("_NORMALMAP");
+            }
+        }
         return terraceMaterial;
     }
 
@@ -115,25 +139,19 @@ public static class LivonianLandmarks
         collider.size = size;
     }
 
-    private static void AddBoundsCollider(GameObject instance)
+    private static void AddMeshColliders(GameObject instance)
     {
-        Bounds bounds = new Bounds(instance.transform.position, Vector3.one);
-        bool initialized = false;
-        foreach (MeshRenderer renderer in instance.GetComponentsInChildren<MeshRenderer>(true))
+        foreach (MeshFilter filter in instance.GetComponentsInChildren<MeshFilter>(true))
         {
-            if (!initialized)
-            {
-                bounds = renderer.bounds;
-                initialized = true;
-            }
-            else bounds.Encapsulate(renderer.bounds);
+            if (filter == null || filter.sharedMesh == null) continue;
+            if (filter.GetComponent<MeshCollider>() != null) continue;
+            string name = filter.name.ToLowerInvariant();
+            if (name.Contains("ground") || name.Contains("apron") || name.Contains("path")
+                || name.Contains("hedge") || name.Contains("crown")) continue;
+            MeshCollider collider = filter.gameObject.AddComponent<MeshCollider>();
+            collider.sharedMesh = filter.sharedMesh;
+            collider.convex = false;
         }
-        if (!initialized) return;
-        GameObject target = new GameObject("LivonianBoundsCollider");
-        target.transform.SetParent(instance.transform, false);
-        target.transform.position = bounds.center;
-        BoxCollider collider = target.AddComponent<BoxCollider>();
-        collider.size = bounds.size;
     }
 
     private static void SetStatic(GameObject instance)

@@ -16,8 +16,8 @@ public class AIDriver1912 : MonoBehaviour
     public LayerMask checkpointFrameMask = CheckpointFrameLayer;
     public LayerMask recoveryGroundMask = Physics.DefaultRaycastLayers & ~CheckpointFrameLayer;
 
-    private const float StartProtectionMeters = 15f;
-    private const float StartProtectionSeconds = 2.5f;
+    private const float StartProtectionMeters = 42f;
+    private const float StartProtectionSeconds = 3.8f;
     private const float MinimumFollowingGap = 2.2f;
     private const float ChassisGroundProbeDistance = 3f;
     private const float ChassisGroundContactDistance = 1.75f;
@@ -236,7 +236,7 @@ public class AIDriver1912 : MonoBehaviour
                 bool reversedClear = reversedDistance > 1.2f;
                 bool stillStuck = vehicle.PlanarSpeedMps < 1.2f &&
                     (nearestDistance > track.track.roadWidth * 0.72f || progressStallTimer > 3.5f);
-                if (!reversedClear && stillStuck && recoveryCount < 2 && TryRecoverToTrack())
+                if (!reversedClear && stillStuck && recoveryCount < 12 && TryRecoverToTrack())
                     return;
                 recoveryPending = false;
                 forwardRecoveryTimer = 3f;
@@ -324,7 +324,7 @@ public class AIDriver1912 : MonoBehaviour
         {
             forwardRecoveryTimer = 0f;
             progressStallTimer = 0f;
-            if (recoveryCount < 2 && TryRecoverToTrack())
+            if (recoveryCount < 12 && TryRecoverToTrack())
                 return;
             recoveryCooldown = 3f;
         }

@@ -640,6 +640,7 @@ public class VehicleEffects1912 : MonoBehaviour
             {
                 TrackSurface1912.SurfaceKind.Snow => SurfaceKind.Snow,
                 TrackSurface1912.SurfaceKind.Ice => SurfaceKind.Ice,
+                TrackSurface1912.SurfaceKind.Asphalt => SurfaceKind.Cobblestone,
                 TrackSurface1912.SurfaceKind.Cobblestone => SurfaceKind.Cobblestone,
                 TrackSurface1912.SurfaceKind.Grass => SurfaceKind.Grass,
                 TrackSurface1912.SurfaceKind.Stone => SurfaceKind.Stone,

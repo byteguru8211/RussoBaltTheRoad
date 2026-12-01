@@ -14,34 +14,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TrackEnvironmentProfile
   id: livonian_ring
   seed: 19121912
-  roadTexturePrefix: road_cobblestone
-  groundTexturePrefix: road_dirt
+  roadTexturePrefix: road_asphalt
+  groundTexturePrefix: ground_grass
   snowTexturePrefix: road_snow
-  roadTileMeters: 3.1
-  groundTileMeters: 7
-  roadRoughness: 0.036
-  shoulderWidth: 1.25
+  roadTileMeters: 6
+  groundTileMeters: 9
+  roadRoughness: 0.03
+  shoulderWidth: 1.4
   curbWidth: 0.34
   curbHeight: 0.15
-  roadTint: {r: 0.46, g: 0.41, b: 0.33, a: 1}
-  groundTint: {r: 0.22, g: 0.31, b: 0.15, a: 1}
-  shoulderTint: {r: 0.48, g: 0.43, b: 0.33, a: 1}
+  roadTint: {r: 0.97, g: 0.97, b: 0.95, a: 1}
+  groundTint: {r: 0.45, g: 0.57, b: 0.3, a: 1}
+  shoulderTint: {r: 0.5, g: 0.47, b: 0.38, a: 1}
   curbPrimary: {r: 0.78, g: 0.73, b: 0.6, a: 1}
   curbSecondary: {r: 0.36, g: 0.12, b: 0.08, a: 1}
   alternatingCurbs: 1
   barrierStyle: 0
-  barrierOffset: 0.8
+  barrierOffset: 0.9
   barrierPostSpacing: 2.8
-  retainingWalls: 1
-  terrainResolution: 385
-  terrainSize: 1600
-  terrainRelief: 11
-  terrainNoiseScale: 0.006
-  mountainHeight: 90
-  roadCutBlend: 18
-  retainingWallDrop: 3.4
-  snowStartHeight: 8
-  snowBlendHeight: 5
+  retainingWalls: 0
+  terrainResolution: 449
+  terrainSize: 1700
+  terrainRelief: 10
+  terrainNoiseScale: 0.0045
+  mountainHeight: 60
+  roadCutBlend: 72
+  retainingWallDrop: 0
+  snowStartHeight: 200
+  snowBlendHeight: 12
   snowCoveredGround: 0
   treeResources:
   - Oak
@@ -50,16 +50,16 @@ MonoBehaviour:
   - Pine
   - Oak
   buildingResource: House
-  treeCount: 240
-  rockCount: 86
-  buildingCount: 26
-  treeClusterCount: 14
-  treeClusterRadius: 46
-  sceneryCullDistance: 330
+  treeCount: 1000
+  rockCount: 220
+  buildingCount: 38
+  treeClusterCount: 12
+  treeClusterRadius: 50
+  sceneryCullDistance: 460
   treeScaleMin: 0.9
   treeScaleMax: 1.8
-  sceneryOffsetMin: 10
-  sceneryOffsetMax: 40
+  sceneryOffsetMin: 12
+  sceneryOffsetMax: 48
   treeSnowChance: 0
   enableRoadsideDitches: 1
   roadsideDitchDepth: 0.4
@@ -68,21 +68,21 @@ MonoBehaviour:
   seaLevel: -1.6
   coastlineZ: -70
   coastBlend: 35
-  fogColor: {r: 0.58, g: 0.64, b: 0.61, a: 1}
-  fogDensity: 0.0032
-  skyTint: {r: 0.44, g: 0.58, b: 0.66, a: 1}
-  skyGroundColor: {r: 0.34, g: 0.38, b: 0.3, a: 1}
-  atmosphereThickness: 0.72
+  fogColor: {r: 0.62, g: 0.68, b: 0.66, a: 1}
+  fogDensity: 0.0015
+  skyTint: {r: 0.42, g: 0.6, b: 0.72, a: 1}
+  skyGroundColor: {r: 0.52, g: 0.58, b: 0.46, a: 1}
+  atmosphereThickness: 0.85
   skyExposure: 1.05
-  sunColor: {r: 1, g: 0.88, b: 0.7, a: 1}
-  sunIntensity: 1.28
-  bloomIntensity: 0.25
-  exposure: 0.14
+  sunColor: {r: 1, g: 0.93, b: 0.78, a: 1}
+  sunIntensity: 1.55
+  bloomIntensity: 0.3
+  exposure: 0.22
   vignetteIntensity: 0.18
-  horizonLayerCount: 3
-  horizonRadius: 560
-  horizonSpacing: 220
+  horizonLayerCount: 4
+  horizonRadius: 650
+  horizonSpacing: 240
   horizonHeight: 150
-  horizonNear: {r: 0.24, g: 0.33, b: 0.3, a: 1}
-  horizonMiddle: {r: 0.38, g: 0.47, b: 0.45, a: 1}
-  horizonFar: {r: 0.6, g: 0.66, b: 0.64, a: 1}
+  horizonNear: {r: 0.22, g: 0.34, b: 0.24, a: 1}
+  horizonMiddle: {r: 0.36, g: 0.47, b: 0.37, a: 1}
+  horizonFar: {r: 0.58, g: 0.66, b: 0.58, a: 1}

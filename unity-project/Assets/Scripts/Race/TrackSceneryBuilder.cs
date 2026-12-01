@@ -22,6 +22,7 @@ public static class TrackSceneryBuilder
         string scenery = string.IsNullOrWhiteSpace(builder.track.scenery) ? "forest" : builder.track.scenery.ToLowerInvariant();
         CreateTrees(parent, profile, builder, terrain, random, scenery, snowMaterial, woodMaterial, foliageMaterial);
         CreateRocks(parent, profile, builder, terrain, random, rockMaterial);
+        CreateBushes(parent, profile, builder, terrain, random, foliageMaterial);
         CreateBuildings(parent, profile, builder, terrain, random, scenery, stoneMaterial, warmStoneMaterial, roofMaterial, glassMaterial);
         CreateHorizon(parent, profile, terrain.Center, random);
         if (profile.seaEnabled) CreateSea(parent, profile, terrain.Center, seaMaterial);
@@ -58,7 +59,7 @@ public static class TrackSceneryBuilder
         }
         for (int i = 0; i < treeCount; i++)
         {
-            bool clustered = clusters.Count > 0 && random.NextDouble() < 0.86f;
+            bool clustered = clusters.Count > 0 && random.NextDouble() < 0.58f;
             Vector3 cluster = clustered ? clusters[random.Next(clusters.Count)] : Vector3.zero;
             if (!TryFindSceneryPosition(samples, terrain, random, builder, halfRoadWidth + profile.shoulderWidth + profile.barrierOffset + 1.2f,
                 profile.sceneryOffsetMin, profile.sceneryOffsetMax, occupied, 4.2f, minimumZ, clustered, cluster, clusterRadius, out Vector3 position)) continue;
@@ -221,16 +222,39 @@ public static class TrackSceneryBuilder
         List<Vector3> occupied = new List<Vector3>();
         for (int i = 0; i < profile.rockCount; i++)
         {
-            Vector3 scale = new Vector3(TrackMeshBuilder.RandomRange(random, 1.2f, 4.8f), TrackMeshBuilder.RandomRange(random, 1.5f, 7.5f), TrackMeshBuilder.RandomRange(random, 1.2f, 4.2f));
+            Vector3 scale = new Vector3(TrackMeshBuilder.RandomRange(random, 0.8f, 2.8f), TrackMeshBuilder.RandomRange(random, 0.9f, 3.4f), TrackMeshBuilder.RandomRange(random, 0.8f, 2.6f));
             float rockRadius = Mathf.Max(scale.x, scale.z) * 1.2f + 0.65f;
             Vector3 position;
             if (!TryFindSceneryPosition(samples, terrain, random, builder, halfRoadWidth + profile.shoulderWidth + profile.barrierOffset + rockRadius, 9f, 44f, occupied, 3.5f, float.NegativeInfinity, false, Vector3.zero, 0f, out position)) continue;
             occupied.Add(position);
             position.y = terrain.SampleHeight(position);
-            TrackMeshBuilder.AddRock(vertices, uvs, triangles, position + Vector3.up * scale.y * 0.28f, scale, profile.seed + i * 31);
+            TrackMeshBuilder.AddRock(vertices, uvs, triangles, position + Vector3.up * scale.y * 0.12f, scale, profile.seed + i * 31);
         }
         Mesh mesh = TrackMeshBuilder.Create("AlpineRocks", vertices, uvs, new[] { triangles }, new[] { rockMaterial });
         TrackMeshBuilder.CreateObject("Rocks", mesh, new[] { rockMaterial }, parent, true, true);
+    }
+
+    private static void CreateBushes(Transform parent, TrackEnvironmentProfile profile, TrackBuilder builder, TrackTerrainBuilder terrain, System.Random random, Material foliageMaterial)
+    {
+        IReadOnlyList<Vector3> samples = builder.Samples;
+        float halfRoadWidth = builder.track.roadWidth * 0.5f;
+        List<Vector3> vertices = new List<Vector3>();
+        List<Vector2> uvs = new List<Vector2>();
+        List<int> triangles = new List<int>();
+        List<Vector3> occupied = new List<Vector3>();
+        int count = Mathf.Max(80, profile.treeCount / 2);
+        for (int i = 0; i < count; i++)
+        {
+            Vector3 scale = new Vector3(TrackMeshBuilder.RandomRange(random, 0.7f, 1.9f), TrackMeshBuilder.RandomRange(random, 0.5f, 1.4f), TrackMeshBuilder.RandomRange(random, 0.7f, 1.9f));
+            float radius = Mathf.Max(scale.x, scale.z) * 0.65f + 0.35f;
+            Vector3 position;
+            if (!TryFindSceneryPosition(samples, terrain, random, builder, halfRoadWidth + profile.shoulderWidth + profile.barrierOffset + radius, 9f, 34f, occupied, 2.8f, float.NegativeInfinity, false, Vector3.zero, 0f, out position)) continue;
+            occupied.Add(position);
+            position.y = terrain.SampleHeight(position) + 0.05f;
+            TrackMeshBuilder.AddRock(vertices, uvs, triangles, position + Vector3.up * scale.y * 0.12f, scale, profile.seed + 7000 + i * 17);
+        }
+        Mesh mesh = TrackMeshBuilder.Create("RoadsideShrubs", vertices, uvs, new[] { triangles }, new[] { foliageMaterial });
+        TrackMeshBuilder.CreateObject("RoadsideShrubs", mesh, new[] { foliageMaterial }, parent, true, true);
     }
 
     private static void CreateBuildings(Transform parent, TrackEnvironmentProfile profile, TrackBuilder builder, TrackTerrainBuilder terrain, System.Random random, string scenery, Material stoneMaterial, Material warmStoneMaterial, Material roofMaterial, Material glassMaterial)
@@ -873,14 +897,20 @@ public static class TrackSceneryBuilder
         };
         if (lod1Source != null)
         {
-            GameObject lod1 = Object.Instantiate(lod1Source, instance.transform.position, instance.transform.rotation, instance.transform);
+            GameObject lod1 = Object.Instantiate(lod1Source, instance.transform, false);
             lod1.name = assetName + "_LOD1";
+            lod1.transform.localPosition = Vector3.zero;
+            lod1.transform.localRotation = Quaternion.identity;
+            lod1.transform.localScale = Vector3.one;
             lods.Add(new LOD(0.12f, lod1.GetComponentsInChildren<MeshRenderer>(true)));
         }
         if (lod2Source != null)
         {
-            GameObject lod2 = Object.Instantiate(lod2Source, instance.transform.position, instance.transform.rotation, instance.transform);
+            GameObject lod2 = Object.Instantiate(lod2Source, instance.transform, false);
             lod2.name = assetName + "_LOD2";
+            lod2.transform.localPosition = Vector3.zero;
+            lod2.transform.localRotation = Quaternion.identity;
+            lod2.transform.localScale = Vector3.one;
             lods.Add(new LOD(0.035f, lod2.GetComponentsInChildren<MeshRenderer>(true)));
         }
         LODGroup group = instance.AddComponent<LODGroup>();
@@ -999,7 +1029,12 @@ public static class TrackSceneryBuilder
         List<Bounds> bounds = new List<Bounds>();
         if (includeVisualBounds)
         {
-            foreach (MeshRenderer renderer in instance.GetComponentsInChildren<MeshRenderer>(true)) bounds.Add(renderer.bounds);
+            foreach (MeshRenderer renderer in instance.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                string name = renderer.name.ToLowerInvariant();
+                if (name.Contains("_lod1") || name.Contains("_lod2")) continue;
+                bounds.Add(renderer.bounds);
+            }
         }
         else
         {

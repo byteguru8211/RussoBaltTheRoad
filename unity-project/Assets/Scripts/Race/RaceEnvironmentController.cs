@@ -125,7 +125,7 @@ public class RaceEnvironmentController : MonoBehaviour
             {
                 "moscow_highway" => TimeOfDayPreset.Dawn,
                 "monaco_finish" => TimeOfDayPreset.Sunset,
-                "finland_coast" or "livonian_ring" => TimeOfDayPreset.Dawn,
+                "finland_coast" => TimeOfDayPreset.Dawn,
                 "crimean_coast" => TimeOfDayPreset.Sunset,
                 _ => TimeOfDayPreset.Day
             };
@@ -443,8 +443,8 @@ public class RaceEnvironmentController : MonoBehaviour
         RenderSettings.fogColor = fog;
         RenderSettings.ambientMode = AmbientMode.Flat;
         RenderSettings.ambientSkyColor = Color.Lerp(sky, Color.white, 0.12f) * (TimeOfDay == TimeOfDayPreset.Night ? 0.55f : 1f);
-        RenderSettings.ambientEquatorColor = fog * 0.72f;
-        RenderSettings.ambientGroundColor = ground * 0.5f;
+        RenderSettings.ambientEquatorColor = fog * 0.9f;
+        RenderSettings.ambientGroundColor = ground * 0.85f;
         if (skybox != null)
         {
             if (RenderSettings.fog) sky = Color.Lerp(sky, fog, 0.18f);

@@ -246,7 +246,7 @@ public static class ReleaseValidation
                         errors.Add($"{track.id}: checkpoint {checkpoint.index} has no enabled progression trigger.");
                     Collider[] solids = System.Array.FindAll(checkpoint.GetComponentsInChildren<Collider>(true),
                         collider => collider.enabled && !collider.isTrigger && collider.gameObject.layer == TrackBuilder.CheckpointFrameLayer);
-                    int expected = checkpoint.index == 0 ? 0 : 2;
+                    int expected = checkpoint.index == 0 || track.id == "livonian_ring" ? 0 : 2;
                     if (solids.Length != expected)
                         errors.Add($"{track.id}: checkpoint {checkpoint.index} has {solids.Length} solid frame colliders, expected {expected}.");
                 }
