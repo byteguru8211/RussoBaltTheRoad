@@ -4305,7 +4305,14 @@ MonoBehaviour:
   finalDrive: 3.8
   wheelRadius: 0.381
   surfaceGrip: 1
+  wheelHandlingMultiplier: 1
   isPlayer: 1
+  racePowerMultiplier: 1.22
+  raceRpmLimiter: 3000
+  raceShiftUpRpm: 2750
+  raceShiftDownRpm: 900
+  raceLaunchRpm: 1400
+  raceDragMultiplier: 0.9
   automaticTransmission: 1
   idleRpm: 650
   launchRpm: 1200
@@ -9088,7 +9095,7 @@ Transform:
   m_GameObject: {fileID: 8955590880978254787}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.19999999, y: 0.5899998, z: -0.58000004}
+  m_LocalPosition: {x: 0.19999999, y: -0.058000207, z: -0.58000004}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10006,7 +10013,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5162372504467369520, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.5899998
+      value: -0.058000207
       objectReference: {fileID: 0}
     - target: {fileID: 5162372504467369520, guid: f7cef1a57479d544692eaf90d5e0488c, type: 3}
       propertyPath: m_LocalPosition.z

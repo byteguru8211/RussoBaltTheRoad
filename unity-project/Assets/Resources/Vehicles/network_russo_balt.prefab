@@ -6405,7 +6405,7 @@ Transform:
   m_GameObject: {fileID: 2759504946617303755}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.26999998, y: 0.4199996, z: -0.72}
+  m_LocalPosition: {x: 0.26999998, y: -0.2280004, z: -0.72}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8676,7 +8676,7 @@ Transform:
   m_GameObject: {fileID: 3498755204702604692}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.26999998, y: 0.4199996, z: -0.72}
+  m_LocalPosition: {x: 0.26999998, y: -0.2280004, z: -0.72}
   m_LocalScale: {x: 0.72, y: 0.72, z: 0.72}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -17638,6 +17638,7 @@ MonoBehaviour:
   finalDrive: 3.5
   wheelRadius: 0.44
   surfaceGrip: 1
+  wheelHandlingMultiplier: 1
   isPlayer: 1
   racePowerMultiplier: 1.45
   raceRpmLimiter: 3000
