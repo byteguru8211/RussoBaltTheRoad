@@ -310,7 +310,7 @@ public class PreRaceController : MonoBehaviour
         UIUtils.Text(selection, "VehicleLabel", "ВАШ АВТОМОБИЛЬ", 18, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.06f, 0.675f), new Vector2(0.32f, 0.715f), Vector2.zero, Vector2.zero);
         UIUtils.Text(selection, "VehicleName", VehicleCatalog.DisplayName(GameManager.Instance.SelectedVehicleId), 30, UITheme.Cream, TextAnchor.MiddleLeft, new Vector2(0.06f, 0.59f), new Vector2(0.32f, 0.675f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
         UIUtils.Text(selection, "VehicleSpecs", VehicleCatalog.Specifications(GameManager.Instance.SelectedVehicleId), 19, UITheme.Muted, TextAnchor.UpperLeft, new Vector2(0.06f, 0.505f), new Vector2(0.32f, 0.585f), Vector2.zero, Vector2.zero);
-        UIUtils.Panel(selection, "CardRule", new Color(0.77f, 0.63f, 0.36f, 0.4f), new Vector2(0.06f, 0.575f), new Vector2(0.32f, 0.578f), Vector2.zero, Vector2.zero, false);
+
 
         UIUtils.Card(selection, "RouteCard", UITheme.Dark, new Vector2(0.04f, 0.19f), new Vector2(0.34f, 0.455f), Vector2.zero, Vector2.zero);
         UIUtils.Text(selection, "RouteLabel", RaceTypeInfo.DisplayName(GameManager.Instance.SelectedRaceType).ToUpperInvariant(), 18, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.06f, 0.395f), new Vector2(0.32f, 0.435f), Vector2.zero, Vector2.zero);
