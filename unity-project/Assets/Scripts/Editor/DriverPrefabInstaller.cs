@@ -104,8 +104,8 @@ public static class DriverPrefabInstaller
 
             Transform steering = FindTransform(root.transform, "SteeringWheel_Pivot");
             Vector3 seat = steering != null
-                ? root.transform.InverseTransformPoint(steering.position) + new Vector3(-0.04f, -0.72f - 0.9f * driverScale, -0.42f)
-                : new Vector3(0.12f, 0.42f - 0.9f * driverScale, -0.72f);
+                ? root.transform.InverseTransformPoint(steering.position) + new Vector3(-0.04f, -0.72f - 0.32f, -0.42f)
+                : new Vector3(0.12f, 0.42f - 0.32f, -0.72f);
             GameObject driver = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             driver.name = "Driver_1912";
             driver.transform.SetParent(root.transform, false);
