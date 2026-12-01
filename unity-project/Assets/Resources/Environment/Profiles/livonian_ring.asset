@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c538fa2d30e350b4eb11452c830582eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrackEnvironmentProfile
+  id: livonian_ring
+  seed: 19121912
+  roadTexturePrefix: road_cobblestone
+  groundTexturePrefix: road_dirt
+  snowTexturePrefix: road_snow
+  roadTileMeters: 3.1
+  groundTileMeters: 7
+  roadRoughness: 0.036
+  shoulderWidth: 1.25
+  curbWidth: 0.34
+  curbHeight: 0.15
+  roadTint: {r: 0.46, g: 0.41, b: 0.33, a: 1}
+  groundTint: {r: 0.22, g: 0.31, b: 0.15, a: 1}
+  shoulderTint: {r: 0.48, g: 0.43, b: 0.33, a: 1}
+  curbPrimary: {r: 0.78, g: 0.73, b: 0.6, a: 1}
+  curbSecondary: {r: 0.36, g: 0.12, b: 0.08, a: 1}
+  alternatingCurbs: 1
+  barrierStyle: 0
+  barrierOffset: 0.8
+  barrierPostSpacing: 2.8
+  retainingWalls: 1
+  terrainResolution: 385
+  terrainSize: 1600
+  terrainRelief: 11
+  terrainNoiseScale: 0.006
+  mountainHeight: 90
+  roadCutBlend: 18
+  retainingWallDrop: 3.4
+  snowStartHeight: 8
+  snowBlendHeight: 5
+  snowCoveredGround: 0
+  treeResources:
+  - Oak
+  - Birch
+  - Pine
+  - Pine
+  - Oak
+  buildingResource: House
+  treeCount: 240
+  rockCount: 86
+  buildingCount: 26
+  treeClusterCount: 14
+  treeClusterRadius: 46
+  sceneryCullDistance: 330
+  treeScaleMin: 0.9
+  treeScaleMax: 1.8
+  sceneryOffsetMin: 10
+  sceneryOffsetMax: 40
+  treeSnowChance: 0
+  enableRoadsideDitches: 1
+  roadsideDitchDepth: 0.4
+  seaEnabled: 0
+  harborEnabled: 0
+  seaLevel: -1.6
+  coastlineZ: -70
+  coastBlend: 35
+  fogColor: {r: 0.58, g: 0.64, b: 0.61, a: 1}
+  fogDensity: 0.0032
+  skyTint: {r: 0.44, g: 0.58, b: 0.66, a: 1}
+  skyGroundColor: {r: 0.34, g: 0.38, b: 0.3, a: 1}
+  atmosphereThickness: 0.72
+  skyExposure: 1.05
+  sunColor: {r: 1, g: 0.88, b: 0.7, a: 1}
+  sunIntensity: 1.28
+  bloomIntensity: 0.25
+  exposure: 0.14
+  vignetteIntensity: 0.18
+  horizonLayerCount: 3
+  horizonRadius: 560
+  horizonSpacing: 220
+  horizonHeight: 150
+  horizonNear: {r: 0.24, g: 0.33, b: 0.3, a: 1}
+  horizonMiddle: {r: 0.38, g: 0.47, b: 0.45, a: 1}
+  horizonFar: {r: 0.6, g: 0.66, b: 0.64, a: 1}

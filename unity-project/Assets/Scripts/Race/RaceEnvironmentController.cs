@@ -115,7 +115,7 @@ public class RaceEnvironmentController : MonoBehaviour
                 "winter_departure" or "moscow_highway" => WeatherPreset.Snow,
                 "finland_coast" or "alps_pass" => WeatherPreset.Fog,
                 "tver_forest" => WeatherPreset.Rain,
-                "riga_speedway" => WeatherPreset.Cloudy,
+                "riga_speedway" or "livonian_ring" => WeatherPreset.Cloudy,
                 _ => WeatherPreset.Clear
             };
         }
@@ -125,7 +125,7 @@ public class RaceEnvironmentController : MonoBehaviour
             {
                 "moscow_highway" => TimeOfDayPreset.Dawn,
                 "monaco_finish" => TimeOfDayPreset.Sunset,
-                "finland_coast" => TimeOfDayPreset.Dawn,
+                "finland_coast" or "livonian_ring" => TimeOfDayPreset.Dawn,
                 "crimean_coast" => TimeOfDayPreset.Sunset,
                 _ => TimeOfDayPreset.Day
             };

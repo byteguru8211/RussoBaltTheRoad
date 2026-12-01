@@ -5,6 +5,11 @@ public static class RegionalLandmarks
     public static void Build(TrackData track, TrackBuilder route, Transform parent)
     {
         if (track == null || route == null || parent == null) return;
+        if (track.id == "livonian_ring")
+        {
+            LivonianLandmarks.Build(track, route, parent);
+            return;
+        }
         switch (track.id)
         {
             case "alps_pass":

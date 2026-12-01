@@ -95,6 +95,11 @@ public class TrackBuilder : MonoBehaviour
         CreateCurbs();
         CreateBarriers();
         CreateStartGantry();
+        if (track.id == "livonian_ring")
+        {
+            Transform proceduralGantry = generatedRoot.transform.Find("StartGantry");
+            if (proceduralGantry != null) proceduralGantry.gameObject.SetActive(false);
+        }
         CreateCheckpoints();
         CreateScenery();
         CreateRoadsideDetails();

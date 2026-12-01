@@ -97,7 +97,7 @@ public class PreRaceController : MonoBehaviour
                 "winter_departure" or "moscow_highway" => WeatherPreset.Snow,
                 "finland_coast" or "alps_pass" => WeatherPreset.Fog,
                 "tver_forest" => WeatherPreset.Rain,
-                "riga_speedway" => WeatherPreset.Cloudy,
+                "riga_speedway" or "livonian_ring" => WeatherPreset.Cloudy,
                 _ => WeatherPreset.Clear
             };
         }
