@@ -840,18 +840,23 @@ public class RaceManager : MonoBehaviour
 
     private IEnumerator RepairSequence()
     {
-        GameManager.Instance.Profile.credits -= 50f;
-        GameManager.Instance.Profile.repairs++;
         Player.SetInput(default);
         VehicleInput1912 playerInput = Player.GetComponent<VehicleInput1912>();
         if (playerInput != null) playerInput.enabled = false;
+        CameraController1912 camera = Camera.main != null ? Camera.main.GetComponent<CameraController1912>() : null;
+        CameraMode previousCamera = camera != null ? camera.CurrentMode : CameraMode.Chase;
+        if (camera != null)
+            camera.SetCamera(CameraMode.Hood, false);
         HUD?.SetMessage("Водитель выходит и открывает капот...", 2f);
         yield return new WaitForSeconds(1.5f);
         HUD?.SetMessage("Ремонт двигателя и ходовой...", 2.5f);
         yield return new WaitForSeconds(2.5f);
         Player.Repair(45f);
+        GameManager.Instance.Profile.repairs++;
         GameManager.Instance.Save();
         HUD?.SetMessage("Ремонт завершён · можно ехать", 2f);
+        if (camera != null)
+            camera.SetCamera(previousCamera, false);
         if (playerInput != null) playerInput.enabled = true;
     }
 

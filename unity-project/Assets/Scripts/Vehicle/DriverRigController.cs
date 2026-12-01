@@ -321,7 +321,7 @@ public class DriverRigController : MonoBehaviour
         ActiveShiftHand = ShiftHand.Right;
         float initialSteer = input != null ? input.SteeringVisualAngle : vehicle != null && vehicle.frontLeft != null ? vehicle.frontLeft.steerAngle : 0f;
         initialSteer = Mathf.Clamp(initialSteer, -maximumSteerAngle, maximumSteerAngle) / Mathf.Max(1f, maximumSteerAngle);
-        if (CanPoseArms && (steeringWheel != null || (leftHandTarget != null && rightHandTarget != null)))
+        if (CanPoseArms)
             ApplyArms(0f, initialSteer, 0f);
         ApplyGearLever(0f);
     }
@@ -399,7 +399,7 @@ public class DriverRigController : MonoBehaviour
                 previousVelocity = body.linearVelocity;
         }
         ApplyGearLever(deltaTime);
-        if (CanPoseArms && (steeringWheel != null || (leftHandTarget != null && rightHandTarget != null)))
+        if (CanPoseArms)
             ApplyArms(deltaTime, steerNormalized, speedRatio);
     }
 
@@ -498,6 +498,19 @@ public class DriverRigController : MonoBehaviour
         rightTarget = rightHandTarget != null ? rightHandTarget.position : Vector3.zero;
         bool generatedLeft = leftHandTarget == null;
         bool generatedRight = rightHandTarget == null;
+        // Fallback: if no steering wheel was resolved, keep the hands in front of the driver
+        // instead of leaving them in the (possibly behind-the-back) imported rest pose.
+        if (gripReference == null)
+        {
+            Vector3 basePosition = chest != null ? chest.position : (pelvis != null ? pelvis.position : transform.position);
+            basePosition += transform.forward * 0.55f + transform.up * 0.12f;
+            Vector3 right = transform.right;
+            if (generatedLeft)
+                leftTarget = basePosition - right * 0.18f;
+            if (generatedRight)
+                rightTarget = basePosition + right * 0.18f;
+            return;
+        }
         if (gripReference != null)
         {
             Vector3 gripNormal = SafeNormalized(gripReference.forward, transform.forward);

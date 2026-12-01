@@ -317,21 +317,13 @@ public class GameManager : MonoBehaviour
     {
         if (Profile == null || !IsVehicleUnlocked(vehicleId))
             return false;
-        const float price = 75f;
-        if (!CanAfford(price))
-            return false;
-        float previousCredits = Profile.credits;
-        Profile.credits -= price;
+        // Painting is free: only the body color changes, no credits are charged.
         if (Settings != null)
         {
             Settings.vehicleColorIndex = Mathf.Clamp(colorIndex, 0, 5);
             SaveSystem.SaveSettings(Settings);
         }
-        if (!CommitProfile())
-        {
-            Profile.credits = previousCredits;
-            return false;
-        }
+        CommitProfile();
         return true;
     }
 

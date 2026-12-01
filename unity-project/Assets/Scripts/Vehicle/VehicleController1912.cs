@@ -392,12 +392,19 @@ public class VehicleController1912 : MonoBehaviour
         foreach (Renderer renderer in GetComponentsInChildren<Renderer>(true))
         {
             string name = renderer.name.ToLowerInvariant();
-            if (name.Contains("body") || name.Contains("hull") || name.Contains("paint"))
-            {
-                foreach (Material material in renderer.materials)
-                    if (material != null && material.HasProperty("_Color"))
-                        material.color = color;
-            }
+            // Paint only body panels: never the driver, seats, wheels, glass or lamps.
+            bool isBody = name.Contains("body") || name.Contains("hull") || name.Contains("paint")
+                || name.Contains("chassis") || name.Contains("panel") || name.Contains("hood")
+                || name.Contains("bonnet") || name.Contains("fender") || name.Contains("carrosserie");
+            bool excluded = name.Contains("wheel") || name.Contains("tire") || name.Contains("tyre")
+                || name.Contains("driver") || name.Contains("seat") || name.Contains("interior")
+                || name.Contains("glass") || name.Contains("window") || name.Contains("lamp")
+                || name.Contains("headlamp") || name.Contains("exhaust") || name.Contains("steering");
+            if (!isBody || excluded)
+                continue;
+            foreach (Material material in renderer.materials)
+                if (material != null && material.HasProperty("_Color"))
+                    material.color = color;
         }
     }
 
@@ -891,23 +898,47 @@ public class VehicleController1912 : MonoBehaviour
     private void ApplyDamageDeformation(ContactPoint contact, float impact)
     {
         float amount = Mathf.Clamp((impact - 4f) * 0.0018f, 0.001f, 0.025f);
-        float radius = 0.42f;
+        // Keep the deformation local and proportional to the model scale so a small impact never
+        // collapses the whole body and large imported scales do not blow the mesh apart.
         foreach (MeshFilter filter in GetComponentsInChildren<MeshFilter>(true))
         {
             if (filter == null || filter.sharedMesh == null)
                 continue;
             string name = filter.name.ToLowerInvariant();
-            if (name.Contains("wheel") || name.Contains("steer") || name.Contains("tire") || name.Contains("tyre"))
+            if (name.Contains("wheel") || name.Contains("steer") || name.Contains("tire") || name.Contains("tyre")
+                || name.Contains("driver") || name.Contains("seat") || name.Contains("glass") || name.Contains("window")
+                || name.Contains("lamp") || name.Contains("exhaust") || name.Contains("interior") || name.Contains("cockpit"))
                 continue;
+
+            Mesh mesh = filter.mesh;
+            if (mesh == null || !mesh.isReadable)
+            {
+                if (!dentedMeshes.Contains(filter))
+                {
+                    try { filter.mesh = Instantiate(filter.sharedMesh); } catch { continue; }
+                    dentedMeshes.Add(filter);
+                }
+                mesh = filter.mesh;
+                if (mesh == null || !mesh.isReadable) continue;
+            }
             if (!dentedMeshes.Contains(filter))
             {
-                filter.mesh = Instantiate(filter.sharedMesh);
+                try { filter.mesh = Instantiate(filter.sharedMesh); } catch { continue; }
                 dentedMeshes.Add(filter);
+                mesh = filter.mesh;
+                if (mesh == null || !mesh.isReadable) continue;
             }
-            Mesh mesh = filter.mesh;
-            Vector3[] vertices = mesh.vertices;
+
+            Vector3 lossyScale = filter.transform.lossyScale;
+            float scale = Mathf.Max(0.001f, (Mathf.Abs(lossyScale.x) + Mathf.Abs(lossyScale.y) + Mathf.Abs(lossyScale.z)) / 3f);
+            float radius = 0.42f / scale;
+            float localAmount = amount / scale;
             Vector3 localPoint = filter.transform.InverseTransformPoint(contact.point);
-            Vector3 localNormal = filter.transform.InverseTransformDirection(contact.normal).normalized;
+            Vector3 localNormal = filter.transform.InverseTransformDirection(contact.normal);
+            if (localNormal.sqrMagnitude < 0.0001f) localNormal = Vector3.up;
+            else localNormal.Normalize();
+
+            Vector3[] vertices = mesh.vertices;
             bool changed = false;
             for (int i = 0; i < vertices.Length; i++)
             {
@@ -915,7 +946,7 @@ public class VehicleController1912 : MonoBehaviour
                 if (distance >= radius)
                     continue;
                 float falloff = 1f - distance / radius;
-                vertices[i] -= localNormal * amount * falloff * falloff;
+                vertices[i] -= localNormal * localAmount * falloff * falloff;
                 changed = true;
             }
             if (changed)
