@@ -982,6 +982,14 @@ public class VehicleController1912 : MonoBehaviour
         return deformedCount;
     }
 
+    public void SpinWheels(float wheelRpm, float dt)
+    {
+        RotateWheels(frontLeftSpinVisuals, wheelRpm, dt);
+        RotateWheels(frontRightSpinVisuals, wheelRpm, dt);
+        RotateWheels(rearLeftSpinVisuals, wheelRpm, dt);
+        RotateWheels(rearRightSpinVisuals, wheelRpm, dt);
+    }
+
     private void UpdateVisuals(float dt)
     {
         bool mirrorVelocity = !simulationEnabled || body == null || body.isKinematic;

@@ -7,13 +7,14 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class PreRaceIntroController : MonoBehaviour
 {
-    public const float Duration = 4f;
+    public const float Duration = 5f;
 
     private const float ApproachEnd = 1.05f;
     private const float RevealStart = 0.72f;
     private const float RevealEnd = 1.25f;
     private const float PullbackStart = 2.95f;
-    private const float RetractEnd = 3.65f;
+    private const float RetractEnd = 3.1f;
+    private const float DriveStart = 3.15f;
     private const float IdleRpm = 650f;
     private const float PeakRpm = 1800f;
     private const float SettleRpm = 900f;
@@ -53,6 +54,7 @@ public sealed class PreRaceIntroController : MonoBehaviour
     private Vector3 closeLookAt;
     private Vector3 pullbackPosition;
     private Vector3 pullbackLookAt;
+    private float lastFrameTime;
     private Vector3 cutawayBaseScale = Vector3.one;
 
     public bool IsPlaying => isPlaying;
@@ -63,6 +65,7 @@ public sealed class PreRaceIntroController : MonoBehaviour
         skipRequested = false;
         skipArmedAt = Time.unscaledTime + 0.12f;
         crankAngle = 0f;
+        lastFrameTime = 0f;
         createdAnchor = false;
         stageCamera = camera != null ? camera : Camera.main;
         showcaseVehicle = vehicle;
@@ -247,6 +250,9 @@ public sealed class PreRaceIntroController : MonoBehaviour
 
     private void ApplyFrame(float time, float rpm)
     {
+        float dt = time - lastFrameTime;
+        if (dt <= 0f) dt = Time.unscaledDeltaTime;
+        lastFrameTime = time;
         if (showcaseVehicle != null) showcaseVehicle.rpm = rpm;
         if (rpmText != null) rpmText.text = Mathf.RoundToInt(rpm) + " ОБ/МИН";
         float uiAlpha = SmoothStep(0f, 0.24f, time) * (1f - SmoothStep(3.72f, Duration, time));
@@ -254,6 +260,15 @@ public sealed class PreRaceIntroController : MonoBehaviour
         ApplyCamera(time);
         ApplyCutawayReveal(time);
         if (cutaway != null && cutaway.activeSelf) ApplyKinematics();
+
+        if (time >= DriveStart && showcaseVehicle != null)
+        {
+            float drive = SmoothStep(DriveStart, Duration, time);
+            float distance = Mathf.Lerp(0f, 15f, drive);
+            Vector3 carPos = vehiclePosition + vehicleRotation * new Vector3(0f, 0f, distance);
+            showcaseVehicle.transform.SetPositionAndRotation(carPos, vehicleRotation);
+            showcaseVehicle.SpinWheels(1700f, dt);
+        }
     }
 
     private void ApplyCamera(float time)
@@ -281,15 +296,27 @@ public sealed class PreRaceIntroController : MonoBehaviour
             return;
         }
 
-        float pullback = SmootherStep(PullbackStart, Duration, time);
-        Vector3 from = CloseCameraPosition(1f);
-        Vector3 controlA = anchorPosition + vehicleRotation * new Vector3(3.8f, 1.75f, -1.2f);
-        Vector3 controlB = vehiclePosition + vehicleRotation * new Vector3(-3.8f, 2.7f, -4.1f);
-        stageCamera.transform.position = CubicBezier(from, controlA, controlB, pullbackPosition, pullback);
-        Quaternion fromRotation = Quaternion.LookRotation(closeLookAt - from, Vector3.up);
-        Quaternion toRotation = Quaternion.LookRotation(pullbackLookAt - pullbackPosition, Vector3.up);
-        stageCamera.transform.rotation = Quaternion.Slerp(fromRotation, toRotation, pullback);
-        stageCamera.fieldOfView = Mathf.Lerp(42f, originalFieldOfView, pullback);
+        if (time < DriveStart)
+        {
+            float pullback = SmootherStep(PullbackStart, DriveStart, time);
+            Vector3 from = CloseCameraPosition(1f);
+            Vector3 controlA = anchorPosition + vehicleRotation * new Vector3(3.8f, 1.75f, -1.2f);
+            Vector3 controlB = vehiclePosition + vehicleRotation * new Vector3(-3.8f, 2.7f, -4.1f);
+            stageCamera.transform.position = CubicBezier(from, controlA, controlB, pullbackPosition, pullback);
+            Quaternion fromRotation = Quaternion.LookRotation(closeLookAt - from, Vector3.up);
+            Quaternion toRotation = Quaternion.LookRotation(pullbackLookAt - pullbackPosition, Vector3.up);
+            stageCamera.transform.rotation = Quaternion.Slerp(fromRotation, toRotation, pullback);
+            stageCamera.fieldOfView = Mathf.Lerp(42f, originalFieldOfView, pullback);
+            return;
+        }
+
+        float drive = SmoothStep(DriveStart, Duration, time);
+        float distance = Mathf.Lerp(0f, 15f, drive);
+        Vector3 carPos = vehiclePosition + vehicleRotation * new Vector3(0f, 0f, distance);
+        Vector3 camPos = carPos + vehicleRotation * new Vector3(-4.9f, 2.45f, -6.9f);
+        stageCamera.transform.position = camPos;
+        stageCamera.transform.rotation = Quaternion.LookRotation((carPos + vehicleRotation * Vector3.up) - camPos, Vector3.up);
+        stageCamera.fieldOfView = originalFieldOfView;
     }
 
     private Vector3 CloseCameraPosition(float orbit)
@@ -334,7 +361,8 @@ public sealed class PreRaceIntroController : MonoBehaviour
         if (time < 1.9f) return Mathf.Lerp(IdleRpm, PeakRpm, SmootherStep(0.8f, 1.9f, time));
         if (time < 2.35f) return PeakRpm;
         if (time < 3.35f) return Mathf.Lerp(PeakRpm, SettleRpm, SmootherStep(2.35f, 3.35f, time));
-        return SettleRpm;
+        if (time < DriveStart) return SettleRpm;
+        return Mathf.Lerp(SettleRpm, 2100f, SmoothStep(DriveStart, DriveStart + 0.5f, time));
     }
 
     private static Vector3 CubicBezier(Vector3 from, Vector3 controlA, Vector3 controlB, Vector3 to, float t)
