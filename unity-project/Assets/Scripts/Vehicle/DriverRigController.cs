@@ -455,10 +455,11 @@ public class DriverRigController : MonoBehaviour
             rightHandPosition = rightTarget;
             handPositionsInitialized = true;
         }
+        // Keep the hands firmly attached to the steering wheel instead of lagging behind it while driving.
         if (IsFiniteVector(leftTarget))
-            leftHandPosition = Vector3.Lerp(leftHandPosition, leftTarget, response);
+            leftHandPosition = leftTarget;
         if (IsFiniteVector(rightTarget))
-            rightHandPosition = Vector3.Lerp(rightHandPosition, rightTarget, response);
+            rightHandPosition = rightTarget;
         Transform poleReference = chest != null ? chest : transform;
         Vector3 leftPole = MeterOffset(poleReference, leftElbowPoleLocal);
         Vector3 rightPole = MeterOffset(poleReference, rightElbowPoleLocal);

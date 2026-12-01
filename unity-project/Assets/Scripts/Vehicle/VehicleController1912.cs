@@ -884,7 +884,6 @@ public class VehicleController1912 : MonoBehaviour
             {
                 ContactPoint contact = collision.GetContact(0);
                 GetComponent<VehicleEffects1912>()?.EmitImpact(contact.point, contact.normal, impact);
-                ApplyDamageDeformation(contact.point, contact.normal, impact);
             }
         }
     }
