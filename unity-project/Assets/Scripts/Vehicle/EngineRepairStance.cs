@@ -16,7 +16,8 @@ public class EngineRepairStance : MonoBehaviour
     private const float BoardTop = 0.48f;
     private const float BoardForward = 0.95f;
     private const float HoodTop = 1.04f;
-    private const float AnkleHeight = 0.01f;
+    // Distance from the ankle joint down to the sole, so the shoes rest on the board.
+    private const float AnkleHeight = 0.06f;
     private const float ArmLift = 22f;
 
     public bool Active => active;
