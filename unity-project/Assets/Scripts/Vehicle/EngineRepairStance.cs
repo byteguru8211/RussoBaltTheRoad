@@ -9,15 +9,15 @@ using UnityEngine;
 public class EngineRepairStance : MonoBehaviour
 {
     private const float ExitDuration = 1.25f;
-    private const float LeanDuration = 0.7f;
-    private const float LeanAngle = 20f;
+    private const float LeanDuration = 0.6f;
+    private const float LeanAngle = 18f;
     // Running board and hood dimensions are common to the authored vehicle models.
     private const float BoardCentre = 0.69f;
     private const float BoardTop = 0.48f;
     private const float BoardForward = 0.95f;
     private const float HoodTop = 1.04f;
     private const float AnkleHeight = 0.01f;
-    private const float ArmLift = 14f;
+    private const float ArmLift = 22f;
 
     public bool Active => active;
     public bool HasDriver { get; private set; }
@@ -37,7 +37,6 @@ public class EngineRepairStance : MonoBehaviour
 
     private Vector3 seatPosition;
     private Vector3 standPosition;
-    private Vector3 leanPivot;
     private Quaternion seatRotation;
     private Quaternion standRotation;
     private Vector3 bodyRight;
@@ -50,6 +49,7 @@ public class EngineRepairStance : MonoBehaviour
     private float phaseTimer;
     private float lean;
     private float idleTime;
+    private float workTime;
 
     /// <summary>Detaches the driver of the given car. Returns null when the car has no driver rig.</summary>
     public static EngineRepairStance Begin(VehicleController1912 vehicle)
@@ -130,7 +130,6 @@ public class EngineRepairStance : MonoBehaviour
         float ankleY = LowestAnkleY();
         float lift = stepY + AnkleHeight - ankleY;
         standPosition = new Vector3(StandPoint.x, seatPosition.y + lift, StandPoint.z);
-        leanPivot = new Vector3(StandPoint.x, stepY, StandPoint.z);
 
         HasDriver = true;
         active = true;
@@ -138,6 +137,7 @@ public class EngineRepairStance : MonoBehaviour
         phaseTimer = 0f;
         lean = 0f;
         idleTime = 0f;
+        workTime = 0f;
     }
 
     /// <summary>Puts the driver back on the seat and restores the rig.</summary>
@@ -195,16 +195,26 @@ public class EngineRepairStance : MonoBehaviour
         if (lean <= 0.01f)
             return;
 
-        // Tip the whole body over the fender around his feet, then keep the shoes flat.
-        driverRoot.RotateAround(leanPivot, bodyRight, lean);
-        CounterRotateFeet(lean);
+        // Only the upper body folds over the engine bay; his feet and hips stay where they are.
+        BendTorso(lean);
         LiftArms();
+    }
+
+    private void BendTorso(float degrees)
+    {
+        RotateBone(rig != null ? rig.spine : null, degrees * 0.58f);
+        RotateBone(rig != null ? rig.chest : null, degrees * 0.42f);
+        RotateBone(rig != null ? rig.neck : null, degrees * 0.12f);
     }
 
     private void LiftArms()
     {
-        RotateBone(rig != null ? rig.leftUpperArm : null, -ArmLift);
-        RotateBone(rig != null ? rig.rightUpperArm : null, -ArmLift);
+        workTime += Time.unscaledDeltaTime;
+        float wobble = Mathf.Sin(workTime * 2.6f) * 4f + Mathf.Sin(workTime * 5.1f) * 1.5f;
+        RotateBone(rig != null ? rig.leftUpperArm : null, -(ArmLift + wobble));
+        RotateBone(rig != null ? rig.rightUpperArm : null, -(ArmLift - wobble * 0.7f));
+        RotateBone(rig != null ? rig.leftForearm : null, -(9f + wobble * 0.5f));
+        RotateBone(rig != null ? rig.rightForearm : null, -(9f - wobble * 0.5f));
     }
 
     private void RotateBone(Transform bone, float degrees)
@@ -229,19 +239,6 @@ public class EngineRepairStance : MonoBehaviour
         if (idleClip == null || idleClip.length <= 0.01f)
             return;
         idleClip.SampleAnimation(animatorRoot, Mathf.Repeat(idleTime, idleClip.length));
-    }
-
-    private void CounterRotateFeet(float angle)
-    {
-        CounterRotate(rig != null ? rig.leftFoot : null, angle);
-        CounterRotate(rig != null ? rig.rightFoot : null, angle);
-    }
-
-    private void CounterRotate(Transform bone, float angle)
-    {
-        if (bone == null)
-            return;
-        bone.rotation = Quaternion.AngleAxis(-angle, bodyRight) * bone.rotation;
     }
 
     private float LowestAnkleY()
