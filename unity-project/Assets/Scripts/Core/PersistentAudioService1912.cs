@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -13,7 +14,9 @@ public class PersistentAudioService1912 : MonoBehaviour
     private AudioSource raceAmbienceSource;
     private AudioSource raceMusicSource;
     private AudioClip[] raceMusicClips;
-    private int raceMusicIndex = -1;
+    private int[] raceMusicOrder;
+    private int raceMusicCursor;
+    private int raceMusicLastIndex = -1;
     private AudioSource clickSource;
     private float contextRefreshTimer;
     private float engineAudioElapsed;
@@ -52,12 +55,9 @@ public class PersistentAudioService1912 : MonoBehaviour
         menuAmbienceSource = CreateSource("MenuAmbience", "Audio/ambience_birds_loop", true, 0f);
         raceAmbienceSource = CreateSource("RaceAmbience", "Audio/ambience_crowd_loop", true, 0f);
         raceMusicSource = CreateSource("RaceMusic", null, false, 0f);
-        raceMusicClips = new[]
-        {
-            Resources.Load<AudioClip>("Audio/race_music_1"),
-            Resources.Load<AudioClip>("Audio/race_music_2"),
-            Resources.Load<AudioClip>("Audio/race_music_3")
-        };
+        raceMusicClips = Resources.LoadAll<AudioClip>("Audio/RaceMusic");
+        if (raceMusicClips == null || raceMusicClips.Length == 0)
+            raceMusicClips = Resources.LoadAll<AudioClip>("Audio/Music");
         clickSource = CreateSource("UIClick", "Audio/gear_lever_clack", false, 0f);
         SceneManager.sceneLoaded += OnSceneLoaded;
         RefreshContext();
@@ -105,20 +105,11 @@ public class PersistentAudioService1912 : MonoBehaviour
         {
             if (raceMusicSource != null && !raceMusicSource.isPlaying)
             {
-                raceMusicIndex = (raceMusicIndex + 1) % Mathf.Max(1, raceMusicClips.Length);
-                if (raceMusicClips != null && raceMusicClips.Length > 0 && raceMusicClips[raceMusicIndex] != null)
+                AudioClip nextTrack = NextRaceClip();
+                if (nextTrack != null)
                 {
-                    raceMusicSource.clip = raceMusicClips[raceMusicIndex];
+                    raceMusicSource.clip = nextTrack;
                     raceMusicSource.loop = false;
-                    raceMusicSource.Play();
-                }
-            }
-            if (raceMusicSource != null && !raceMusicSource.isPlaying && raceMusicClips != null && raceMusicClips.Length > 0)
-            {
-                raceMusicIndex = (raceMusicIndex + 1) % raceMusicClips.Length;
-                if (raceMusicClips[raceMusicIndex] != null)
-                {
-                    raceMusicSource.clip = raceMusicClips[raceMusicIndex];
                     raceMusicSource.Play();
                 }
             }
@@ -134,6 +125,42 @@ public class PersistentAudioService1912 : MonoBehaviour
             RefreshDisabledVehicleAudio(engineAudioElapsed);
             engineAudioElapsed %= 0.2f;
         }
+    }
+
+    private AudioClip NextRaceClip()
+    {
+        if (raceMusicClips == null || raceMusicClips.Length == 0)
+            return null;
+        if (raceMusicOrder == null || raceMusicOrder.Length != raceMusicClips.Length)
+        {
+            raceMusicOrder = new int[raceMusicClips.Length];
+            raceMusicCursor = raceMusicOrder.Length;
+        }
+        if (raceMusicCursor >= raceMusicOrder.Length)
+        {
+            // Fresh shuffled bag so every race opens a different track and none repeats early.
+            List<int> bag = new List<int>(raceMusicOrder.Length);
+            for (int i = 0; i < raceMusicOrder.Length; i++)
+                bag.Add(i);
+            for (int i = bag.Count - 1; i > 0; i--)
+            {
+                int swap = UnityEngine.Random.Range(0, i + 1);
+                (bag[i], bag[swap]) = (bag[swap], bag[i]);
+            }
+            if (bag.Count > 1 && bag[0] == raceMusicLastIndex)
+                (bag[0], bag[1]) = (bag[1], bag[0]);
+            raceMusicOrder = bag.ToArray();
+            raceMusicCursor = 0;
+        }
+        for (int attempt = 0; attempt < raceMusicOrder.Length; attempt++)
+        {
+            int index = raceMusicOrder[raceMusicCursor++];
+            if (index < 0 || index >= raceMusicClips.Length || raceMusicClips[index] == null)
+                continue;
+            raceMusicLastIndex = index;
+            return raceMusicClips[index];
+        }
+        return null;
     }
 
     private SettingsData CurrentSettings => GameManager.Instance != null && GameManager.Instance.Settings != null

@@ -1,0 +1,165 @@
+{
+  "generator": "tools/generate_race_music.py",
+  "tracks": [
+    {
+      "file": "01_neon_grid.ogg",
+      "seconds": 61.6,
+      "kilobytes": 946.5,
+      "style": "electro",
+      "bpm": 128,
+      "seed": 1101
+    },
+    {
+      "file": "02_asphalt_heat.ogg",
+      "seconds": 62.6,
+      "kilobytes": 906.3,
+      "style": "electro",
+      "bpm": 126,
+      "seed": 1102
+    },
+    {
+      "file": "03_turbo_dawn.ogg",
+      "seconds": 56.5,
+      "kilobytes": 786.7,
+      "style": "hybrid",
+      "bpm": 140,
+      "seed": 1103
+    },
+    {
+      "file": "04_night_shift.ogg",
+      "seconds": 59.8,
+      "kilobytes": 900.8,
+      "style": "electro",
+      "bpm": 132,
+      "seed": 1104
+    },
+    {
+      "file": "05_redline.ogg",
+      "seconds": 46.3,
+      "kilobytes": 682.0,
+      "style": "dnb",
+      "bpm": 172,
+      "seed": 1105
+    },
+    {
+      "file": "06_slipstream.ogg",
+      "seconds": 45.7,
+      "kilobytes": 652.9,
+      "style": "dnb",
+      "bpm": 174,
+      "seed": 1106
+    },
+    {
+      "file": "07_pit_lane.ogg",
+      "seconds": 63.5,
+      "kilobytes": 1010.7,
+      "style": "electro",
+      "bpm": 124,
+      "seed": 1107
+    },
+    {
+      "file": "08_grand_prix.ogg",
+      "seconds": 57.3,
+      "kilobytes": 811.4,
+      "style": "hybrid",
+      "bpm": 138,
+      "seed": 1108
+    },
+    {
+      "file": "09_chrome_sky.ogg",
+      "seconds": 60.7,
+      "kilobytes": 905.5,
+      "style": "electro",
+      "bpm": 130,
+      "seed": 1109
+    },
+    {
+      "file": "10_nitro_pulse.ogg",
+      "seconds": 45.2,
+      "kilobytes": 658.0,
+      "style": "dnb",
+      "bpm": 176,
+      "seed": 1110
+    },
+    {
+      "file": "11_midnight_sprint.ogg",
+      "seconds": 62.1,
+      "kilobytes": 965.8,
+      "style": "electro",
+      "bpm": 127,
+      "seed": 1111
+    },
+    {
+      "file": "12_victory_lane.ogg",
+      "seconds": 55.7,
+      "kilobytes": 753.3,
+      "style": "hybrid",
+      "bpm": 142,
+      "seed": 1112
+    },
+    {
+      "file": "13_dust_and_steel.ogg",
+      "seconds": 58.1,
+      "kilobytes": 808.2,
+      "style": "hybrid",
+      "bpm": 136,
+      "seed": 1113
+    },
+    {
+      "file": "14_overdrive.ogg",
+      "seconds": 58.9,
+      "kilobytes": 853.6,
+      "style": "electro",
+      "bpm": 134,
+      "seed": 1114
+    },
+    {
+      "file": "15_thunder_valley.ogg",
+      "seconds": 54.9,
+      "kilobytes": 807.1,
+      "style": "hybrid",
+      "bpm": 144,
+      "seed": 1115
+    },
+    {
+      "file": "16_apex_hunter.ogg",
+      "seconds": 46.8,
+      "kilobytes": 683.0,
+      "style": "dnb",
+      "bpm": 170,
+      "seed": 1116
+    },
+    {
+      "file": "17_engine_heart.ogg",
+      "seconds": 61.1,
+      "kilobytes": 925.1,
+      "style": "electro",
+      "bpm": 129,
+      "seed": 1117
+    },
+    {
+      "file": "18_finish_line.ogg",
+      "seconds": 56.9,
+      "kilobytes": 788.3,
+      "style": "hybrid",
+      "bpm": 139,
+      "seed": 1118
+    },
+    {
+      "file": "19_full_throttle.ogg",
+      "seconds": 46.0,
+      "kilobytes": 681.9,
+      "style": "dnb",
+      "bpm": 173,
+      "seed": 1119
+    },
+    {
+      "file": "20_last_lap.ogg",
+      "seconds": 60.2,
+      "kilobytes": 943.5,
+      "style": "electro",
+      "bpm": 131,
+      "seed": 1120
+    }
+  ]
+}

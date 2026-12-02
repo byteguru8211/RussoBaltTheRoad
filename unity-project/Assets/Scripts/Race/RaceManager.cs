@@ -49,9 +49,6 @@ public class RaceManager : MonoBehaviour
     private const float FinishBrakeRamp = 1.6f;
     private const float FinishSettleTimeout = 8f;
     private bool finishPending;
-    private AudioSource raceMusicSource;
-    private AudioClip[] raceMusicClips;
-    private int raceMusicIndex;
     private bool finishResult;
     private float finishSettleTimer;
     private float finishStoppedTimer;
@@ -268,7 +265,6 @@ public class RaceManager : MonoBehaviour
         finishSettleTimer = 0f;
         finishStoppedTimer = 0f;
         SetupCamera();
-        SetupRaceMusic();
         if (!networkMode || NetworkManager.Singleton.IsClient)
             HUD = RaceHUD.Create(this);
         State = RaceState.Intro;
@@ -283,37 +279,6 @@ public class RaceManager : MonoBehaviour
         {
             StoryUI.Show(TrackData.storyTitle, TrackData.storyText, TrackData.previewResource, BeginCountdown);
         }
-    }
-
-    private void SetupRaceMusic()
-    {
-        raceMusicClips = Resources.LoadAll<AudioClip>("Audio/Music");
-        if (raceMusicClips == null || raceMusicClips.Length == 0)
-            return;
-        raceMusicSource = gameObject.AddComponent<AudioSource>();
-        raceMusicSource.loop = false;
-        raceMusicSource.playOnAwake = false;
-        raceMusicSource.spatialBlend = 0f;
-        raceMusicSource.volume = GameManager.Instance != null && GameManager.Instance.Settings != null
-            ? GameManager.Instance.Settings.musicVolume
-            : 0.45f;
-        StartCoroutine(PlayRaceMusic());
-    }
-
-    private IEnumerator PlayRaceMusic()
-    {
-        while (State != RaceState.Finished)
-        {
-            if (raceMusicSource != null && !raceMusicSource.isPlaying && raceMusicClips.Length > 0)
-            {
-                raceMusicSource.clip = raceMusicClips[raceMusicIndex];
-                raceMusicSource.Play();
-                raceMusicIndex = (raceMusicIndex + 1) % raceMusicClips.Length;
-            }
-            yield return new WaitForSeconds(0.5f);
-        }
-        if (raceMusicSource != null)
-            raceMusicSource.Stop();
     }
 
     private void SetupCamera()

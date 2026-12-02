@@ -1,0 +1,43 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 8708)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 7768)
+VBCSCompiler prewarm took 58.96 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.6/staging' branch; Version is '6000.6.10f1 (40e81493c67d) revision 4253716'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-byteguru" at "2026-12-02T20:53:13.8904614Z"
+OS: 'Windows 11  (10.0.26200) Core' Language: 'ru' Physical Memory: 16256 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-02T20:53:13Z
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 7700, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.2.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              8ce92559a6844e00b8c31aff29b7495e
+  Correlation Id:          16aebd99a7fc5527841da4b59b930d75
+  External correlation Id: 7965542784086981265
+  Machine Id:              yx9zFq7e6O4eVAhW4VcOhrVZEIU=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-byteguru" (connect: 0.00s, validation: 0.00s, handshake: 0.23s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-byteguru-notifications" at "2026-12-02T20:53:14.1203209Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 10171117608625-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.24s
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.6.10f1\Editor\Unity.exe
+-batchmode
+-quit
+-projectPath
+D:/programming/RussoBaltTheRoad/unity-project
+-logFile
+D:/programming/RussoBaltTheRoad/unity_compile2.log
+Successfully changed project path to: D:/programming/RussoBaltTheRoad/unity-project
+D:/programming/RussoBaltTheRoad/unity-project
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 1

@@ -1,0 +1,609 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 14872)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 19156)
+VBCSCompiler prewarm took 16.44 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.6/staging' branch; Version is '6000.6.10f1 (40e81493c67d) revision 4253716'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-byteguru" at "2026-12-02T22:23:33.9853802Z"
+OS: 'Windows 11  (10.0.26200) Core' Language: 'ru' Physical Memory: 16256 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-12-02T22:23:33Z
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.6.10f1\Editor\Unity.exe
+-batchmode
+-quit
+-projectPath
+D:/programming/RussoBaltTheRoad/unity-project
+-executeMethod
+VehicleReleaseFixup.Apply
+-logFile
+D:/programming/RussoBaltTheRoad/unity_fixup.log
+Successfully changed project path to: D:/programming/RussoBaltTheRoad/unity-project
+D:/programming/RussoBaltTheRoad/unity-project
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [18584]  Target information:
+
+Player connection [18584]  * "[IP] 192.168.56.1 [Port] 55504 [Flags] 2 [Guid] 3608885918 [EditorId] 3608885918 [Version] 1048832 [Id] WindowsEditor(7,DESKTOP-FNRE60U) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [18584]  * "[IP] 26.13.214.17 [Port] 55504 [Flags] 2 [Guid] 3608885918 [EditorId] 3608885918 [Version] 1048832 [Id] WindowsEditor(7,DESKTOP-FNRE60U) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [18584]  * "[IP] 100.127.145.96 [Port] 55504 [Flags] 2 [Guid] 3608885918 [EditorId] 3608885918 [Version] 1048832 [Id] WindowsEditor(7,DESKTOP-FNRE60U) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [18584]  * "[IP] 192.168.10.203 [Port] 55504 [Flags] 2 [Guid] 3608885918 [EditorId] 3608885918 [Version] 1048832 [Id] WindowsEditor(7,DESKTOP-FNRE60U) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [18584] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [18584] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 7700, path: "C:/Program Files/WindowsApps/UnityTechnologies.UnityHub_4.0.2.65535_x64__2vrhnee42bhxm/app/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.19.0+4cc3dda
+  Session Id:              a96266ec466149d8ba069da883a3a89b
+  Correlation Id:          16aebd99a7fc5527841da4b59b930d75
+  External correlation Id: 191236237443046939
+  Machine Id:              yx9zFq7e6O4eVAhW4VcOhrVZEIU=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-byteguru" (connect: 0.00s, validation: 0.00s, handshake: 0.14s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-byteguru-notifications" at "2026-12-02T22:23:34.1269267Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 10171117608625-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.15s
+[Package Manager] Connected to IPC stream "Upm-16220" after 0.4 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Initialising UDS system complete:
+  - System type: Client
+  - Resource namespace: 29520d67c11d15586f53d27942bbc11c
+  - Shared memory size: 1073741824
+  - Command buffer id: 1052576
+  - Command buffer size: 8192
+  - Hashmap size: 4194304
+  - Service connected: false
+Launching Unity Data Store - C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/Tools/Unity.DataStore.exe 
+Unity Data Store artifact dir = Library/DataStore, working dir = D:/programming/RussoBaltTheRoad/unity-projectUnity Data Store running and initialised
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.6.10f1 (40e81493c67d)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=262144, entitiesPerBlock=1024, blocksPerSlotPage=0, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path D:/programming/RussoBaltTheRoad/unity-project/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+d3d12: failed to query info queue interface (0x80004002).
+Direct3D:
+    Version:         Direct3D 12 [level 12.2]
+    Renderer:        NVIDIA GeForce RTX 2080 Super with Max-Q Design (ID=0x1ed3)
+    Vendor:          NVIDIA
+    VRAM:            8002 MB
+    App VRAM Budget: 7234 MB
+    Driver:          31.0.15.4633
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = 'C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56220
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.6.10f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002967 seconds.
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.913 seconds
+Domain Reload Profiling: 1681ms
+	BeginReloadAssembly (173ms)
+		CreateAndSetChildDomain (14ms)
+	RebuildCommonClasses (6ms)
+	RebuildNativeTypeToScriptingClass (24ms)
+	initialDomainReloadingComplete (96ms)
+	LoadAllAssembliesAndSetupDomain (467ms)
+		LoadAssemblies (154ms)
+		TypeCache.Refresh (321ms)
+			TypeCache.ScanAssembly (301ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (915ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (4ms)
+			BeforeProcessingInitializeOnLoad (170ms)
+			ProcessInitializeOnLoadAttributes (152ms)
+			ProcessInitializeOnLoadMethodAttributes (358ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 60 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.collab-proxy@2.14.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.collab-proxy@ac5a9def1e96)
+    com.unity.ide.rider@3.1.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.ide.rider@570989d4a882)
+    com.unity.ide.visualstudio@2.0.28 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.ide.visualstudio@b5edea5f33f4)
+    com.unity.inputsystem@1.20.1 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.inputsystem@2436e68c60c4)
+    com.unity.netcode.gameobjects@2.14.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.netcode.gameobjects@297aac4ac093)
+    com.unity.nuget.mono-cecil@1.11.6 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.searcher@4.9.5 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.searcher@a463122f2c00)
+    com.unity.profiling.core@1.0.3 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.profiling.core@8a49f7027d06)
+  Built-in packages:
+    com.unity.render-pipelines.universal@17.6.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.render-pipelines.universal@bb605c4bc710)
+    com.unity.transport@6.6.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.transport@0b38fd057a73)
+    com.unity.ugui@2.6.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.ugui@e13c0366db78)
+    com.unity.modules.accessibility@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.physicscore2d@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.physicscore2d)
+    com.unity.modules.screencapture@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tetgen@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.tetgen)
+    com.unity.modules.tilemap@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.timelinefoundation@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.timelinefoundation)
+    com.unity.modules.ui@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.wind@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.xr)
+    com.unity.modules.subsystems@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.collections@6.6.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.collections@c70d71c1212e)
+    com.unity.burst@2.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.burst@626e66ab421b)
+    com.unity.mathematics@1.4.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.mathematics@8306a64d0cd6)
+    com.unity.render-pipelines.core@17.6.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.render-pipelines.core@edeb2f5104db)
+    com.unity.shadergraph@17.6.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.shadergraph@807b608040c3)
+    com.unity.render-pipelines.universal-config@17.6.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.render-pipelines.universal-config@561422b74439)
+    com.unity.test-framework@1.8.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.test-framework@01a8b42f9cf6)
+    com.unity.test-framework.performance@6.6.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.test-framework.performance@816c370aad5b)
+    com.unity.graph-authoring@1.0.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.graph-authoring@cfd2588851ee)
+    com.unity.ext.nunit@2.1.0 (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.unity.ext.nunit@0198eae3b53e)
+  Git packages:
+    com.anklebreaker.unity-mcp@https://github.com/AnkleBreaker-Studio/unity-mcp-plugin.git#main (location: D:\programming\RussoBaltTheRoad\unity-project\Library\PackageCache\com.anklebreaker.unity-mcp@44f072f8f270)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.03 seconds
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+Starting: C:\Program Files\Unity\Hub\Editor\6000.6.10f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: D:/programming/RussoBaltTheRoad/unity-project
+warn: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Assembly system.runtime.interopservices.windowsruntime has duplicate hint path. Ignoring "C:\Program Files\Unity\Hub\Editor\6000.6.10f1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\Facades\System.Runtime.InteropServices.WindowsRuntime.dll" in favor of "C:\Program Files\Unity\Hub\Editor\6000.6.10f1\Editor\Data\NetStandard\Extensions\2.0.0\System.Runtime.InteropServices.WindowsRuntime.dll"
+warn: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Assembly system.componentmodel.composition has duplicate hint path. Ignoring "C:\Program Files\Unity\Hub\Editor\6000.6.10f1\Editor\Data\UnityReferenceAssemblies\unity-4.8-api\System.ComponentModel.Composition.dll" in favor of "C:\Program Files\Unity\Hub\Editor\6000.6.10f1\Editor\Data\NetStandard\compat\2.1.0\shims\netfx\System.ComponentModel.Composition.dll"
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 3s687ms
+[708/906    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[898/906    1s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+[899/906    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[900/906    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 146 defines and 363 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Netcode.Editor.CodeGen.INetworkMessageILPP, Unity.Netcode.Editor.CodeGen.INetworkSerializableILPP, Unity.Netcode.Editor.CodeGen.NetworkBehaviourILPP, Unity.Netcode.Editor.CodeGen.RuntimeAccessModifiersILPP, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running Unity.Netcode.Editor.CodeGen.INetworkMessageILPP
+
+running Unity.Netcode.Editor.CodeGen.INetworkSerializableILPP
+
+running Unity.Netcode.Editor.CodeGen.NetworkBehaviourILPP
+
+running Unity.Netcode.Editor.CodeGen.RuntimeAccessModifiersILPP
+[901/906    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[902/906    1s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 148 defines and 343 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Netcode.Editor.CodeGen.INetworkMessageILPP, Unity.Netcode.Editor.CodeGen.INetworkSerializableILPP, Unity.Netcode.Editor.CodeGen.NetworkBehaviourILPP, Unity.Netcode.Editor.CodeGen.RuntimeAccessModifiersILPP, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running Unity.Netcode.Editor.CodeGen.INetworkMessageILPP
+
+running Unity.Netcode.Editor.CodeGen.INetworkSerializableILPP
+
+running Unity.Netcode.Editor.CodeGen.NetworkBehaviourILPP
+
+running Unity.Netcode.Editor.CodeGen.RuntimeAccessModifiersILPP
+[903/906    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+[904/906    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[905/906    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+*** Tundra build success (3.65 seconds), 9 items updated, 906 evaluated
+Total cache size 75007788
+Total cache size after purge 75007788, took 00:00:00.1415931
+AssetDatabase: script compilation time: 4.846693s
+Begin MonoManager ReloadAssembly
+'Packages/com.unity.render-pipelines.core/Editor/Deprecated.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.render-pipelines.core/Editor/Deprecated.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+Native extension for WindowsStandalone target not found
+Native extension for WebGL target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  1.319 seconds
+Domain Reload Profiling: 2667ms
+	BeginReloadAssembly (357ms)
+		DisableScriptedObjects (43ms)
+		CreateAndSetChildDomain (63ms)
+	RebuildCommonClasses (14ms)
+	RebuildNativeTypeToScriptingClass (27ms)
+	initialDomainReloadingComplete (92ms)
+	LoadAllAssembliesAndSetupDomain (858ms)
+		LoadAssemblies (477ms)
+		TypeCache.Refresh (219ms)
+			TypeCache.ScanAssembly (201ms)
+		AnalyzeDomain (95ms)
+			BuildScriptInfoCaches (88ms)
+			ResolveRequiredComponents (4ms)
+	FinalizeReload (1320ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			BeforeProcessingInitializeOnLoad (160ms)
+			ProcessInitializeOnLoadAttributes (405ms)
+			ProcessInitializeOnLoadMethodAttributes (140ms)
+			AfterProcessingInitializeOnLoad (12ms)
+		AwakeInstancesAfterBackupRestoration (34ms)
+Starting new worker id: 0 with log in D:/programming/RussoBaltTheRoad/unity-project/Logs/AssetImportWorkerHW0.log
+Importing 'GUID: d2fa8c9c6f43fde489f564c0ea14436e - Path: Assets/Resources/Vehicles/network_russo_balt.prefab' with importer (PrefabImporter)
+Imported 'GUID: d2fa8c9c6f43fde489f564c0ea14436e' -> (Import Result ID: '091bd3e92d268edb941b0e803f8b79bd') in 0.114 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7619d4c30b517af8deb1fddaa4a24ab2 DependenciesID=63ea8b5510f5897ec8e6e04cac46e17d StaticDependenciesID=2793c9ebdbc44d07c5f195516ca7d71f 
+Importing 'GUID: f7cef1a57479d544692eaf90d5e0488c - Path: Assets/Resources/Characters/Driver_1912.prefab' with importer (PrefabImporter)
+Imported 'GUID: f7cef1a57479d544692eaf90d5e0488c' -> (Import Result ID: '5c1777214ee89770910d3495aa0d195e') in 0.013 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9eae60896a63604baccd1aa1518ec036 DependenciesID=3c091d7e145e5d336e1a09cac2ae9d78 StaticDependenciesID=f0b5a08b323a8adce21deff7b49c468c 
+Importing 'GUID: 64f89588f3d81d745a590ae653ce96b8 - Path: Assets/Resources/Vehicles/mercedes_37_90_1912.prefab' with importer (PrefabImporter)
+Imported 'GUID: 64f89588f3d81d745a590ae653ce96b8' -> (Import Result ID: '510c3df9067d76738f2dba904765a0f9') in 0.029 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a96066e1e7b3256c980001ac87b09f4c DependenciesID=09ae648ab052cf4201ad3414490efd67 StaticDependenciesID=b512baf1d4342b8e9a6ac24d03e0d4b6 
+Importing 'GUID: 06b5189613194064ea295ed97ca8d122 - Path: Assets/Resources/Vehicles/ford_model_t_1912.prefab' with importer (PrefabImporter)
+Imported 'GUID: 06b5189613194064ea295ed97ca8d122' -> (Import Result ID: '62ad8d42b05c486d679718ba72e5faee') in 0.030 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=96145094ffa67ae303f1f2fbefbfea5f DependenciesID=c39062f46dea80d48ab5023e63204a1c StaticDependenciesID=60107bccd187590f655d655198618aa1 
+Importing 'GUID: 9669cdabc16e46442af6f4dd5300cb73 - Path: Assets/Resources/Vehicles/fiat_s76_1910.prefab' with importer (PrefabImporter)
+Imported 'GUID: 9669cdabc16e46442af6f4dd5300cb73' -> (Import Result ID: '3ddd5908a8b1c4cbb4935d5b0eee2f89') in 0.030 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=1bdc6eab101da376d7488dbd79b31b43 DependenciesID=51e59a7816c71c02662eab04c00372bc StaticDependenciesID=16e43f7bc80bb8576a6f89b5fd133472 
+Importing 'GUID: c911c56a3b00ed64aa3b18667ef36285 - Path: Assets/Resources/Vehicles/russo_balt_c24_55.prefab' with importer (PrefabImporter)
+Imported 'GUID: c911c56a3b00ed64aa3b18667ef36285' -> (Import Result ID: 'a39fca9be5401447adf03e9299fc2169') in 0.028 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6a39944716e06e48471c86ec10c7f9c5 DependenciesID=e4ff120fa8438532d88867d4a5b79a74 StaticDependenciesID=5f40de0f983a35a4168d6cdab96b0188 
+Importing 'GUID: 0f876ef157f2953428124058d6aa2382 - Path: Assets/Resources/Vehicles/benz_1912_racer_concept.prefab' with importer (PrefabImporter)
+Imported 'GUID: 0f876ef157f2953428124058d6aa2382' -> (Import Result ID: '4f756e5564c9db5b9f912c333f2ca5f6') in 0.049 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=176a311597c84da280ba2e317510f9cc DependenciesID=db8f5134e297df61d1eeb9a14d9a367e StaticDependenciesID=8f7839ba5d42c93e8f9bd9c03fa8c545 
+
+Asset Pipeline Refresh (id=271ce3c8fe6fb034ba7d418742a79086): Total: 8.949 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=7 (actual=7, local cache=0, cache server=0)
+		Asset DB Process Time: managed=6 ms, native=2159 ms
+		Asset DB Callback time: managed=396 ms, native=35 ms
+		Scripting: domain reloads=1, domain reload time=1428 ms, compile time=4849 ms, other=72 ms
+		Project Asset Count: scripts=1250, non-scripts=2782
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 32.184ms
+	ApplyChangesToAssetFolders: 0.775ms
+	Scan: 97.150ms
+	Collect global state as custom dependencies: 22.826ms
+	OnSourceAssetsModified: 0.685ms
+	CategorizeScriptCompilationAssets: 35.686ms
+	ProcessAssetsWithTransientArtifactChanges: 79.800ms
+	CategorizeAssets: 70.844ms
+	CompileScripts: 4849.338ms
+	ImportOutOfDateAssets: 1665.290ms (1327.418ms without children)
+		ImportManagerImport: 321.758ms (24.417ms without children)
+			UpdateCategorizedAssets: 0.107ms
+		UnloadImportedAssets: 3.111ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.801ms
+		ImportSchedulerStart: 12.153ms
+	PostProcessAllAssets: 398.186ms
+		VCAutoAddAssetPostprocess 0.946ms
+		XRBuildSystem.XRAssetImported 0.354ms
+		MonoPostProcessAllAssets: 396.120ms
+			AssetPostprocessor.OnPostprocessAllAssets 191.122ms
+			NetworkPrefabProcessor.OnPostprocessAllAssets 109.951ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 20.091ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 16.446ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 9.615ms
+			SyncVS.PostprocessSyncProject 5.716ms
+			UnityMcpWelcomeCacheChanges.OnPostprocessAllAssets 3.167ms
+			AssetChangedListener.OnPostprocessAllAssets 2.897ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 2.894ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 2.736ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 2.652ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 2.139ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 1.440ms
+			MaterialPostprocessor.OnPostprocessAllAssets 1.061ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.922ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.699ms
+			ShaderReflectionAssetPostProcessor.OnPostprocessAllAssets 0.674ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.617ms
+			UVCSAssetPostprocessor.OnPostprocessAllAssets 0.561ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.543ms
+			PostProcessor.OnPostprocessAllAssets 0.465ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.458ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.439ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.431ms
+			AssetEvents.OnPostprocessAllAssets 0.343ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.334ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.297ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.266ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.239ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.239ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.210ms
+			ThemePostprocessor.OnPostprocessAllAssets 0.201ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.163ms
+			AssetReloadNotifier.OnPostprocessAllAssets 0.158ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.111ms
+	PostAssetChangesProfiler: 3.562ms
+	UnloadStreamsBegin: 2.335ms
+	PersistCurrentRevisions: 0.387ms
+	GenerateScriptTypeHashes: 2.468ms
+	GenerateScriptTypeSerializationHashes: 4.209ms
+	Untracked: 1658.623ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.02 seconds
+Scanning for USB devices : 4.669ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-RussoBalt The Road
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: o (111) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: z (122) to any virtual key
+GetVirtualKey: Could not map char: y (121) to any virtual key
+GetVirtualKey: Could not map char: [ (91) to any virtual key
+GetVirtualKey: Could not map char: ] (93) to any virtual key
+GetVirtualKey: Could not map char: x (120) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: v (118) to any virtual key
+GetVirtualKey: Could not map char: V (86) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: i (105) to any virtual key
+GetVirtualKey: Could not map char: l (108) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: k (107) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: P (80) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: g (103) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: u (117) to any virtual key
+Unloading 91 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 8896 unused Assets / (30.0 MB). Loaded Objects now: 7434.
+Memory consumption went from 436.2 MB to 406.2 MB.
+Total: 20.150800 ms (FindLiveObjects: 1.370000 ms CreateObjectMapping: 0.964900 ms MarkObjects: 9.767900 ms  DeleteObjects: 7.643900 ms)
+
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: o (111) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: s (115) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: b (98) to any virtual key
+GetVirtualKey: Could not map char: z (122) to any virtual key
+GetVirtualKey: Could not map char: y (121) to any virtual key
+GetVirtualKey: Could not map char: [ (91) to any virtual key
+GetVirtualKey: Could not map char: ] (93) to any virtual key
+GetVirtualKey: Could not map char: x (120) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: v (118) to any virtual key
+GetVirtualKey: Could not map char: V (86) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: d (100) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: i (105) to any virtual key
+GetVirtualKey: Could not map char: l (108) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: k (107) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: p (112) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: r (114) to any virtual key
+GetVirtualKey: Could not map char: P (80) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: n (110) to any virtual key
+GetVirtualKey: Could not map char: g (103) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: f (102) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: a (97) to any virtual key
+GetVirtualKey: Could not map char: c (99) to any virtual key
+GetVirtualKey: Could not map char: u (117) to any virtual key
+Loaded scene 'Library/Unused/6ccd2e4bf42b11645beccc632d97b4d9'
+	Deserialize:            0.576 ms
+	Integration:            7.911 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.053 ms
+	Total Operation Time:   8.542 ms
+Importing 'GUID: f7cef1a57479d544692eaf90d5e0488c - Path: Assets/Resources/Characters/Driver_1912.prefab' with importer (PrefabImporter)
+Imported 'GUID: f7cef1a57479d544692eaf90d5e0488c' -> (Import Result ID: 'fc9c3ac36da905c16209ae9d33427f47') in 0.006 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b46b9f8178436ee83de055d1e84fe262 DependenciesID=acecedd62c20e6a46e3a44b7eb63c8c9 StaticDependenciesID=2431d8cbcc1f129e33260892a4ff9240 
+Importing 'GUID: 64f89588f3d81d745a590ae653ce96b8 - Path: Assets/Resources/Vehicles/mercedes_37_90_1912.prefab' with importer (PrefabImporter)
+Imported 'GUID: 64f89588f3d81d745a590ae653ce96b8' -> (Import Result ID: '343986c18c85128619ba7db1b3f18fef') in 0.020 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ccb64f6b506ce66c86245359ea974ad2 DependenciesID=825281ae680f836e392681042b445eb4 StaticDependenciesID=b512baf1d4342b8e9a6ac24d03e0d4b6 
+Importing 'GUID: 06b5189613194064ea295ed97ca8d122 - Path: Assets/Resources/Vehicles/ford_model_t_1912.prefab' with importer (PrefabImporter)
+Imported 'GUID: 06b5189613194064ea295ed97ca8d122' -> (Import Result ID: '56992e4d91a3d8d08b984ab6c9b9136f') in 0.022 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f96cbb29d7b7e7c9749fbacc574cf4be DependenciesID=6c1c725430a3aeae0f7370da9bbb2f3e StaticDependenciesID=60107bccd187590f655d655198618aa1 
+Importing 'GUID: 9669cdabc16e46442af6f4dd5300cb73 - Path: Assets/Resources/Vehicles/fiat_s76_1910.prefab' with importer (PrefabImporter)
+Imported 'GUID: 9669cdabc16e46442af6f4dd5300cb73' -> (Import Result ID: '23ade3892d44105efbbe858c79b41b91') in 0.019 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=1787fcfa34b774b978ef7c98bec48069 DependenciesID=20bcfaf0926a8e3cb44556d3d0982da2 StaticDependenciesID=16e43f7bc80bb8576a6f89b5fd133472 
+Importing 'GUID: c911c56a3b00ed64aa3b18667ef36285 - Path: Assets/Resources/Vehicles/russo_balt_c24_55.prefab' with importer (PrefabImporter)
+Imported 'GUID: c911c56a3b00ed64aa3b18667ef36285' -> (Import Result ID: '3ba085f79e42dbcf28168a1eff50192f') in 0.024 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6ce6b40ef9685d5c97fb1f416cecdbd9 DependenciesID=1cacb6fa64d0fd6f6a01bf7c4c6dd034 StaticDependenciesID=5f40de0f983a35a4168d6cdab96b0188 
+Importing 'GUID: 0f876ef157f2953428124058d6aa2382 - Path: Assets/Resources/Vehicles/benz_1912_racer_concept.prefab' with importer (PrefabImporter)
+Imported 'GUID: 0f876ef157f2953428124058d6aa2382' -> (Import Result ID: '9af8d3f495635837f22260e830acb5c0') in 0.031 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5d20426e84d94ed562f6392cd1cccf44 DependenciesID=11f34beb8e7cc500f5eec9acd2a7072e StaticDependenciesID=8f7839ba5d42c93e8f9bd9c03fa8c545 
+Asset Pipeline Refresh (id=9a252377607e6f94b847be5f038e2a05): Total: 0.295 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/2facdd91c36ae734b9bb2dc22401d6b4'
+	Deserialize:            11.327 ms
+	Integration:            5.068 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.061 ms
+	Total Operation Time:   16.457 ms
+Importing 'GUID: c911c56a3b00ed64aa3b18667ef36285 - Path: Assets/Resources/Vehicles/russo_balt_c24_55.prefab' with importer (PrefabImporter)
+Imported 'GUID: c911c56a3b00ed64aa3b18667ef36285' -> (Import Result ID: 'f05c95cd04e3a9a950a59da33b45d329') in 0.023 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=50fbf47a7172ce6b87e632af54d52cd9 DependenciesID=1ea5fc77000243c70207fbc67db4c332 StaticDependenciesID=c94b3a97f1d4a1bf31835b674c673597 
+Asset Pipeline Refresh (id=f69e8b510c653394694a5d705d6b0932): Total: 0.079 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/bb0673db4a4e7ad4ba9d8013bc781293'
+	Deserialize:            8.854 ms
+	Integration:            2.170 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       12.830 ms
+	Total Operation Time:   23.857 ms
+Importing 'GUID: 0f876ef157f2953428124058d6aa2382 - Path: Assets/Resources/Vehicles/benz_1912_racer_concept.prefab' with importer (PrefabImporter)
+Imported 'GUID: 0f876ef157f2953428124058d6aa2382' -> (Import Result ID: '9aca633dda24c58d2c87ef6b5841eb4c') in 0.017 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5dc3ec5b9c68ce66d4c2405cfb9a6442 DependenciesID=e3cd0c6f77999474e7c8e55d37da42ff StaticDependenciesID=ac9e4ce72b24a39ebf482e696a3d53dc 
+Asset Pipeline Refresh (id=1c768398b0922934ca1d4e91ef3d1ac0): Total: 0.065 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/8550575aebd9d05449fb17db75bff3d2'
+	Deserialize:            5.356 ms
+	Integration:            1.441 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.021 ms
+	Total Operation Time:   6.820 ms
+Importing 'GUID: 06b5189613194064ea295ed97ca8d122 - Path: Assets/Resources/Vehicles/ford_model_t_1912.prefab' with importer (PrefabImporter)
+Imported 'GUID: 06b5189613194064ea295ed97ca8d122' -> (Import Result ID: '8504d8cd84b78e64f9ece53235e007d3') in 0.013 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=4d99ec06e1a4ff5dbc45659ec57991b2 DependenciesID=fd7412e6df691e76744ff910a14de406 StaticDependenciesID=8a940ac5c0efb836481b37c252bef83f 
+Asset Pipeline Refresh (id=a8a36dc562975594790ddcb9b1e4dbbb): Total: 0.058 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/5ea3db10d3d9645479c9747348c5830d'
+	Deserialize:            4.641 ms
+	Integration:            1.501 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       0.100 ms
+	Total Operation Time:   6.244 ms
+Importing 'GUID: 9669cdabc16e46442af6f4dd5300cb73 - Path: Assets/Resources/Vehicles/fiat_s76_1910.prefab' with importer (PrefabImporter)
+Imported 'GUID: 9669cdabc16e46442af6f4dd5300cb73' -> (Import Result ID: '2dc0d4d399ac216b85daaac6b9a740eb') in 0.012 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b174c546e8b22f0c863815076f4b8f6e DependenciesID=e00afff624db07a8e4eaa120e6807e0c StaticDependenciesID=748bbc393624472cafdf8441491e1b52 
+Asset Pipeline Refresh (id=536b7d4e0fa0af64eaf02ebaaa8c052d): Total: 0.059 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/60c4cfda90cfefe48b73f96ebe800b64'
+	Deserialize:            5.202 ms
+	Integration:            1.376 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.023 ms
+	Total Operation Time:   6.602 ms
+Importing 'GUID: 64f89588f3d81d745a590ae653ce96b8 - Path: Assets/Resources/Vehicles/mercedes_37_90_1912.prefab' with importer (PrefabImporter)
+Imported 'GUID: 64f89588f3d81d745a590ae653ce96b8' -> (Import Result ID: '6c3311249b94bf779c9396b16bd1e2f6') in 0.014 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6ee21613a04f0a6bd1af4c4913b4525a DependenciesID=8729325db56750766f545a3da58c84bf StaticDependenciesID=ca7909cdf5eca9319a6af0a82575a9fd 
+Asset Pipeline Refresh (id=04baeeeef53ca484baf85e180ad3a7e9): Total: 0.059 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/eb61c265d73379646a3a84b140430d2f'
+	Deserialize:            10.880 ms
+	Integration:            1.656 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.017 ms
+	Total Operation Time:   12.555 ms
+Importing 'GUID: d2fa8c9c6f43fde489f564c0ea14436e - Path: Assets/Resources/Vehicles/network_russo_balt.prefab' with importer (PrefabImporter)
+Imported 'GUID: d2fa8c9c6f43fde489f564c0ea14436e' -> (Import Result ID: '3425f96b0af23bebc009bdb29481dd63') in 0.021 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bb0fadb9c98a0a61324be576478eb86a DependenciesID=939e10cecb0b3d027fc002e3b5e7efb3 StaticDependenciesID=fc12bba8080cad2000a7e64ccd476bb9 
+Asset Pipeline Refresh (id=735576afec97e2446987e17a6991b50d): Total: 0.071 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=10c05c4bc730ef5469d60ef9278f7fd9): Total: 0.008 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Vehicle release fixes applied
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+VehicleReleaseFixup:Apply () (at Assets/Scripts/Editor/VehicleReleaseFixup.cs:81)
+
+(Filename: Assets/Scripts/Editor/VehicleReleaseFixup.cs Line: 81)
+
+Worker ready: AssetImportWorkerHW0 0
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-byteguru-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-byteguru channel disconnected successfully.
+Lingering sessions upon destruction of worker manager
+Unity Data Store service was successfully shut down
+UDS shutting down local client system
+Shut down UDS service system complete
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+abort_threads: Failed aborting id: 0000000000004BAC, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 0000000000003DB8, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 0000000000004BAC, mono_thread_manage will ignore it
+
+abort_threads: Failed aborting id: 0000000000003DB8, mono_thread_manage will ignore it
+
+debugger-agent: Unable to listen on 4432
+Exiting batchmode successfully now!
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0
