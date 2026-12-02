@@ -813,10 +813,17 @@ public class TrackBuilder : MonoBehaviour
     {
         int side = index % 2 == 0 ? -1 : 1;
         float offset = halfWidth + 2.4f;
+        // The retaining-wall cut lowers the ground beside the shoulder, so the sign has to follow the terrain there.
+        float signGround = 0f;
+        if (terrain != null)
+        {
+            Vector3 signWorld = checkpoint.position + checkpoint.right * (side * offset);
+            signGround = Mathf.Clamp(terrain.SampleHeight(signWorld) - checkpoint.position.y, -5f, 0.35f);
+        }
         GameObject post = GameObject.CreatePrimitive(PrimitiveType.Cube);
         post.name = "CheckpointSignPost";
         post.transform.SetParent(checkpoint, false);
-        post.transform.localPosition = new Vector3(side * offset, 1.2f, 0f);
+        post.transform.localPosition = new Vector3(side * offset, signGround + 1.2f, 0f);
         post.transform.localScale = new Vector3(0.14f, 2.4f, 0.14f);
         post.GetComponent<MeshRenderer>().sharedMaterial = woodMaterial;
         DestroyImmediateSafe(post.GetComponent<Collider>());
@@ -825,7 +832,7 @@ public class TrackBuilder : MonoBehaviour
         GameObject board = GameObject.CreatePrimitive(PrimitiveType.Cube);
         board.name = "CheckpointSignBoard";
         board.transform.SetParent(checkpoint, false);
-        board.transform.localPosition = new Vector3(side * offset, 2.18f, 0f);
+        board.transform.localPosition = new Vector3(side * offset, signGround + 2.18f, 0f);
         board.transform.localScale = new Vector3(0.92f, 0.5f, 0.08f);
         board.GetComponent<MeshRenderer>().sharedMaterial = bannerMaterial;
         DestroyImmediateSafe(board.GetComponent<Collider>());

@@ -50,9 +50,11 @@ public static class LivonianLandmarks
 
         if (terrace)
         {
-            float top = SamplePadTop(route, position, padSize);
+            SamplePadBounds(route, position, padSize, out float top, out float bottom);
             instance.transform.position = new Vector3(position.x, top, position.z);
-            CreatePad(parent, new Vector3(position.x, top - 3.05f, position.z), new Vector3(padSize.x, 6f, padSize.y), TerraceMaterial(), true);
+            // The terrace must reach the terrain everywhere under the footprint, otherwise it hangs in the air.
+            float padHeight = Mathf.Max(6f, top - bottom + 12f);
+            CreatePad(parent, new Vector3(position.x, top - padHeight * 0.5f, position.z), new Vector3(padSize.x, padHeight, padSize.y), TerraceMaterial(), true);
             AddMeshColliders(instance);
         }
         return instance;
@@ -82,19 +84,28 @@ public static class LivonianLandmarks
         return terraceMaterial;
     }
 
-    private static float SamplePadTop(TrackBuilder route, Vector3 center, Vector2 size)
+    private static void SamplePadBounds(TrackBuilder route, Vector3 center, Vector2 size, out float top, out float bottom)
     {
-        float top = center.y;
-        for (int x = -2; x <= 2; x++)
+        top = center.y;
+        bottom = center.y;
+        bool initialized = false;
+        for (int x = -3; x <= 3; x++)
         {
-            for (int z = -2; z <= 2; z++)
+            for (int z = -3; z <= 3; z++)
             {
-                Vector3 sample = center + new Vector3(size.x * 0.5f * x / 2f, 0f, size.y * 0.5f * z / 2f);
-                if (route.TrySampleTerrainHeight(sample, out float height, out _))
-                    top = Mathf.Max(top, height);
+                Vector3 sample = center + new Vector3(size.x * 0.5f * x / 3f, 0f, size.y * 0.5f * z / 3f);
+                if (!route.TrySampleTerrainHeight(sample, out float height, out _)) continue;
+                if (!initialized)
+                {
+                    top = height;
+                    bottom = height;
+                    initialized = true;
+                }
+                top = Mathf.Max(top, height);
+                bottom = Mathf.Min(bottom, height);
             }
         }
-        return top + 0.08f;
+        top += 0.08f;
     }
 
     private static void CreatePad(Transform parent, Vector3 position, Vector3 size, Material material, bool collider)

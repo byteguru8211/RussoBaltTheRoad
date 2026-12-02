@@ -746,6 +746,13 @@ public static class TrackSceneryBuilder
         if (float.IsNaN(lift) || float.IsInfinity(lift)) return;
         // Translation only: trees remain vertical and imported/yaw rotations are preserved.
         instance.transform.position += Vector3.up * lift;
+
+        // Safety net: if the model still hangs above the terrain (support detection missed its base), drop it down.
+        Bounds worldBounds = GetBounds(instance);
+        Vector3 probe = new Vector3(worldBounds.center.x, worldBounds.min.y, worldBounds.center.z);
+        if (!terrain.TrySampleHeight(probe, out float probeGround, out _)) return;
+        float gap = worldBounds.min.y - (probeGround + embed);
+        if (gap > 0.25f) instance.transform.position += Vector3.down * gap;
     }
 
     private static int SupportPriority(string rendererName)
