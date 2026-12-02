@@ -109,22 +109,22 @@ public class SettingsUI : MonoBehaviour
             ("pause", "Пауза"), ("gear1", "Передача 1"), ("gear2", "Передача 2"), ("gear3", "Передача 3"), ("gear4", "Передача 4")
         };
 
-        float y = -70f;
+        float y = -78f;
         foreach ((string id, string label) in actions)
         {
-            UIUtils.Text(keyBindingsPanel.transform, "Label_" + id, label, 20, UITheme.Cream, TextAnchor.MiddleLeft,
-                new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, y - 24), new Vector2(360, y + 4));
+            UIUtils.Text(keyBindingsPanel.transform, "Label_" + id, label, 18, UITheme.Cream, TextAnchor.MiddleLeft,
+                new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, y - 28), new Vector2(360, y));
             Key current = settings.GetKey(id, Key.None);
-            Button button = UIUtils.Button(keyBindingsPanel.transform, "Key_" + id, current == Key.None ? "—" : current.ToString(),
-                new Vector2(0, 1), new Vector2(0, 1), new Vector2(380, y - 26), new Vector2(700, y + 6), () =>
+            Button button = UIUtils.Button(keyBindingsPanel.transform, "Key_" + id, KeyNames.Display(current),
+                new Vector2(0, 1), new Vector2(0, 1), new Vector2(380, y - 30), new Vector2(700, y + 4), () =>
                 {
                     rebindAction = id;
                     rebindButton = rebindButtons[id];
                     Text labelComponent = rebindButton.GetComponentInChildren<Text>();
                     if (labelComponent != null) labelComponent.text = "Нажмите...";
-                }, 18);
+                }, 16);
             rebindButtons[id] = button;
-            y -= 34f;
+            y -= 42f;
         }
 
         UIUtils.Button(keyBindingsPanel.transform, "CloseKeys", "Закрыть", new Vector2(0.35f, 0.02f), new Vector2(0.65f, 0.1f),
@@ -153,7 +153,7 @@ public class SettingsUI : MonoBehaviour
             if (target != null)
             {
                 Text labelComponent = target.GetComponentInChildren<Text>();
-                if (labelComponent != null) labelComponent.text = key.ToString();
+                if (labelComponent != null) labelComponent.text = KeyNames.Display(key);
             }
             rebindAction = null;
             rebindButton = null;

@@ -65,6 +65,43 @@ public static class AIDifficultyInfo
     };
 }
 
+public static class KeyNames
+{
+    public static string Display(Key key)
+    {
+        switch (key)
+        {
+            case Key.None: return "—";
+            case Key.Space: return "ПРОБЕЛ";
+            case Key.Enter: case Key.NumpadEnter: return "ENTER";
+            case Key.Tab: return "TAB";
+            case Key.Escape: return "ESC";
+            case Key.Backspace: return "BACKSPACE";
+            case Key.LeftShift: case Key.RightShift: return "SHIFT";
+            case Key.LeftCtrl: case Key.RightCtrl: return "CTRL";
+            case Key.LeftAlt: case Key.RightAlt: return "ALT";
+            case Key.LeftMeta: case Key.RightMeta: return "WIN";
+            case Key.UpArrow: return "↑";
+            case Key.DownArrow: return "↓";
+            case Key.LeftArrow: return "←";
+            case Key.RightArrow: return "→";
+            case Key.Digit0: return "0";
+            case Key.Digit1: return "1";
+            case Key.Digit2: return "2";
+            case Key.Digit3: return "3";
+            case Key.Digit4: return "4";
+            case Key.Digit5: return "5";
+            case Key.Digit6: return "6";
+            case Key.Digit7: return "7";
+            case Key.Digit8: return "8";
+            case Key.Digit9: return "9";
+        }
+        string name = key.ToString();
+        if (name.StartsWith("Numpad", StringComparison.Ordinal)) name = name.Substring(6);
+        return name.ToUpperInvariant();
+    }
+}
+
 [Serializable]
 public class SettingsData
 {

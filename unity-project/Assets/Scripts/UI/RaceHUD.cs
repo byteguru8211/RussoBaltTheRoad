@@ -78,7 +78,7 @@ public class RaceHUD : MonoBehaviour
         BuildInstruments();
 
         repairButton = UIUtils.Button(canvas.transform, "Repair", "Ремонт · 50", new Vector2(0.45f, 0.055f), new Vector2(0.58f, 0.105f), Vector2.zero, Vector2.zero, () => race.PlayerRepair(), 16);
-        controlsText = UIUtils.Text(canvas.transform, "Controls", "W/S · газ/тормоз   A/D · руль   SHIFT · сцепление   1–4 / R · передачи\nSPACE · ручник   N/X · усиление   BACKSPACE · вернуть   C · камера   ESC · пауза   ·   ГЕЙМПАД: RT/LT, СТИКИ, Y/B/X", 11, UITheme.Muted, TextAnchor.MiddleCenter, new Vector2(0.25f, 0.003f), new Vector2(0.65f, 0.035f), Vector2.zero, Vector2.zero);
+        controlsText = UIUtils.Text(canvas.transform, "Controls", ControlsHintText(), 11, UITheme.Muted, TextAnchor.MiddleCenter, new Vector2(0.25f, 0.003f), new Vector2(0.65f, 0.035f), Vector2.zero, Vector2.zero);
         countdownText = UIUtils.Text(canvas.transform, "Countdown", "", 90, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.30f, 0.38f), new Vector2(0.70f, 0.62f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
         Outline countdownOutline = countdownText.gameObject.AddComponent<Outline>();
         countdownOutline.effectColor = new Color(0f, 0f, 0f, 0.85f);
@@ -86,6 +86,18 @@ public class RaceHUD : MonoBehaviour
         messageText = UIUtils.Text(canvas.transform, "Message", "", 24, UITheme.Brass, TextAnchor.MiddleCenter, new Vector2(0.25f, 0.72f), new Vector2(0.75f, 0.78f), Vector2.zero, Vector2.zero);
         RefreshStandings();
         UpdatePhaseVisibility();
+    }
+
+    private static string ControlsHintText()
+    {
+        SettingsData settings = GameManager.Instance != null ? GameManager.Instance.Settings : null;
+        if (settings == null) return "УПРАВЛЕНИЕ · настройки недоступны";
+        return $"{KeyNames.Display(settings.keyThrottle)}/{KeyNames.Display(settings.keyBrake)} · газ/тормоз"
+            + $"   {KeyNames.Display(settings.keySteerLeft)}/{KeyNames.Display(settings.keySteerRight)} · руль"
+            + $"   {KeyNames.Display(settings.keyClutch)} · сцепление   1–4 / {KeyNames.Display(settings.keyReverse)} · передачи\n"
+            + $"{KeyNames.Display(settings.keyHandbrake)} · ручник   {KeyNames.Display(settings.keyBoost)} · усиление"
+            + $"   {KeyNames.Display(settings.keyReset)} · вернуть   {KeyNames.Display(settings.keyCamera)} · камера"
+            + $"   {KeyNames.Display(settings.keyPause)} · пауза   ·   ГЕЙМПАД: RT/LT, СТИКИ, Y/B/X";
     }
 
     private void BuildStandings()
@@ -218,8 +230,11 @@ public class RaceHUD : MonoBehaviour
                 tempText.text = $"Температура {Mathf.RoundToInt(vehicle.temperature)}°";
                 damageText.text = $"Повреждения {Mathf.RoundToInt(vehicle.damage)}%";
                 int boostPercent = Mathf.RoundToInt(vehicle.BoostCharge * 100f);
+                string boostKey = GameManager.Instance != null && GameManager.Instance.Settings != null
+                    ? KeyNames.Display(GameManager.Instance.Settings.keyBoost)
+                    : "N";
                 boostText.text = nitroInstalled
-                    ? $"УСИЛЕНИЕ · N/X {boostPercent}%"
+                    ? $"УСИЛЕНИЕ · {boostKey} {boostPercent}%"
                     : $"УСИЛЕНИЕ ЗАБЛОКИРОВАНО · {boostPercent}%";
                 boostText.color = boostColor;
             }
