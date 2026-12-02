@@ -11,7 +11,11 @@ public class EngineRepairStance : MonoBehaviour
     private const float ExitDuration = 1.25f;
     private const float LeanDuration = 0.7f;
     private const float LeanAngle = 20f;
-    private const float BoardInset = 0.16f;
+    // Running board and hood dimensions are common to the authored vehicle models.
+    private const float BoardCentre = 0.69f;
+    private const float BoardTop = 0.48f;
+    private const float BoardForward = 0.95f;
+    private const float HoodTop = 1.04f;
     private const float AnkleHeight = 0.01f;
     private const float ArmLift = 14f;
 
@@ -88,19 +92,22 @@ public class EngineRepairStance : MonoBehaviour
         if (rig.animator != null)
             rig.animator.enabled = false;
 
-        // The models carry a running board along each side: its centre is just inside the widest
-        // point of the car and its top sits at axle height, a hand above the road.
-        Bounds local = LocalBounds(vehicle.transform);
-        float boardX = Mathf.Max(0.55f, local.max.x - BoardInset);
-        float frontZ = Mathf.Clamp(local.max.z * 0.48f, 0.55f, local.max.z - 0.45f);
-        // The hood surface sits about a metre above the road on every period car.
-        float hoodY = local.min.y + Mathf.Clamp(local.max.z * 0.25f, 0.9f, 1.15f);
-        Vector3 standWorld = vehicle.transform.TransformPoint(new Vector3(-boardX, 0f, frontZ));
-        Vector3 workWorld = vehicle.transform.TransformPoint(new Vector3(-0.20f, hoodY, frontZ));
-        // The body sits too high for a man on the road, so he climbs onto the running board.
-        float stepY = RunningBoardHeight(vehicle, local, vehicle.transform);
+        // Every period car in this project is modelled with a running board at x = 0.69 m whose
+        // top sits 0.48 m above the tyres, so the board is taken straight from those authored
+        // dimensions instead of being guessed from the body bounds.
+        Bounds world = WorldBounds(vehicle.transform);
+        float roadY = world.min.y;
+        float stepY = roadY + BoardTop;
+        Vector3 center = vehicle.transform.position;
+        Vector3 standWorld = center
+            - vehicle.transform.right * BoardCentre
+            + vehicle.transform.forward * BoardForward;
+        Vector3 workWorld = center
+            - vehicle.transform.right * 0.20f
+            + vehicle.transform.forward * BoardForward
+            + Vector3.up * (HoodTop - roadY);
         standWorld = new Vector3(standWorld.x, stepY, standWorld.z);
-        WorkPoint = workWorld;
+        WorkPoint = new Vector3(workWorld.x, roadY + HoodTop, workWorld.z);
         StandPoint = standWorld;
 
         Vector3 face = WorkPoint - StandPoint;
@@ -260,15 +267,7 @@ public class EngineRepairStance : MonoBehaviour
         return float.IsInfinity(ankle) ? seatPosition.y : ankle;
     }
 
-    private static float RunningBoardHeight(VehicleController1912 vehicle, Bounds local, Transform root)
-    {
-        // The board top is level with the wheel centre, so the axle height is the honest reference.
-        if (vehicle.rearLeft != null)
-            return vehicle.rearLeft.transform.position.y + 0.02f;
-        return root.TransformPoint(new Vector3(0f, local.min.y + 0.16f, 0f)).y;
-    }
-
-    private static Bounds LocalBounds(Transform root)
+    private static Bounds WorldBounds(Transform root)
     {
         bool found = false;
         Bounds world = new Bounds(root.position, new Vector3(1.8f, 1.4f, 4.2f));
@@ -288,22 +287,7 @@ public class EngineRepairStance : MonoBehaviour
                 world.Encapsulate(renderer.bounds);
             }
         }
-        if (!found)
-            return new Bounds(Vector3.zero, new Vector3(1.8f, 1.4f, 4.2f));
-
-        Vector3 min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
-        Vector3 max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
-        for (int corner = 0; corner < 8; corner++)
-        {
-            Vector3 offset = new Vector3(
-                (corner & 1) == 0 ? -world.extents.x : world.extents.x,
-                (corner & 2) == 0 ? -world.extents.y : world.extents.y,
-                (corner & 4) == 0 ? -world.extents.z : world.extents.z);
-            Vector3 point = root.InverseTransformPoint(world.center + offset);
-            min = Vector3.Min(min, point);
-            max = Vector3.Max(max, point);
-        }
-        return new Bounds((min + max) * 0.5f, max - min);
+        return world;
     }
 
 }
