@@ -90,6 +90,19 @@ public class VehicleController1912 : MonoBehaviour
     public float distanceSinceReset;
     public float handCrankTimer;
 
+    [Header("Engine heat")]
+    [Tooltip("Temperature at which the driver starts to see a warning.")]
+    public float heatWarningTemperature = 104f;
+    [Tooltip("Sustained temperature above this value cooks the engine.")]
+    public float overheatTemperature = 112f;
+    [Tooltip("Hard failure temperature: the engine seizes and needs a repair.")]
+    public float engineFailureTemperature = 118f;
+    [Tooltip("Seconds spent above the overheat threshold before the engine fails.")]
+    public float overheatFailureTime = 9f;
+    [Tooltip("A blown engine cannot be restarted until the car is repaired.")]
+    public bool engineBlown;
+    public float overheatTimer;
+
     // Indexed by gear + 1: reverse, neutral, then four forward ratios.
     private static readonly float[] GearRatios = { -3.2f, 0f, 3.4f, 2.05f, 1.3f, 0.76f };
     private const float FrontForwardStiffness = 2f;
@@ -149,6 +162,8 @@ public class VehicleController1912 : MonoBehaviour
     public float BoostCharge => Mathf.Clamp01(Finite(boostCharge));
     public bool BoostActive => boostActive;
     public bool NitroInstalled { get; private set; } = false;
+    public bool Overheating => temperature >= overheatTemperature;
+    public bool HeatWarning => temperature >= heatWarningTemperature;
     public int ShiftRequestId { get; private set; }
     public int RequestedGear => requestedGear;
     public int StartRequestId { get; private set; }
@@ -466,7 +481,7 @@ public class VehicleController1912 : MonoBehaviour
 
     public void TryStartEngine()
     {
-        if (engineRunning || fuel <= 0f || handCrankTimer > 0f)
+        if (engineRunning || engineBlown || fuel <= 0f || handCrankTimer > 0f)
             return;
         StartRequestId++;
         handCrankTimer = 1.4f;
@@ -476,7 +491,7 @@ public class VehicleController1912 : MonoBehaviour
 
     public void StartEngineImmediately()
     {
-        if (fuel <= 0f || temperature >= 118f)
+        if (engineBlown || fuel <= 0f || temperature >= engineFailureTemperature)
             return;
         CancelInvoke(nameof(CompleteStart));
         engineRunning = true;
@@ -526,8 +541,11 @@ public class VehicleController1912 : MonoBehaviour
     public void Repair(float amount = 35f)
     {
         damage = Mathf.Max(0f, damage - amount);
-        temperature = Mathf.Max(20f, temperature - 35f);
+        temperature = Mathf.Clamp(temperature - 45f, 20f, 95f);
         fuel = Mathf.Min(100f, fuel + 15f);
+        overheatTimer = 0f;
+        engineBlown = false;
+        engineRunning = false;
         repairCooldown = 8f;
         if (isPlayer && AchievementSystem.Instance != null)
             AchievementSystem.Instance.Unlock("repair");
@@ -654,7 +672,7 @@ public class VehicleController1912 : MonoBehaviour
         targetRpm = Mathf.Clamp(targetRpm, idleRpm, rpmLimiter);
         rpm = Mathf.Lerp(rpm, targetRpm, dt * 6f);
 
-        if (fuel <= 0f || temperature >= 118f)
+        if (fuel <= 0f)
             engineRunning = false;
 
         UpdateBoost(dt);
@@ -684,12 +702,31 @@ public class VehicleController1912 : MonoBehaviour
         if (engineRunning)
         {
             fuel = Mathf.Max(0f, fuel - (0.012f + input.throttle * 0.055f) * dt);
-            float heatTarget = 72f + input.throttle * 38f - Mathf.Abs(forwardSpeed) * 3.6f * 0.18f;
-            temperature = Mathf.Lerp(temperature, heatTarget, dt * (temperature > heatTarget ? 0.025f : 0.008f));
+            // Heat comes from load (throttle x revs); airflow at speed carries it away again, so a
+            // long climb on high revs in a low gear cooks the engine while cruising stays cool.
+            float rpmLoad = Mathf.Clamp01(rpm / Mathf.Max(1f, rpmLimiter));
+            float load = Mathf.Clamp01(input.throttle) * Mathf.Lerp(0.32f, 1f, rpmLoad);
+            float airflow = Mathf.Clamp01(planarSpeed / 24f);
+            float heatTarget = Mathf.Max(62f, 62f + load * 66f - airflow * 18f);
+            float heatRate = heatTarget > temperature ? 2.6f : 1.9f;
+            temperature = Mathf.MoveTowards(temperature, heatTarget, heatRate * dt);
+            if (temperature >= overheatTemperature)
+            {
+                overheatTimer += dt;
+                // Running this hot keeps grinding the engine even before it seizes.
+                damage = Mathf.Clamp(damage + 1.6f * dt, 0f, 100f);
+            }
+            else
+            {
+                overheatTimer = Mathf.Max(0f, overheatTimer - dt * 0.8f);
+            }
+            if (!engineBlown && overheatTimer >= overheatFailureTime)
+                BlowEngine();
         }
         else
         {
-            temperature = Mathf.Lerp(temperature, 20f, dt * 0.01f);
+            temperature = Mathf.MoveTowards(temperature, 20f, 1.1f * dt);
+            overheatTimer = Mathf.Max(0f, overheatTimer - dt * 1.5f);
         }
 
         Vector3 position = body.position;
@@ -706,6 +743,18 @@ public class VehicleController1912 : MonoBehaviour
         }
         lastPosition = position;
         UpdateVisuals(dt);
+    }
+
+    private void BlowEngine()
+    {
+        if (engineBlown)
+            return;
+        engineBlown = true;
+        engineRunning = false;
+        overheatTimer = overheatFailureTime;
+        damage = Mathf.Clamp(damage + 30f, 0f, 100f);
+        rpm = Mathf.Max(idleRpm, rpm * 0.35f);
+        boostActive = false;
     }
 
     private void UpdateBoost(float dt)

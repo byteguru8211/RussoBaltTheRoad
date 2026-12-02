@@ -594,8 +594,24 @@ public class RaceManager : MonoBehaviour
         }
         UpdatePosition();
         UpdateRoadbook();
+        UpdateEngineFailureState();
         if (!networkMode && Player != null && Elapsed >= GameManager.Instance.GetRaceTimeLimit(TrackData) && !PlayerFinished)
             FinishRace(false);
+    }
+
+    private void UpdateEngineFailureState()
+    {
+        if (networkMode || Player == null)
+            return;
+        if (Player.engineBlown && !engineFailureAnnounced)
+        {
+            engineFailureAnnounced = true;
+            HUD?.SetMessage("Двигатель перегрет и заглох! Остановитесь и отремонтируйте машину", 7f);
+        }
+        else if (!Player.engineBlown)
+        {
+            engineFailureAnnounced = false;
+        }
     }
 
     private void BeginFinishSettle(bool finished)
@@ -818,6 +834,31 @@ public class RaceManager : MonoBehaviour
         return Mathf.Abs(lateral) <= TrackData.roadWidth * 0.5f + 0.75f && Mathf.Abs(height) <= 3f;
     }
 
+    public const float RepairPrice = 50f;
+
+    /// <summary>The very first race of a fresh profile always has free roadside repairs.</summary>
+    public bool FirstRaceFreeRepairs => !networkMode && Profile != null && Profile.racesStarted <= 1;
+
+    /// <summary>True when the current repair costs nothing.</summary>
+    public bool IsRepairFree
+    {
+        get
+        {
+            if (networkMode || Profile == null)
+                return false;
+            // A broke driver never gets stuck with a burnt engine on his very first repair.
+            if (FirstRaceFreeRepairs || (Profile.repairs == 0 && Profile.credits < RepairPrice))
+                return true;
+            return false;
+        }
+    }
+
+    public string RepairLabel => IsRepairFree ? "Ремонт · бесплатно" : $"Ремонт · {RepairPrice:F0}";
+
+    private ProfileData Profile => GameManager.Instance != null ? GameManager.Instance.Profile : null;
+    private bool repairInProgress;
+    private bool engineFailureAnnounced;
+
     public void PlayerRepair()
     {
         if (networkMode)
@@ -825,9 +866,12 @@ public class RaceManager : MonoBehaviour
             HUD?.SetMessage("Ремонт недоступен в сетевой гонке", 2f);
             return;
         }
-        if (Player == null || GameManager.Instance.Profile.credits < 50f)
+        if (Player == null || repairInProgress || State != RaceState.Racing)
+            return;
+        bool needed = Player.engineBlown || Player.damage >= 1f || Player.temperature >= Player.heatWarningTemperature;
+        if (!needed)
         {
-            HUD?.SetMessage("Недостаточно средств или ремонт уже не нужен", 2f);
+            HUD?.SetMessage("Ремонт не требуется", 2f);
             return;
         }
         if (Player.PlanarSpeedMps > 3f)
@@ -835,29 +879,132 @@ public class RaceManager : MonoBehaviour
             HUD?.SetMessage("Остановитесь на обочине для ремонта", 2.5f);
             return;
         }
-        StartCoroutine(RepairSequence());
+        bool free = IsRepairFree;
+        if (!free && (Profile == null || Profile.credits < RepairPrice))
+        {
+            HUD?.SetMessage($"Не хватает на ремонт · нужно {RepairPrice:F0} ₽", 2.5f);
+            return;
+        }
+        StartCoroutine(RepairSequence(free));
     }
 
-    private IEnumerator RepairSequence()
+    private IEnumerator RepairSequence(bool free)
     {
+        repairInProgress = true;
+        if (!free && Profile != null)
+            Profile.credits = Mathf.Max(0f, Profile.credits - RepairPrice);
+
         Player.SetInput(default);
         VehicleInput1912 playerInput = Player.GetComponent<VehicleInput1912>();
         if (playerInput != null) playerInput.enabled = false;
-        CameraController1912 camera = Camera.main != null ? Camera.main.GetComponent<CameraController1912>() : null;
-        CameraMode previousCamera = camera != null ? camera.CurrentMode : CameraMode.Chase;
-        if (camera != null)
-            camera.SetCamera(CameraMode.Hood, false);
-        HUD?.SetMessage("Водитель выходит и открывает капот...", 2f);
-        yield return new WaitForSeconds(1.5f);
-        HUD?.SetMessage("Ремонт двигателя и ходовой...", 2.5f);
-        yield return new WaitForSeconds(2.5f);
-        Player.Repair(45f);
-        GameManager.Instance.Profile.repairs++;
+
+        Rigidbody body = Player.GetComponent<Rigidbody>();
+        bool wasKinematic = body == null || body.isKinematic;
+        if (body != null)
+        {
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            body.isKinematic = true;
+        }
+
+        Camera viewCamera = Camera.main;
+        CameraController1912 cameraController = viewCamera != null ? viewCamera.GetComponent<CameraController1912>() : null;
+        Vector3 cameraStart = viewCamera != null ? viewCamera.transform.position : Vector3.zero;
+        Quaternion cameraStartRotation = viewCamera != null ? viewCamera.transform.rotation : Quaternion.identity;
+        if (cameraController != null)
+            cameraController.enabled = false;
+
+        EngineRepairStance stance = EngineRepairStance.Begin(Player);
+        Vector3 vehicleForward = Player.transform.forward;
+        Vector3 vehicleRight = Player.transform.right;
+        Vector3 focus;
+        Vector3 cameraEnd;
+        if (stance != null && stance.HasDriver)
+        {
+            HUD?.SetMessage("Водитель выходит из машины и открывает капот...", 2.6f);
+            focus = stance.WorkPoint;
+            cameraEnd = stance.StandPoint - vehicleForward * 2.4f - vehicleRight * 0.7f + Vector3.up * 1.65f;
+        }
+        else
+        {
+            HUD?.SetMessage("Водитель открывает капот...", 2.6f);
+            focus = Player.transform.position + vehicleForward * 1.4f + Vector3.up * 1.1f;
+            cameraEnd = Player.transform.position + vehicleForward * 1.1f - vehicleRight * 1.6f + Vector3.up * 1.6f;
+        }
+
+        float blendTimer = 0f;
+        const float blendDuration = 1.2f;
+        while (blendTimer < blendDuration)
+        {
+            blendTimer += Time.deltaTime;
+            if (viewCamera != null)
+            {
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(blendTimer / blendDuration));
+                Vector3 lookAt = Vector3.Lerp(cameraStart + vehicleForward * 6f + Vector3.up * 1.2f, focus, t);
+                viewCamera.transform.position = Vector3.Lerp(cameraStart, cameraEnd, t);
+                viewCamera.transform.rotation = Quaternion.Slerp(cameraStartRotation,
+                    Quaternion.LookRotation(lookAt - viewCamera.transform.position, Vector3.up), t);
+            }
+            yield return null;
+        }
+
+        HUD?.SetMessage("Ремонт двигателя и ходовой...", 3f);
+        yield return new WaitForSeconds(2.4f);
+        HUD?.SetMessage(Player.engineBlown ? "Меняем прокладку и чистим радиатор..." : "Подтягиваем двигатель и ходовую...", 2.6f);
+        yield return new WaitForSeconds(2.4f);
+        HUD?.SetMessage("Заливаем масло и воду...", 2f);
+        yield return new WaitForSeconds(1.4f);
+
+        Player.Repair(80f);
+        Player.StartEngineImmediately();
+        if (Profile != null)
+        {
+            Profile.repairs++;
+            if (free)
+                HUD?.SetMessage("Ремонт бесплатный · первая гонка", 2.2f);
+        }
         GameManager.Instance.Save();
-        HUD?.SetMessage("Ремонт завершён · можно ехать", 2f);
-        if (camera != null)
-            camera.SetCamera(previousCamera, false);
+
+        if (stance != null && stance.HasDriver)
+        {
+            HUD?.SetMessage("Водитель закрывает капот и садится за руль", 2.2f);
+            stance.Release();
+        }
+        HUD?.SetMessage("Ремонт завершён · можно ехать", 2.4f);
+
+        float returnTimer = 0f;
+        const float returnDuration = 1.1f;
+        while (returnTimer < returnDuration)
+        {
+            returnTimer += Time.deltaTime;
+            if (viewCamera != null)
+            {
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(returnTimer / returnDuration));
+                viewCamera.transform.position = Vector3.Lerp(cameraEnd, cameraStart, t);
+                viewCamera.transform.rotation = Quaternion.Slerp(
+                    Quaternion.LookRotation(focus - cameraEnd, Vector3.up), cameraStartRotation, t);
+            }
+            yield return null;
+        }
+
+        if (cameraController != null)
+        {
+            cameraController.enabled = true;
+            if (viewCamera != null)
+            {
+                viewCamera.transform.SetPositionAndRotation(cameraStart, cameraStartRotation);
+                cameraController.SnapToVehicle();
+            }
+        }
+        if (body != null && !wasKinematic)
+        {
+            body.isKinematic = false;
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            body.WakeUp();
+        }
         if (playerInput != null) playerInput.enabled = true;
+        repairInProgress = false;
     }
 
     public void Pause()

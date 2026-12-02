@@ -34,6 +34,7 @@ public class RaceHUD : MonoBehaviour
     private Image damageBar;
     private Image boostBar;
     private Button repairButton;
+    private Text repairLabel;
     private HUDGaugeUI speedGauge;
     private HUDGaugeUI rpmGauge;
     private TrackMapUI minimap;
@@ -78,6 +79,8 @@ public class RaceHUD : MonoBehaviour
         BuildInstruments();
 
         repairButton = UIUtils.Button(canvas.transform, "Repair", "Ремонт · 50", new Vector2(0.45f, 0.055f), new Vector2(0.58f, 0.105f), Vector2.zero, Vector2.zero, () => race.PlayerRepair(), 16);
+        repairLabel = repairButton != null ? repairButton.GetComponentInChildren<Text>(true) : null;
+        if (repairLabel != null) repairLabel.text = race.RepairLabel;
         controlsText = UIUtils.Text(canvas.transform, "Controls", ControlsHintText(), 11, UITheme.Muted, TextAnchor.MiddleCenter, new Vector2(0.25f, 0.003f), new Vector2(0.65f, 0.035f), Vector2.zero, Vector2.zero);
         countdownText = UIUtils.Text(canvas.transform, "Countdown", "", 90, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.30f, 0.38f), new Vector2(0.70f, 0.62f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
         Outline countdownOutline = countdownText.gameObject.AddComponent<Outline>();
@@ -225,9 +228,18 @@ public class RaceHUD : MonoBehaviour
                 speedText.text = Mathf.RoundToInt(shownSpeed).ToString();
                 gearText.text = vehicle.Reverse ? "R" : vehicle.gear.ToString();
                 rpmText.text = $"{Mathf.RoundToInt(vehicle.rpm)} rpm";
-                engineText.text = vehicle.handCrankTimer > 0f ? "Двигатель · ПРОКРУТКА" : vehicle.engineRunning ? "Двигатель · РАБОТАЕТ" : "Двигатель · ЗАГЛУШЕН";
-                engineText.color = vehicle.handCrankTimer > 0f ? UITheme.Brass : vehicle.engineRunning ? UITheme.Success : UITheme.Danger;
-                tempText.text = $"Температура {Mathf.RoundToInt(vehicle.temperature)}°";
+                engineText.text = vehicle.engineBlown ? "Двигатель · ПЕРЕГРЕВ"
+                    : vehicle.handCrankTimer > 0f ? "Двигатель · ПРОКРУТКА"
+                    : vehicle.engineRunning ? "Двигатель · РАБОТАЕТ" : "Двигатель · ЗАГЛУШЕН";
+                engineText.color = vehicle.engineBlown ? UITheme.Danger
+                    : vehicle.handCrankTimer > 0f ? UITheme.Brass
+                    : vehicle.engineRunning ? UITheme.Success : UITheme.Danger;
+                tempText.text = vehicle.temperature >= vehicle.heatWarningTemperature
+                    ? $"Температура {Mathf.RoundToInt(vehicle.temperature)}° · ГОРЯЧО"
+                    : $"Температура {Mathf.RoundToInt(vehicle.temperature)}°";
+                tempText.color = vehicle.temperature >= vehicle.overheatTemperature ? UITheme.Danger
+                    : vehicle.temperature >= vehicle.heatWarningTemperature ? UITheme.Brass : UITheme.Cream;
+                if (repairLabel != null) repairLabel.text = race.RepairLabel;
                 damageText.text = $"Повреждения {Mathf.RoundToInt(vehicle.damage)}%";
                 int boostPercent = Mathf.RoundToInt(vehicle.BoostCharge * 100f);
                 string boostKey = GameManager.Instance != null && GameManager.Instance.Settings != null
