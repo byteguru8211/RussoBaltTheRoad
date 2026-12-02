@@ -186,9 +186,9 @@ public class VehicleEffects1912 : MonoBehaviour
         system.Stop();
         ParticleSystem.MainModule main = system.main;
         main.loop = true;
-        main.startLifetime = isDust ? new ParticleSystem.MinMaxCurve(0.5f, 0.9f) : new ParticleSystem.MinMaxCurve(1.5f, 2.4f);
-        main.startSpeed = isDust ? new ParticleSystem.MinMaxCurve(0.08f, 0.25f) : new ParticleSystem.MinMaxCurve(0.25f, 0.60f);
-        main.startSize = isDust ? new ParticleSystem.MinMaxCurve(0.04f, 0.10f) : new ParticleSystem.MinMaxCurve(0.09f, 0.16f);
+        main.startLifetime = isDust ? new ParticleSystem.MinMaxCurve(0.5f, 0.9f) : new ParticleSystem.MinMaxCurve(2.0f, 3.5f);
+        main.startSpeed = isDust ? new ParticleSystem.MinMaxCurve(0.08f, 0.25f) : new ParticleSystem.MinMaxCurve(0.35f, 0.80f);
+        main.startSize = isDust ? new ParticleSystem.MinMaxCurve(0.04f, 0.10f) : new ParticleSystem.MinMaxCurve(0.18f, 0.32f);
         // Start alpha stays at one; the lifetime gradient supplies the subtle peak opacity.
         main.startColor = new ParticleSystem.MinMaxGradient(isDust
             ? new Color(0.62f, 0.53f, 0.42f, 1f)
@@ -231,8 +231,8 @@ public class VehicleEffects1912 : MonoBehaviour
         }, new[]
         {
             new GradientAlphaKey(0f, 0f),
-            new GradientAlphaKey(isDust ? 0.035f : 0.35f, 0.18f),
-            new GradientAlphaKey(isDust ? 0.012f : 0.18f, 0.58f),
+            new GradientAlphaKey(isDust ? 0.035f : 0.80f, 0.18f),
+            new GradientAlphaKey(isDust ? 0.012f : 0.40f, 0.58f),
             new GradientAlphaKey(0f, 1f)
         });
         color.color = new ParticleSystem.MinMaxGradient(gradient);
@@ -416,7 +416,7 @@ public class VehicleEffects1912 : MonoBehaviour
         float throttle = Mathf.Clamp01(vehicle.Throttle);
         bool engineActive = vehicle.engineRunning && vehicle.enabled;
         float exhaustRate = engineActive
-            ? Mathf.Lerp(10f, 18f, Mathf.Pow(throttle, 0.65f)) * distanceFade
+            ? Mathf.Lerp(20f, 32f, Mathf.Pow(throttle, 0.65f)) * distanceFade
             * Mathf.Lerp(0.20f, 1f, Mathf.Clamp01((cameraDistance - 1.2f) / 4.5f))
             : 0f;
         if (leftExhaust != null)
