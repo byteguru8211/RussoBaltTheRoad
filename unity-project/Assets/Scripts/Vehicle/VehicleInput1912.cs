@@ -46,12 +46,18 @@ public class VehicleInput1912 : MonoBehaviour
 
         Keyboard keyboard = Keyboard.current;
         Gamepad pad = Gamepad.current;
-        float throttle = keyboard != null && keyboard.wKey.isPressed ? 1f : 0f;
-        float brake = keyboard != null && keyboard.sKey.isPressed ? 1f : 0f;
-        float steer = keyboard != null ? (keyboard.dKey.isPressed ? 1f : 0f) - (keyboard.aKey.isPressed ? 1f : 0f) : 0f;
-        float clutch = keyboard != null && keyboard.leftShiftKey.isPressed ? 1f : 0f;
-        float handbrake = keyboard != null && keyboard.spaceKey.isPressed ? 1f : 0f;
-        bool boost = keyboard != null && keyboard.nKey.isPressed;
+        SettingsData settings = GameManager.Instance != null ? GameManager.Instance.Settings : null;
+        float throttle = keyboard != null && IsPressed(keyboard, settings != null ? settings.keyThrottle : Key.W, Key.W) ? 1f : 0f;
+        float brake = keyboard != null && IsPressed(keyboard, settings != null ? settings.keyBrake : Key.S, Key.S) ? 1f : 0f;
+        float steer = 0f;
+        if (keyboard != null)
+        {
+            if (IsPressed(keyboard, settings != null ? settings.keySteerRight : Key.D, Key.D)) steer += 1f;
+            if (IsPressed(keyboard, settings != null ? settings.keySteerLeft : Key.A, Key.A)) steer -= 1f;
+        }
+        float clutch = keyboard != null && IsPressed(keyboard, settings != null ? settings.keyClutch : Key.LeftShift, Key.LeftShift) ? 1f : 0f;
+        float handbrake = keyboard != null && IsPressed(keyboard, settings != null ? settings.keyHandbrake : Key.Space, Key.Space) ? 1f : 0f;
+        bool boost = keyboard != null && IsPressed(keyboard, settings != null ? settings.keyBoost : Key.N, Key.N);
 
         if (pad != null)
         {
@@ -68,7 +74,6 @@ public class VehicleInput1912 : MonoBehaviour
             cameraController?.SetOrbitInput(Vector2.zero);
         }
 
-        SettingsData settings = GameManager.Instance != null ? GameManager.Instance.Settings : null;
         float sensitivity = settings != null ? Mathf.Clamp(settings.steeringSensitivity, 0.5f, 1.5f) : 1f;
         currentInput = new VehicleController1912.VehicleInput
         {
@@ -83,16 +88,16 @@ public class VehicleInput1912 : MonoBehaviour
 
         if (keyboard != null)
         {
-            if (keyboard.digit1Key.wasPressedThisFrame) ShiftTo(1);
-            if (keyboard.digit2Key.wasPressedThisFrame) ShiftTo(2);
-            if (keyboard.digit3Key.wasPressedThisFrame) ShiftTo(3);
-            if (keyboard.digit4Key.wasPressedThisFrame) ShiftTo(4);
-            if (keyboard.rKey.wasPressedThisFrame) ShiftTo(-1);
-            if (keyboard.fKey.wasPressedThisFrame) vehicle.TryStartEngine();
-            if (keyboard.backspaceKey.wasPressedThisFrame) ResetVehicle();
-            if (keyboard.cKey.wasPressedThisFrame) cameraController?.CycleCamera();
-            if (keyboard.hKey.wasPressedThisFrame) GetComponent<EngineAudio1912>()?.PlayHorn();
-            if ((keyboard.escapeKey.wasPressedThisFrame || keyboard.pKey.wasPressedThisFrame)) PauseRace();
+            if (WasPressedThisFrame(keyboard, settings != null ? settings.keyGear1 : Key.Digit1, Key.Digit1)) ShiftTo(1);
+            if (WasPressedThisFrame(keyboard, settings != null ? settings.keyGear2 : Key.Digit2, Key.Digit2)) ShiftTo(2);
+            if (WasPressedThisFrame(keyboard, settings != null ? settings.keyGear3 : Key.Digit3, Key.Digit3)) ShiftTo(3);
+            if (WasPressedThisFrame(keyboard, settings != null ? settings.keyGear4 : Key.Digit4, Key.Digit4)) ShiftTo(4);
+            if (WasPressedThisFrame(keyboard, settings != null ? settings.keyReverse : Key.R, Key.R)) ShiftTo(-1);
+            if (WasPressedThisFrame(keyboard, settings != null ? settings.keyStartEngine : Key.F, Key.F)) vehicle.TryStartEngine();
+            if (WasPressedThisFrame(keyboard, settings != null ? settings.keyReset : Key.Backspace, Key.Backspace)) ResetVehicle();
+            if (WasPressedThisFrame(keyboard, settings != null ? settings.keyCamera : Key.C, Key.C)) cameraController?.CycleCamera();
+            if (WasPressedThisFrame(keyboard, settings != null ? settings.keyHorn : Key.H, Key.H)) GetComponent<EngineAudio1912>()?.PlayHorn();
+            if (WasPressedThisFrame(keyboard, settings != null ? settings.keyPause : Key.Escape, Key.Escape) || keyboard.pKey.wasPressedThisFrame) PauseRace();
         }
 
         if (pad != null)
@@ -134,6 +139,20 @@ public class VehicleInput1912 : MonoBehaviour
         currentInput = new VehicleController1912.VehicleInput();
         vehicle?.SetInput(currentInput);
         race.Pause();
+    }
+
+    private static bool IsPressed(Keyboard keyboard, Key key, Key fallback)
+    {
+        Key resolved = key == Key.None ? fallback : key;
+        UnityEngine.InputSystem.Controls.KeyControl control = keyboard[resolved];
+        return control != null && control.isPressed;
+    }
+
+    private static bool WasPressedThisFrame(Keyboard keyboard, Key key, Key fallback)
+    {
+        Key resolved = key == Key.None ? fallback : key;
+        UnityEngine.InputSystem.Controls.KeyControl control = keyboard[resolved];
+        return control != null && control.wasPressedThisFrame;
     }
 
     private float ReadSteeringVisualAngle()

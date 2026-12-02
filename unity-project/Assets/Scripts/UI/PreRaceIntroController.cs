@@ -12,9 +12,9 @@ public sealed class PreRaceIntroController : MonoBehaviour
     private const float ApproachEnd = 1.05f;
     private const float RevealStart = 0.72f;
     private const float RevealEnd = 1.25f;
-    private const float PullbackStart = 2.95f;
-    private const float RetractEnd = 3.1f;
-    private const float DriveStart = 3.15f;
+    private const float PullbackStart = 2.8f;
+    private const float RetractEnd = 3.25f;
+    private const float DriveStart = 3.45f;
     private const float IdleRpm = 650f;
     private const float PeakRpm = 1800f;
     private const float SettleRpm = 900f;
@@ -315,7 +315,7 @@ public sealed class PreRaceIntroController : MonoBehaviour
         Vector3 carPos = vehiclePosition + vehicleRotation * new Vector3(0f, 0f, distance);
         Vector3 camPos = carPos + vehicleRotation * new Vector3(-4.9f, 2.45f, -6.9f);
         stageCamera.transform.position = camPos;
-        stageCamera.transform.rotation = Quaternion.LookRotation((carPos + vehicleRotation * Vector3.up) - camPos, Vector3.up);
+        stageCamera.transform.rotation = Quaternion.LookRotation((carPos + vehicleRotation * new Vector3(0f, 1f, 2.2f)) - camPos, Vector3.up);
         stageCamera.fieldOfView = originalFieldOfView;
     }
 

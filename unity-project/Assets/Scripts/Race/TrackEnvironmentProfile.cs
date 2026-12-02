@@ -352,7 +352,7 @@ public class TrackEnvironmentProfile : ScriptableObject
                 profile.barrierOffset = 0.9f;
                 profile.barrierPostSpacing = 2.8f;
                 profile.retainingWalls = true;
-                profile.terrainResolution = 449;
+                profile.terrainResolution = 385;
                 profile.terrainSize = 1700f;
                 profile.terrainRelief = 14f;
                 profile.terrainNoiseScale = 0.0055f;
@@ -365,9 +365,9 @@ public class TrackEnvironmentProfile : ScriptableObject
                 profile.snowBlendHeight = 12f;
                 profile.treeResources = new[] { "Oak", "Birch", "Pine", "Pine", "Oak" };
                 profile.buildingResource = "House";
-                profile.treeCount = 380;
-                profile.rockCount = 150;
-                profile.buildingCount = 30;
+                profile.treeCount = 260;
+                profile.rockCount = 100;
+                profile.buildingCount = 20;
                 profile.treeClusterCount = 12;
                 profile.treeClusterRadius = 52f;
                 profile.sceneryCullDistance = 360f;

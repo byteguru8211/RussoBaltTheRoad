@@ -48,8 +48,6 @@ public class MainMenuUI : MonoBehaviour
         profileButton.onClick.AddListener(() => ProfileUI.Show(canvas));
         profileName = UIUtils.Text(canvas.transform, "ProfileName", profile.playerName, 29, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.74f, 0.32f), new Vector2(0.94f, 0.39f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
         profileStats = UIUtils.Text(canvas.transform, "ProfileStats", $"Пройдено: {profile.totalDistanceKm:F1} км\nПобед: {profile.racesWon}\nРубли: {profile.credits:F0}", 22, UITheme.Cream, TextAnchor.UpperLeft, new Vector2(0.74f, 0.14f), new Vector2(0.94f, 0.30f), Vector2.zero, Vector2.zero);
-        UIUtils.Text(canvas.transform, "Authors", "Ковалёв Юрий · Валерия Труфанова", 17, UITheme.Muted, TextAnchor.MiddleRight, new Vector2(0.55f, 0.025f), new Vector2(0.96f, 0.07f), Vector2.zero, Vector2.zero);
-        UIUtils.Text(canvas.transform, "Version", $"v{Application.version} · RELEASE · LAN", 17, UITheme.Muted, TextAnchor.MiddleLeft, new Vector2(0.07f, 0.025f), new Vector2(0.34f, 0.07f), Vector2.zero, Vector2.zero);
     }
 
     private void ConfigureMenuCamera()

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public enum CameraMode
 {
@@ -85,6 +86,75 @@ public class SettingsData
     public int raceLaps;
     public AIDifficulty aiDifficulty = AIDifficulty.Normal;
     public int vehicleColorIndex = 3;
+
+    // Key bindings (stored as InputSystem.Key). Empty/None falls back to default.
+    public Key keyThrottle = Key.W;
+    public Key keyBrake = Key.S;
+    public Key keySteerLeft = Key.A;
+    public Key keySteerRight = Key.D;
+    public Key keyClutch = Key.LeftShift;
+    public Key keyHandbrake = Key.Space;
+    public Key keyBoost = Key.N;
+    public Key keyReverse = Key.R;
+    public Key keyStartEngine = Key.F;
+    public Key keyReset = Key.Backspace;
+    public Key keyCamera = Key.C;
+    public Key keyHorn = Key.H;
+    public Key keyPause = Key.Escape;
+    public Key keyGear1 = Key.Digit1;
+    public Key keyGear2 = Key.Digit2;
+    public Key keyGear3 = Key.Digit3;
+    public Key keyGear4 = Key.Digit4;
+
+    public Key GetKey(string action, Key fallback)
+    {
+        Key value = action switch
+        {
+            "throttle" => keyThrottle,
+            "brake" => keyBrake,
+            "steerLeft" => keySteerLeft,
+            "steerRight" => keySteerRight,
+            "clutch" => keyClutch,
+            "handbrake" => keyHandbrake,
+            "boost" => keyBoost,
+            "reverse" => keyReverse,
+            "startEngine" => keyStartEngine,
+            "reset" => keyReset,
+            "camera" => keyCamera,
+            "horn" => keyHorn,
+            "pause" => keyPause,
+            "gear1" => keyGear1,
+            "gear2" => keyGear2,
+            "gear3" => keyGear3,
+            "gear4" => keyGear4,
+            _ => fallback
+        };
+        return value == Key.None ? fallback : value;
+    }
+
+    public void SetKey(string action, Key key)
+    {
+        switch (action)
+        {
+            case "throttle": keyThrottle = key; break;
+            case "brake": keyBrake = key; break;
+            case "steerLeft": keySteerLeft = key; break;
+            case "steerRight": keySteerRight = key; break;
+            case "clutch": keyClutch = key; break;
+            case "handbrake": keyHandbrake = key; break;
+            case "boost": keyBoost = key; break;
+            case "reverse": keyReverse = key; break;
+            case "startEngine": keyStartEngine = key; break;
+            case "reset": keyReset = key; break;
+            case "camera": keyCamera = key; break;
+            case "horn": keyHorn = key; break;
+            case "pause": keyPause = key; break;
+            case "gear1": keyGear1 = key; break;
+            case "gear2": keyGear2 = key; break;
+            case "gear3": keyGear3 = key; break;
+            case "gear4": keyGear4 = key; break;
+        }
+    }
 
     public SettingsData()
     {
