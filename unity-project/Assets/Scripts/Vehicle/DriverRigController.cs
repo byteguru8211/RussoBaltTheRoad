@@ -71,6 +71,10 @@ public class DriverRigController : MonoBehaviour
     [Header("Seated pose")]
     public bool staticSeatedPose = true;
     public AnimationClip seatedClip;
+
+    [Header("Standing clips (roadside repairs)")]
+    public AnimationClip idleClip;
+    public AnimationClip walkClip;
     public Vector3 leftGripLocal = new Vector3(-0.18f, 0f, 0f);
     public Vector3 rightGripLocal = new Vector3(0.18f, 0f, 0f);
     public Vector3 leftElbowPoleLocal = new Vector3(-0.85f, -0.3f, 0.2f);

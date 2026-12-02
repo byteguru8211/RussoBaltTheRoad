@@ -197,10 +197,24 @@ public static class VehicleReleaseFixup
         PrefabUtility.UnloadPrefabContents(root);
     }
 
+    private static AnimationClip FindCharacterClip(string suffix)
+    {
+        foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(DriverPrefabInstaller.DriverModelPath))
+            if (asset is AnimationClip clip && clip.name.EndsWith(suffix, System.StringComparison.OrdinalIgnoreCase))
+                return clip;
+        return null;
+    }
+
     private static void ConfigureDriver(DriverRigController driver, Transform root, AnimationClip seatedClip)
     {
         // Keep authored reach, hand-selection and IK fields intact; only fill missing release bindings.
         driver.staticSeatedPose = true;
+        if (driver.idleClip == null)
+            driver.idleClip = FindCharacterClip("Rig_Idle");
+        if (driver.walkClip == null)
+            driver.walkClip = FindCharacterClip("Rig_Walk");
+        if (driver.idleClip == null)
+            Debug.LogWarning("Driver idle clip not found; the roadside repair scene stays camera-only.");
         driver.leftGripLocal = new Vector3(-0.18f, 0f, 0f);
         driver.rightGripLocal = new Vector3(0.18f, 0f, 0f);
         if (driver.seatedClip == null && seatedClip != null)
