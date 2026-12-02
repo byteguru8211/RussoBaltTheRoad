@@ -922,8 +922,8 @@ public class RaceManager : MonoBehaviour
         if (stance != null && stance.HasDriver)
         {
             HUD?.SetMessage("Водитель выходит из машины и открывает капот...", 2.6f);
-            focus = stance.WorkPoint;
-            cameraEnd = stance.StandPoint - vehicleForward * 1.75f - vehicleRight * 1.1f + Vector3.up * 1.5f;
+            focus = stance.WorkPoint + Vector3.up * 0.25f;
+            cameraEnd = stance.StandPoint - vehicleForward * 2.3f - vehicleRight * 1.6f + Vector3.up * 2.05f;
         }
         else
         {

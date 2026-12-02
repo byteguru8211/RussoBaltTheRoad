@@ -10,8 +10,10 @@ public class EngineRepairStance : MonoBehaviour
 {
     private const float ExitDuration = 1.25f;
     private const float LeanDuration = 0.75f;
-    private const float LeanAngle = 43f;
-    private const float ArmReach = 36f;
+    private const float LeanAngle = 36f;
+    private const float ArmReach = 32f;
+    private const float StandOut = 0.58f;
+    private const float StandLift = 0.05f;
 
     public bool Active => active;
     public bool HasDriver { get; private set; }
@@ -87,7 +89,7 @@ public class EngineRepairStance : MonoBehaviour
             rig.animator.enabled = false;
 
         VehicleHull(vehicle, out Vector3 hullCenter, out Vector3 hullSize);
-        Vector3 standLocal = hullCenter + new Vector3(-hullSize.x * 0.5f - 0.42f, 0f, hullSize.z * 0.30f);
+        Vector3 standLocal = hullCenter + new Vector3(-hullSize.x * 0.5f - StandOut, 0f, hullSize.z * 0.30f);
         Vector3 workLocal = hullCenter + new Vector3(-hullSize.x * 0.08f, hullSize.y * 0.55f, hullSize.z * 0.30f);
         Vector3 standWorld = vehicle.transform.TransformPoint(standLocal);
         Vector3 workWorld = vehicle.transform.TransformPoint(workLocal);
@@ -107,7 +109,8 @@ public class EngineRepairStance : MonoBehaviour
 
         seatPosition = driverRoot.position;
         seatRotation = driverRoot.rotation;
-        standPosition = StandPoint;
+        // A touch of clearance keeps the shoes out of the ground when the body tips at the ankles.
+        standPosition = StandPoint + Vector3.up * StandLift;
 
         driverRoot.SetParent(null, true);
         driverRoot.position = seatPosition;
@@ -209,7 +212,7 @@ public class EngineRepairStance : MonoBehaviour
     {
         if (bone == null)
             return;
-        bone.rotation = Quaternion.AngleAxis(-angle * 0.85f, bodyRight) * bone.rotation;
+        bone.rotation = Quaternion.AngleAxis(-angle, bodyRight) * bone.rotation;
     }
 
     private void ReachIntoBay()
