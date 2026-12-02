@@ -923,7 +923,7 @@ public class RaceManager : MonoBehaviour
         {
             HUD?.SetMessage("Водитель выходит из машины и открывает капот...", 2.6f);
             focus = stance.WorkPoint + Vector3.up * 0.25f;
-            cameraEnd = stance.StandPoint - vehicleForward * 3.6f - vehicleRight * 2.1f + Vector3.up * 2.7f;
+            cameraEnd = stance.StandPoint - vehicleForward * 3.2f - vehicleRight * 1.9f + Vector3.up * 2.35f;
         }
         else
         {

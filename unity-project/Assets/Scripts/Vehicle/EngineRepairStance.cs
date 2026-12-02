@@ -12,8 +12,8 @@ public class EngineRepairStance : MonoBehaviour
     private const float LeanDuration = 0.75f;
     private const float LeanAngle = 36f;
     private const float ArmReach = 32f;
-    private const float StandOut = 0.58f;
-    private const float AnkleHeight = 0.06f;
+    private const float StandOut = 0.18f;
+    private const float AnkleHeight = 0.02f;
 
     public bool Active => active;
     public bool HasDriver { get; private set; }
@@ -95,8 +95,9 @@ public class EngineRepairStance : MonoBehaviour
         Vector3 standWorld = vehicle.transform.TransformPoint(standLocal);
         Vector3 workWorld = vehicle.transform.TransformPoint(workLocal);
         Vector3 hullBottom = vehicle.transform.TransformPoint(hullCenter - Vector3.up * hullSize.y * 0.5f);
-        float ground = GroundUnder(standWorld, hullBottom.y - 0.25f);
-        standWorld = new Vector3(standWorld.x, ground, standWorld.z);
+        // The body sits too high for a man on the road, so he climbs onto the running board.
+        float stepY = RunningBoardHeight(vehicle, hullBottom.y);
+        standWorld = new Vector3(standWorld.x, stepY, standWorld.z);
         WorkPoint = workWorld;
         StandPoint = standWorld;
 
@@ -114,13 +115,13 @@ public class EngineRepairStance : MonoBehaviour
         driverRoot.SetParent(null, true);
         driverRoot.position = seatPosition;
 
-        // Place the driver by his ankles instead of the model pivot, so the shoes always end up
-        // on the road no matter where the imported root happens to sit.
+        // Place the driver by his ankles instead of the model pivot, so the shoes land on the
+        // running board no matter where the imported root happens to sit.
         idleClip.SampleAnimation(animatorRoot, 0f);
         float ankleY = LowestAnkleY();
-        float lift = ground + AnkleHeight - ankleY;
+        float lift = stepY + AnkleHeight - ankleY;
         standPosition = new Vector3(StandPoint.x, seatPosition.y + lift, StandPoint.z);
-        leanPivot = new Vector3(StandPoint.x, ground, StandPoint.z);
+        leanPivot = new Vector3(StandPoint.x, stepY, StandPoint.z);
 
         HasDriver = true;
         active = true;
@@ -265,6 +266,17 @@ public class EngineRepairStance : MonoBehaviour
         return float.IsInfinity(ankle) ? seatPosition.y : ankle;
     }
 
+    private static float RunningBoardHeight(VehicleController1912 vehicle, float hullBottom)
+    {
+        float step = hullBottom + 0.10f;
+        if (vehicle.rearLeft != null)
+        {
+            float axle = vehicle.rearLeft.transform.position.y;
+            step = Mathf.Clamp(axle - 0.10f, hullBottom + 0.04f, axle);
+        }
+        return step;
+    }
+
     private static void VehicleHull(VehicleController1912 vehicle, out Vector3 center, out Vector3 size)
     {
         BoxCollider hull = vehicle.GetComponent<BoxCollider>();
@@ -278,21 +290,4 @@ public class EngineRepairStance : MonoBehaviour
         size = new Vector3(1.75f, 1.4f, 4.2f);
     }
 
-    private float GroundUnder(Vector3 point, float fallback)
-    {
-        RaycastHit[] hits = Physics.RaycastAll(point + Vector3.up * 3f, Vector3.down, 30f, ~0, QueryTriggerInteraction.Ignore);
-        float best = float.NegativeInfinity;
-        bool found = false;
-        foreach (RaycastHit hit in hits)
-        {
-            if (hit.collider == null || hit.collider.transform.IsChildOf(vehicleRoot))
-                continue;
-            if (hit.point.y > best)
-            {
-                best = hit.point.y;
-                found = true;
-            }
-        }
-        return found ? best : fallback;
-    }
 }
