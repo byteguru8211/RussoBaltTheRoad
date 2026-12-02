@@ -187,14 +187,14 @@ public class VehicleEffects1912 : MonoBehaviour
         ParticleSystem.MainModule main = system.main;
         main.loop = true;
         main.startLifetime = isDust ? new ParticleSystem.MinMaxCurve(0.5f, 0.9f) : new ParticleSystem.MinMaxCurve(2.0f, 3.5f);
-        main.startSpeed = isDust ? new ParticleSystem.MinMaxCurve(0.08f, 0.25f) : new ParticleSystem.MinMaxCurve(0.35f, 0.80f);
+        main.startSpeed = isDust ? new ParticleSystem.MinMaxCurve(0.08f, 0.25f) : new ParticleSystem.MinMaxCurve(0.60f, 1.20f);
         main.startSize = isDust ? new ParticleSystem.MinMaxCurve(0.04f, 0.10f) : new ParticleSystem.MinMaxCurve(0.18f, 0.32f);
         // Start alpha stays at one; the lifetime gradient supplies the subtle peak opacity.
         main.startColor = new ParticleSystem.MinMaxGradient(isDust
             ? new Color(0.62f, 0.53f, 0.42f, 1f)
             : new Color(0.42f, 0.41f, 0.38f, 1f));
         main.gravityModifier = isDust ? 0.020f : -0.020f;
-        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.simulationSpace = isDust ? ParticleSystemSimulationSpace.World : ParticleSystemSimulationSpace.Local;
         main.maxParticles = isDust ? 10 : singleRightExhaust ? 28 : 24;
         main.stopAction = ParticleSystemStopAction.None;
         main.scalingMode = ParticleSystemScalingMode.Local;
@@ -209,8 +209,8 @@ public class VehicleEffects1912 : MonoBehaviour
         else
         {
             shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 8f;
-            shape.radius = 0.012f;
+            shape.angle = 12f;
+            shape.radius = 0.018f;
             shape.length = 0.02f;
             // The socket owns its world orientation; emit from the pipe along its local rear axis.
             shape.rotation = new Vector3(0f, 180f, 0f);

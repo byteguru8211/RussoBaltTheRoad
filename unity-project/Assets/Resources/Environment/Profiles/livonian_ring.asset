@@ -32,15 +32,15 @@ MonoBehaviour:
   barrierStyle: 0
   barrierOffset: 0.9
   barrierPostSpacing: 2.8
-  retainingWalls: 0
-  roadsideBarriers: 0
+  retainingWalls: 1
+  roadsideBarriers: 1
   terrainResolution: 385
   terrainSize: 1700
   terrainRelief: 10
   terrainNoiseScale: 0.0045
   mountainHeight: 60
   roadCutBlend: 72
-  retainingWallDrop: 0
+  retainingWallDrop: 3.5
   snowStartHeight: 200
   snowBlendHeight: 12
   snowCoveredGround: 0
