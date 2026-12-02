@@ -11,8 +11,9 @@ public class EngineRepairStance : MonoBehaviour
     private const float ExitDuration = 1.25f;
     private const float LeanDuration = 0.7f;
     private const float LeanAngle = 20f;
-    private const float StandOut = 0.30f;
-    private const float AnkleHeight = 0.02f;
+    private const float BoardInset = 0.16f;
+    private const float AnkleHeight = 0.01f;
+    private const float ArmLift = 14f;
 
     public bool Active => active;
     public bool HasDriver { get; private set; }
@@ -87,14 +88,17 @@ public class EngineRepairStance : MonoBehaviour
         if (rig.animator != null)
             rig.animator.enabled = false;
 
-        VehicleHull(vehicle, out Vector3 hullCenter, out Vector3 hullSize);
-        Vector3 standLocal = hullCenter + new Vector3(-hullSize.x * 0.5f - StandOut, 0f, hullSize.z * 0.30f);
-        Vector3 workLocal = hullCenter + new Vector3(-hullSize.x * 0.08f, hullSize.y * 0.55f, hullSize.z * 0.30f);
-        Vector3 standWorld = vehicle.transform.TransformPoint(standLocal);
-        Vector3 workWorld = vehicle.transform.TransformPoint(workLocal);
-        Vector3 hullBottom = vehicle.transform.TransformPoint(hullCenter - Vector3.up * hullSize.y * 0.5f);
+        // The models carry a running board along each side: its centre is just inside the widest
+        // point of the car and its top sits at axle height, a hand above the road.
+        Bounds local = LocalBounds(vehicle.transform);
+        float boardX = Mathf.Max(0.55f, local.max.x - BoardInset);
+        float frontZ = Mathf.Clamp(local.max.z * 0.48f, 0.55f, local.max.z - 0.45f);
+        // The hood surface sits about a metre above the road on every period car.
+        float hoodY = local.min.y + Mathf.Clamp(local.max.z * 0.25f, 0.9f, 1.15f);
+        Vector3 standWorld = vehicle.transform.TransformPoint(new Vector3(-boardX, 0f, frontZ));
+        Vector3 workWorld = vehicle.transform.TransformPoint(new Vector3(-0.20f, hoodY, frontZ));
         // The body sits too high for a man on the road, so he climbs onto the running board.
-        float stepY = RunningBoardHeight(vehicle, hullBottom.y);
+        float stepY = RunningBoardHeight(vehicle, local, vehicle.transform);
         standWorld = new Vector3(standWorld.x, stepY, standWorld.z);
         WorkPoint = workWorld;
         StandPoint = standWorld;
@@ -187,6 +191,20 @@ public class EngineRepairStance : MonoBehaviour
         // Tip the whole body over the fender around his feet, then keep the shoes flat.
         driverRoot.RotateAround(leanPivot, bodyRight, lean);
         CounterRotateFeet(lean);
+        LiftArms();
+    }
+
+    private void LiftArms()
+    {
+        RotateBone(rig != null ? rig.leftUpperArm : null, -ArmLift);
+        RotateBone(rig != null ? rig.rightUpperArm : null, -ArmLift);
+    }
+
+    private void RotateBone(Transform bone, float degrees)
+    {
+        if (bone == null)
+            return;
+        bone.rotation = Quaternion.AngleAxis(degrees, bodyRight) * bone.rotation;
     }
 
     private void SampleWalk(float progress)
@@ -242,28 +260,50 @@ public class EngineRepairStance : MonoBehaviour
         return float.IsInfinity(ankle) ? seatPosition.y : ankle;
     }
 
-    private static float RunningBoardHeight(VehicleController1912 vehicle, float hullBottom)
+    private static float RunningBoardHeight(VehicleController1912 vehicle, Bounds local, Transform root)
     {
-        float step = hullBottom + 0.08f;
+        // The board top is level with the wheel centre, so the axle height is the honest reference.
         if (vehicle.rearLeft != null)
-        {
-            float axle = vehicle.rearLeft.transform.position.y;
-            step = Mathf.Clamp(axle - 0.08f, hullBottom + 0.03f, axle - 0.02f);
-        }
-        return step;
+            return vehicle.rearLeft.transform.position.y + 0.02f;
+        return root.TransformPoint(new Vector3(0f, local.min.y + 0.16f, 0f)).y;
     }
 
-    private static void VehicleHull(VehicleController1912 vehicle, out Vector3 center, out Vector3 size)
+    private static Bounds LocalBounds(Transform root)
     {
-        BoxCollider hull = vehicle.GetComponent<BoxCollider>();
-        if (hull != null && hull.size.sqrMagnitude > 0.01f)
+        bool found = false;
+        Bounds world = new Bounds(root.position, new Vector3(1.8f, 1.4f, 4.2f));
+        foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>(true))
         {
-            center = hull.center;
-            size = hull.size;
-            return;
+            if (renderer == null || !renderer.enabled)
+                continue;
+            if (renderer is ParticleSystemRenderer || renderer is TrailRenderer || renderer is LineRenderer)
+                continue;
+            if (!found)
+            {
+                world = renderer.bounds;
+                found = true;
+            }
+            else
+            {
+                world.Encapsulate(renderer.bounds);
+            }
         }
-        center = new Vector3(0f, 0.7f, 0f);
-        size = new Vector3(1.75f, 1.4f, 4.2f);
+        if (!found)
+            return new Bounds(Vector3.zero, new Vector3(1.8f, 1.4f, 4.2f));
+
+        Vector3 min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+        Vector3 max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
+        for (int corner = 0; corner < 8; corner++)
+        {
+            Vector3 offset = new Vector3(
+                (corner & 1) == 0 ? -world.extents.x : world.extents.x,
+                (corner & 2) == 0 ? -world.extents.y : world.extents.y,
+                (corner & 4) == 0 ? -world.extents.z : world.extents.z);
+            Vector3 point = root.InverseTransformPoint(world.center + offset);
+            min = Vector3.Min(min, point);
+            max = Vector3.Max(max, point);
+        }
+        return new Bounds((min + max) * 0.5f, max - min);
     }
 
 }
