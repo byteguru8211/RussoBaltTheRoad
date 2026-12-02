@@ -9,10 +9,9 @@ using UnityEngine;
 public class EngineRepairStance : MonoBehaviour
 {
     private const float ExitDuration = 1.25f;
-    private const float LeanDuration = 0.75f;
-    private const float LeanAngle = 36f;
-    private const float ArmReach = 32f;
-    private const float StandOut = 0.18f;
+    private const float LeanDuration = 0.7f;
+    private const float LeanAngle = 20f;
+    private const float StandOut = 0.30f;
     private const float AnkleHeight = 0.02f;
 
     public bool Active => active;
@@ -46,7 +45,6 @@ public class EngineRepairStance : MonoBehaviour
     private float phaseTimer;
     private float lean;
     private float idleTime;
-    private float workTime;
 
     /// <summary>Detaches the driver of the given car. Returns null when the car has no driver rig.</summary>
     public static EngineRepairStance Begin(VehicleController1912 vehicle)
@@ -129,7 +127,6 @@ public class EngineRepairStance : MonoBehaviour
         phaseTimer = 0f;
         lean = 0f;
         idleTime = 0f;
-        workTime = 0f;
     }
 
     /// <summary>Puts the driver back on the seat and restores the rig.</summary>
@@ -190,7 +187,6 @@ public class EngineRepairStance : MonoBehaviour
         // Tip the whole body over the fender around his feet, then keep the shoes flat.
         driverRoot.RotateAround(leanPivot, bodyRight, lean);
         CounterRotateFeet(lean);
-        ReachIntoBay();
     }
 
     private void SampleWalk(float progress)
@@ -223,26 +219,6 @@ public class EngineRepairStance : MonoBehaviour
         bone.rotation = Quaternion.AngleAxis(-angle, bodyRight) * bone.rotation;
     }
 
-    private void ReachIntoBay()
-    {
-        workTime += Time.unscaledDeltaTime;
-        // Arms swing forward into the engine bay and keep a small working motion.
-        float wobble = Mathf.Sin(workTime * 2.3f) * 5f + Mathf.Sin(workTime * 4.7f) * 2f;
-        RotateArm(rig != null ? rig.leftUpperArm : null, -(ArmReach + wobble));
-        RotateArm(rig != null ? rig.rightUpperArm : null, -(ArmReach - wobble * 0.6f));
-        RotateArm(rig != null ? rig.leftForearm : null, -(12f + wobble * 0.5f));
-        RotateArm(rig != null ? rig.rightForearm : null, -(12f - wobble * 0.4f));
-        // Head follows the hands into the bay.
-        RotateArm(rig != null ? rig.neck : null, 10f);
-    }
-
-    private void RotateArm(Transform bone, float angle)
-    {
-        if (bone == null)
-            return;
-        bone.rotation = Quaternion.AngleAxis(angle, bodyRight) * bone.rotation;
-    }
-
     private float LowestAnkleY()
     {
         float ankle = float.PositiveInfinity;
@@ -268,11 +244,11 @@ public class EngineRepairStance : MonoBehaviour
 
     private static float RunningBoardHeight(VehicleController1912 vehicle, float hullBottom)
     {
-        float step = hullBottom + 0.10f;
+        float step = hullBottom + 0.08f;
         if (vehicle.rearLeft != null)
         {
             float axle = vehicle.rearLeft.transform.position.y;
-            step = Mathf.Clamp(axle - 0.10f, hullBottom + 0.04f, axle);
+            step = Mathf.Clamp(axle - 0.08f, hullBottom + 0.03f, axle - 0.02f);
         }
         return step;
     }
