@@ -186,16 +186,16 @@ public class VehicleEffects1912 : MonoBehaviour
         system.Stop();
         ParticleSystem.MainModule main = system.main;
         main.loop = true;
-        main.startLifetime = isDust ? new ParticleSystem.MinMaxCurve(0.5f, 0.9f) : new ParticleSystem.MinMaxCurve(2.0f, 3.5f);
-        main.startSpeed = isDust ? new ParticleSystem.MinMaxCurve(0.08f, 0.25f) : new ParticleSystem.MinMaxCurve(0.60f, 1.20f);
-        main.startSize = isDust ? new ParticleSystem.MinMaxCurve(0.04f, 0.10f) : new ParticleSystem.MinMaxCurve(0.18f, 0.32f);
+        main.startLifetime = isDust ? new ParticleSystem.MinMaxCurve(0.5f, 0.9f) : new ParticleSystem.MinMaxCurve(1.1f, 1.9f);
+        main.startSpeed = isDust ? new ParticleSystem.MinMaxCurve(0.08f, 0.25f) : new ParticleSystem.MinMaxCurve(3.0f, 5.2f);
+        main.startSize = isDust ? new ParticleSystem.MinMaxCurve(0.04f, 0.10f) : new ParticleSystem.MinMaxCurve(0.22f, 0.40f);
         // Start alpha stays at one; the lifetime gradient supplies the subtle peak opacity.
         main.startColor = new ParticleSystem.MinMaxGradient(isDust
             ? new Color(0.62f, 0.53f, 0.42f, 1f)
             : new Color(0.42f, 0.41f, 0.38f, 1f));
         main.gravityModifier = isDust ? 0.020f : -0.020f;
-        main.simulationSpace = isDust ? ParticleSystemSimulationSpace.World : ParticleSystemSimulationSpace.Local;
-        main.maxParticles = isDust ? 10 : singleRightExhaust ? 28 : 24;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = isDust ? 10 : singleRightExhaust ? 48 : 40;
         main.stopAction = ParticleSystemStopAction.None;
         main.scalingMode = ParticleSystemScalingMode.Local;
         main.playOnAwake = false;
@@ -241,8 +241,8 @@ public class VehicleEffects1912 : MonoBehaviour
         size.enabled = true;
         AnimationCurve sizeCurve = new AnimationCurve(
             new Keyframe(0f, isDust ? 0.60f : 1f),
-            new Keyframe(0.30f, isDust ? 1f : 1.16f),
-            new Keyframe(1f, isDust ? 1.15f : 3f));
+            new Keyframe(0.30f, isDust ? 1f : 1.22f),
+            new Keyframe(1f, isDust ? 1.15f : 2.6f));
         size.size = new ParticleSystem.MinMaxCurve(1f, sizeCurve);
         ParticleSystem.RotationOverLifetimeModule rotation = system.rotationOverLifetime;
         rotation.enabled = true;
@@ -416,7 +416,7 @@ public class VehicleEffects1912 : MonoBehaviour
         float throttle = Mathf.Clamp01(vehicle.Throttle);
         bool engineActive = vehicle.engineRunning && vehicle.enabled;
         float exhaustRate = engineActive
-            ? Mathf.Lerp(20f, 32f, Mathf.Pow(throttle, 0.65f)) * distanceFade
+            ? Mathf.Lerp(24f, 38f, Mathf.Pow(throttle, 0.65f)) * distanceFade
             * Mathf.Lerp(0.20f, 1f, Mathf.Clamp01((cameraDistance - 1.2f) / 4.5f))
             : 0f;
         if (leftExhaust != null)

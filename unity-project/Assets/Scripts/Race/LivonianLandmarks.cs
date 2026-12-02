@@ -10,19 +10,6 @@ public static class LivonianLandmarks
         if (track == null || route == null || parent == null) return;
         if (track.id != "livonian_ring") return;
 
-        Material terrace = TerraceMaterial();
-        GameObject paddock = Place("Livonian_Paddock", 0f, 0f, 0f, route, parent, false, Vector2.zero, out _);
-        if (paddock != null)
-        {
-            Vector3 start = route.StartPoint;
-            paddock.transform.position = new Vector3(start.x, start.y - 0.02f, start.z);
-            CreatePad(parent, paddock.transform.position + Vector3.down * 1.55f, new Vector3(58f, 3f, 102f), terrace, true);
-            AddLocalCollider(paddock.transform, "PitBuildingCollider", new Vector3(19f, 3.6f, 2f), new Vector3(12f, 7.2f, 60f));
-            AddLocalCollider(paddock.transform, "GrandstandCollider", new Vector3(-14f, 3.2f, 0f), new Vector3(10f, 6.4f, 32f));
-            AddLocalCollider(paddock.transform, "GantryLeftCollider", new Vector3(-7f, 4f, -1f), new Vector3(1.4f, 8f, 1.4f));
-            AddLocalCollider(paddock.transform, "GantryRightCollider", new Vector3(7f, 4f, -1f), new Vector3(1.4f, 8f, 1.4f));
-        }
-
         Place("Livonian_Village", 0.16f, -1f, 64f, route, parent, true, new Vector2(104f, 86f), out GameObject village);
         if (village != null) AddMeshColliders(village);
 
@@ -128,15 +115,6 @@ public static class LivonianLandmarks
             else Object.DestroyImmediate(existing);
         }
         pad.isStatic = true;
-    }
-
-    private static void AddLocalCollider(Transform parent, string name, Vector3 localCenter, Vector3 size)
-    {
-        GameObject target = new GameObject(name);
-        target.transform.SetParent(parent, false);
-        target.transform.localPosition = localCenter;
-        BoxCollider collider = target.AddComponent<BoxCollider>();
-        collider.size = size;
     }
 
     private static void AddMeshColliders(GameObject instance)

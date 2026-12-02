@@ -38,7 +38,7 @@ MonoBehaviour:
   terrainSize: 1700
   terrainRelief: 10
   terrainNoiseScale: 0.0045
-  mountainHeight: 60
+  mountainHeight: 0
   roadCutBlend: 72
   retainingWallDrop: 3.5
   snowStartHeight: 200
