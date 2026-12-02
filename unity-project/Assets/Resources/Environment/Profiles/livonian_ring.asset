@@ -80,7 +80,7 @@ MonoBehaviour:
   bloomIntensity: 0.3
   exposure: 0.22
   vignetteIntensity: 0.18
-  horizonLayerCount: 4
+  horizonLayerCount: 0
   horizonRadius: 650
   horizonSpacing: 240
   horizonHeight: 150

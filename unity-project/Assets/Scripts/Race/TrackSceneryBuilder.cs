@@ -351,13 +351,14 @@ public static class TrackSceneryBuilder
 
     private static void CreateHorizon(Transform parent, TrackEnvironmentProfile profile, Vector3 center, System.Random random)
     {
+        if (profile == null || profile.horizonLayerCount <= 0) return;
         Material[] materials =
         {
             RaceMaterialFactory.CreateUnlit("HorizonNear", profile.horizonNear),
             RaceMaterialFactory.CreateUnlit("HorizonMiddle", profile.horizonMiddle),
             RaceMaterialFactory.CreateUnlit("HorizonFar", profile.horizonFar)
         };
-        for (int layer = 0; layer < Mathf.Clamp(profile.horizonLayerCount, 1, 5); layer++)
+        for (int layer = 0; layer < Mathf.Clamp(profile.horizonLayerCount, 0, 5); layer++)
         {
             List<Vector3> vertices = new List<Vector3>();
             List<Vector2> uvs = new List<Vector2>();

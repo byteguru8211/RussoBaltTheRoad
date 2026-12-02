@@ -383,6 +383,7 @@ public class TrackEnvironmentProfile : ScriptableObject
                 profile.skyGroundColor = new Color(0.33f, 0.38f, 0.27f);
                 profile.atmosphereThickness = 0.85f;
                 profile.horizonHeight = 170f;
+                profile.horizonLayerCount = 0;
                 profile.horizonRadius = 600f;
                 profile.horizonSpacing = 230f;
                 profile.horizonNear = new Color(0.22f, 0.34f, 0.24f);
