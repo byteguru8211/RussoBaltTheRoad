@@ -8,6 +8,7 @@ public class StoryUI : MonoBehaviour
     private Text bodyText;
     private string fullText;
     private bool skipping;
+    private RenderTexture trackPreviewTexture;
 
     public static void Show(string title, string text, string previewResource, Action complete)
     {
@@ -19,7 +20,34 @@ public class StoryUI : MonoBehaviour
     private void Build(string title, string text, string previewResource, Action complete)
     {
         Canvas canvas = UIUtils.CreateCanvas("StoryCanvas", 40);
-        UIUtils.Background(canvas.transform, string.IsNullOrEmpty(previewResource) ? "UI/Hero" : previewResource, Color.white);
+        // Фон — реальная выбранная трасса: делаем скриншот с камеры гонки.
+        // Если камера недоступна — используем переданный превью-ресурс (или UI/Hero).
+        // Всегда показываем реальную выбранную трассу: скриншот с камеры гонки.
+        Camera raceCamera = Camera.main;
+        if (raceCamera != null)
+        {
+            trackPreviewTexture = new RenderTexture(1920, 1080, 24);
+            RenderTexture previousTarget = raceCamera.targetTexture;
+            raceCamera.targetTexture = trackPreviewTexture;
+            raceCamera.Render();
+            raceCamera.targetTexture = previousTarget;
+
+            GameObject rawGo = new GameObject("TrackPreview", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+            rawGo.transform.SetParent(canvas.transform, false);
+            RectTransform rawRect = rawGo.GetComponent<RectTransform>();
+            rawRect.anchorMin = Vector2.zero;
+            rawRect.anchorMax = Vector2.one;
+            rawRect.offsetMin = Vector2.zero;
+            rawRect.offsetMax = Vector2.zero;
+            RawImage rawImage = rawGo.GetComponent<RawImage>();
+            rawImage.texture = trackPreviewTexture;
+            rawImage.color = Color.white;
+            rawImage.raycastTarget = false;
+        }
+        else
+        {
+            UIUtils.Background(canvas.transform, string.IsNullOrEmpty(previewResource) ? "UI/Hero" : previewResource, Color.white);
+        }
         UIUtils.Scrim(canvas.transform, "StoryPanel", new Color(0.025f, 0.050f, 0.042f, 0.92f), new Vector2(0f, 0f), new Vector2(0.60f, 1f), Vector2.zero, Vector2.zero);
         UIUtils.Scrim(canvas.transform, "EdgeShade", new Color(0.02f, 0.04f, 0.03f, 0.38f), new Vector2(0.60f, 0f), new Vector2(0.72f, 1f), Vector2.zero, Vector2.zero);
         UIUtils.Panel(canvas.transform, "BrassRule", UITheme.Brass, new Vector2(0.06f, 0.92f), new Vector2(0.54f, 0.925f), Vector2.zero, Vector2.zero, false);
@@ -47,6 +75,11 @@ public class StoryUI : MonoBehaviour
 
     private void Close(Action complete)
     {
+        if (trackPreviewTexture != null)
+        {
+            Destroy(trackPreviewTexture);
+            trackPreviewTexture = null;
+        }
         Canvas canvas = GameObject.Find("StoryCanvas")?.GetComponent<Canvas>();
         if (canvas != null) Destroy(canvas.gameObject);
         Destroy(gameObject);
