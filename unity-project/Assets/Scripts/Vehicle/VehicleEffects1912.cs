@@ -186,14 +186,14 @@ public class VehicleEffects1912 : MonoBehaviour
         system.Stop();
         ParticleSystem.MainModule main = system.main;
         main.loop = true;
-        main.startLifetime = isDust ? new ParticleSystem.MinMaxCurve(0.5f, 0.9f) : new ParticleSystem.MinMaxCurve(1.2f, 1.9f);
-        main.startSpeed = isDust ? new ParticleSystem.MinMaxCurve(0.08f, 0.25f) : new ParticleSystem.MinMaxCurve(0.18f, 0.42f);
-        main.startSize = isDust ? new ParticleSystem.MinMaxCurve(0.04f, 0.10f) : new ParticleSystem.MinMaxCurve(0.05f, 0.085f);
+        main.startLifetime = isDust ? new ParticleSystem.MinMaxCurve(0.5f, 0.9f) : new ParticleSystem.MinMaxCurve(1.5f, 2.4f);
+        main.startSpeed = isDust ? new ParticleSystem.MinMaxCurve(0.08f, 0.25f) : new ParticleSystem.MinMaxCurve(0.25f, 0.60f);
+        main.startSize = isDust ? new ParticleSystem.MinMaxCurve(0.04f, 0.10f) : new ParticleSystem.MinMaxCurve(0.09f, 0.16f);
         // Start alpha stays at one; the lifetime gradient supplies the subtle peak opacity.
         main.startColor = new ParticleSystem.MinMaxGradient(isDust
             ? new Color(0.62f, 0.53f, 0.42f, 1f)
             : new Color(0.42f, 0.41f, 0.38f, 1f));
-        main.gravityModifier = isDust ? 0.020f : -0.015f;
+        main.gravityModifier = isDust ? 0.020f : -0.020f;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         main.maxParticles = isDust ? 10 : singleRightExhaust ? 28 : 24;
         main.stopAction = ParticleSystemStopAction.None;
@@ -209,8 +209,8 @@ public class VehicleEffects1912 : MonoBehaviour
         else
         {
             shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 5f;
-            shape.radius = 0.008f;
+            shape.angle = 8f;
+            shape.radius = 0.012f;
             shape.length = 0.02f;
             // The socket owns its world orientation; emit from the pipe along its local rear axis.
             shape.rotation = new Vector3(0f, 180f, 0f);
@@ -231,8 +231,8 @@ public class VehicleEffects1912 : MonoBehaviour
         }, new[]
         {
             new GradientAlphaKey(0f, 0f),
-            new GradientAlphaKey(isDust ? 0.035f : 0.10f, 0.18f),
-            new GradientAlphaKey(isDust ? 0.012f : 0.045f, 0.58f),
+            new GradientAlphaKey(isDust ? 0.035f : 0.35f, 0.18f),
+            new GradientAlphaKey(isDust ? 0.012f : 0.18f, 0.58f),
             new GradientAlphaKey(0f, 1f)
         });
         color.color = new ParticleSystem.MinMaxGradient(gradient);
@@ -249,7 +249,7 @@ public class VehicleEffects1912 : MonoBehaviour
         rotation.z = new ParticleSystem.MinMaxCurve(isDust ? -14f : -8f, isDust ? 14f : 8f);
         ParticleSystem.NoiseModule noise = system.noise;
         noise.enabled = true;
-        noise.strength = isDust ? 0.045f : 0.018f;
+        noise.strength = isDust ? 0.045f : 0.030f;
         noise.frequency = isDust ? 0.30f : 0.18f;
 
         ParticleSystemRenderer renderer = system.GetComponent<ParticleSystemRenderer>();
@@ -258,7 +258,7 @@ public class VehicleEffects1912 : MonoBehaviour
         renderer.alignment = ParticleSystemRenderSpace.View;
         renderer.sortMode = ParticleSystemSortMode.YoungestInFront;
         renderer.minParticleSize = 0.005f;
-        renderer.maxParticleSize = isDust ? 0.14f : 0.38f;
+        renderer.maxParticleSize = isDust ? 0.14f : 0.50f;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         renderer.receiveShadows = false;
         system.Play();
@@ -416,16 +416,18 @@ public class VehicleEffects1912 : MonoBehaviour
         float throttle = Mathf.Clamp01(vehicle.Throttle);
         bool engineActive = vehicle.engineRunning && vehicle.enabled;
         float exhaustRate = engineActive
-            ? Mathf.Lerp(6f, 11f, Mathf.Pow(throttle, 0.65f)) * distanceFade
+            ? Mathf.Lerp(10f, 18f, Mathf.Pow(throttle, 0.65f)) * distanceFade
             * Mathf.Lerp(0.20f, 1f, Mathf.Clamp01((cameraDistance - 1.2f) / 4.5f))
             : 0f;
         if (leftExhaust != null)
         {
+            if (!leftExhaust.isPlaying) leftExhaust.Play();
             ParticleSystem.EmissionModule leftEmission = leftExhaust.emission;
             leftEmission.rateOverTime = exhaustRate * 0.5f;
         }
         if (rightExhaust != null)
         {
+            if (!rightExhaust.isPlaying) rightExhaust.Play();
             ParticleSystem.EmissionModule rightEmission = rightExhaust.emission;
             rightEmission.rateOverTime = exhaustRate * (singleRightExhaust ? 1f : 0.5f);
         }

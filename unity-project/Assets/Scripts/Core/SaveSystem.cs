@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public static class SaveSystem
 {
@@ -268,6 +269,7 @@ public static class SaveSystem
         settings.selectedTrackId = NormalizeIdentifier(settings.selectedTrackId, DefaultTrackId);
         int qualityCount = QualitySettings.names.Length;
         settings.qualityLevel = qualityCount > 0 ? Mathf.Clamp(settings.qualityLevel, 0, qualityCount - 1) : 0;
+        RepairKeyBindings(settings);
         return settings;
     }
 
@@ -332,6 +334,27 @@ public static class SaveSystem
                 return fallback;
         }
         return trimmed;
+    }
+
+    private static void RepairKeyBindings(SettingsData settings)
+    {
+        if (settings.keyThrottle == Key.None) settings.keyThrottle = Key.W;
+        if (settings.keyBrake == Key.None) settings.keyBrake = Key.S;
+        if (settings.keySteerLeft == Key.None) settings.keySteerLeft = Key.A;
+        if (settings.keySteerRight == Key.None) settings.keySteerRight = Key.D;
+        if (settings.keyClutch == Key.None) settings.keyClutch = Key.LeftShift;
+        if (settings.keyHandbrake == Key.None) settings.keyHandbrake = Key.Space;
+        if (settings.keyBoost == Key.None) settings.keyBoost = Key.N;
+        if (settings.keyReverse == Key.None) settings.keyReverse = Key.R;
+        if (settings.keyStartEngine == Key.None) settings.keyStartEngine = Key.F;
+        if (settings.keyReset == Key.None) settings.keyReset = Key.Backspace;
+        if (settings.keyCamera == Key.None) settings.keyCamera = Key.C;
+        if (settings.keyHorn == Key.None) settings.keyHorn = Key.H;
+        if (settings.keyPause == Key.None) settings.keyPause = Key.Escape;
+        if (settings.keyGear1 == Key.None) settings.keyGear1 = Key.Digit1;
+        if (settings.keyGear2 == Key.None) settings.keyGear2 = Key.Digit2;
+        if (settings.keyGear3 == Key.None) settings.keyGear3 = Key.Digit3;
+        if (settings.keyGear4 == Key.None) settings.keyGear4 = Key.Digit4;
     }
 
     private static float NormalizeVolume(float value, float fallback)

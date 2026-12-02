@@ -93,7 +93,8 @@ public class TrackBuilder : MonoBehaviour
         CreateRoadMesh();
         CreateTrackSections();
         CreateCurbs();
-        CreateBarriers();
+        if (profile.roadsideBarriers)
+            CreateBarriers();
         CreateStartGantry();
         if (track.id == "livonian_ring")
         {

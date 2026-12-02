@@ -115,13 +115,12 @@ public class SettingsUI : MonoBehaviour
             UIUtils.Text(keyBindingsPanel.transform, "Label_" + id, label, 20, UITheme.Cream, TextAnchor.MiddleLeft,
                 new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, y - 24), new Vector2(360, y + 4));
             Key current = settings.GetKey(id, Key.None);
-            Button button = null;
-            button = UIUtils.Button(keyBindingsPanel.transform, "Key_" + id, current == Key.None ? "—" : current.ToString(),
+            Button button = UIUtils.Button(keyBindingsPanel.transform, "Key_" + id, current == Key.None ? "—" : current.ToString(),
                 new Vector2(0, 1), new Vector2(0, 1), new Vector2(380, y - 26), new Vector2(700, y + 6), () =>
                 {
                     rebindAction = id;
-                    rebindButton = button;
-                    Text labelComponent = button.GetComponentInChildren<Text>();
+                    rebindButton = rebindButtons[id];
+                    Text labelComponent = rebindButton.GetComponentInChildren<Text>();
                     if (labelComponent != null) labelComponent.text = "Нажмите...";
                 }, 18);
             rebindButtons[id] = button;

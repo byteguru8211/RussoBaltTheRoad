@@ -32,6 +32,7 @@ public class TrackEnvironmentProfile : ScriptableObject
     public float barrierOffset = 0.55f;
     public float barrierPostSpacing = 3.2f;
     public bool retainingWalls;
+    public bool roadsideBarriers = true;
 
     [Header("Terrain")]
     public int terrainResolution = 193;
@@ -351,7 +352,9 @@ public class TrackEnvironmentProfile : ScriptableObject
                 profile.barrierStyle = BarrierStyle.WoodFence;
                 profile.barrierOffset = 0.9f;
                 profile.barrierPostSpacing = 2.8f;
-                profile.retainingWalls = true;
+                profile.roadsideBarriers = false;
+                profile.retainingWalls = false;
+                profile.retainingWallDrop = 0f;
                 profile.terrainResolution = 385;
                 profile.terrainSize = 1700f;
                 profile.terrainRelief = 14f;
