@@ -705,11 +705,15 @@ public class VehicleController1912 : MonoBehaviour
             // Heat comes from load (throttle x revs); airflow at speed carries it away again, so a
             // long climb on high revs in a low gear cooks the engine while cruising stays cool.
             float rpmLoad = Mathf.Clamp01(rpm / Mathf.Max(1f, rpmLimiter));
-            float load = Mathf.Clamp01(input.throttle) * Mathf.Lerp(0.32f, 1f, rpmLoad);
-            float airflow = Mathf.Clamp01(planarSpeed / 24f);
-            float heatTarget = Mathf.Max(62f, 62f + load * 66f - airflow * 18f);
-            float heatRate = heatTarget > temperature ? 2.6f : 1.9f;
+            float load = Mathf.Clamp01(input.throttle) * Mathf.Lerp(0.28f, 1f, rpmLoad);
+            float airflow = Mathf.Clamp01(planarSpeed / 25f);
+            // The thermostat holds normal running at about 74-96 degrees: light throttle and open
+            // road are comfortably cool, only a long hard pull at low speed climbs towards boiling.
+            float heatTarget = 74f + load * 46f - airflow * 24f;
+            heatTarget = Mathf.Clamp(heatTarget, 70f, 126f);
+            float heatRate = heatTarget > temperature ? 1.8f : 1.4f;
             temperature = Mathf.MoveTowards(temperature, heatTarget, heatRate * dt);
+            temperature = Mathf.Min(temperature, 130f);
             if (temperature >= overheatTemperature)
             {
                 overheatTimer += dt;

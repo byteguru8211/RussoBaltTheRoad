@@ -628,6 +628,19 @@ public class RaceManager : MonoBehaviour
         if (playerInput != null) playerInput.enabled = false;
         UpdatePosition();
         HUD?.SetMessage("Финиш · плавное торможение", 2.5f);
+        // Watch the car finish from outside instead of through the windscreen.
+        if (!networkMode)
+            StartFinishCamera();
+    }
+
+    private void StartFinishCamera()
+    {
+        Camera viewCamera = Camera.main;
+        if (viewCamera == null)
+            return;
+        CameraController1912 controller = viewCamera.GetComponent<CameraController1912>();
+        if (controller != null)
+            controller.SetCamera(CameraMode.Cinematic, false);
     }
 
     private void UpdateLocalFinishSettle()
