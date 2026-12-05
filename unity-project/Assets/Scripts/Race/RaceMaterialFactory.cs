@@ -153,7 +153,7 @@ public static class RaceMaterialFactory
         {
             material.SetTexture("_BumpMap", EnsureLinearCopy(normalMap, generatedTextures, normalCache));
             material.SetFloat("_BumpScale", 0.7f);
-            material.EnableKeyword("_NORMALMAP");
+            SetLocalKeyword(material, "_NORMALMAP", true);
         }
         if (roughnessMap != null)
         {
@@ -167,10 +167,26 @@ public static class RaceMaterialFactory
             material.SetTexture("_MetallicGlossMap", packed);
             material.SetFloat("_Metallic", 0f);
             material.SetFloat("_Smoothness", 1f);
-            material.EnableKeyword("_METALLICSPECGLOSSMAP");
+            SetLocalKeyword(material, "_METALLICSPECGLOSSMAP", true);
         }
         SetWorldTiling(material, tileMeters);
         return material;
+    }
+
+    // URP 17 declares its surface keywords as local, and Material.EnableKeyword does not
+    // touch those: without this the roughness map was ignored and every surface stayed at
+    // full smoothness, mirroring the sky like wet ice.
+    public static void SetLocalKeyword(Material material, string keyword, bool enabled)
+    {
+        if (material == null) return;
+        Shader shader = material.shader;
+        if (shader != null && shader.keywordSpace.FindKeyword(keyword).isValid)
+        {
+            material.SetKeyword(new LocalKeyword(shader, keyword), enabled);
+            return;
+        }
+        if (enabled) material.EnableKeyword(keyword);
+        else material.DisableKeyword(keyword);
     }
 
     public static void SetWorldTiling(Material material, float metersPerTile)

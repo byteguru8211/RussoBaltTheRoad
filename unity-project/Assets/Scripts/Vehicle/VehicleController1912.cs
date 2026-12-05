@@ -98,7 +98,7 @@ public class VehicleController1912 : MonoBehaviour
     [Tooltip("Hard failure temperature: the engine seizes and needs a repair.")]
     public float engineFailureTemperature = 118f;
     [Tooltip("Seconds spent above the overheat threshold before the engine fails.")]
-    public float overheatFailureTime = 9f;
+    public float overheatFailureTime = 18f;
     [Tooltip("A blown engine cannot be restarted until the car is repaired.")]
     public bool engineBlown;
     public float overheatTimer;
@@ -702,23 +702,28 @@ public class VehicleController1912 : MonoBehaviour
         if (engineRunning)
         {
             fuel = Mathf.Max(0f, fuel - (0.012f + input.throttle * 0.055f) * dt);
-            // Heat comes from load (throttle x revs); airflow at speed carries it away again, so a
-            // long climb on high revs in a low gear cooks the engine while cruising stays cool.
+            // Heat comes from load (throttle x revs); airflow at speed carries part of it away.
+            // A period engine has no real radiator margin: holding the throttle flat for a long
+            // time still creeps towards the red zone, while a climb in a low gear cooks it fast.
             float rpmLoad = Mathf.Clamp01(rpm / Mathf.Max(1f, rpmLimiter));
-            float load = Mathf.Clamp01(input.throttle) * Mathf.Lerp(0.28f, 1f, rpmLoad);
-            float airflow = Mathf.Clamp01(planarSpeed / 25f);
-            // The thermostat holds normal running at about 74-96 degrees: light throttle and open
-            // road are comfortably cool, only a long hard pull at low speed climbs towards boiling.
-            float heatTarget = 74f + load * 46f - airflow * 24f;
-            heatTarget = Mathf.Clamp(heatTarget, 70f, 126f);
-            float heatRate = heatTarget > temperature ? 1.8f : 1.4f;
+            float load = Mathf.Clamp01(input.throttle) * Mathf.Lerp(0.30f, 1f, rpmLoad);
+            float airflow = Mathf.Clamp01(planarSpeed / 30f);
+            // Light throttle cruising sits comfortably at 80-95 degrees. A sustained full-throttle
+            // run levels off just above the warning band, and low-speed slogging heads for boiling.
+            float heatTarget = 76f + load * 49f - airflow * 8f;
+            // Rivals cannot nurse a temperature gauge, so their engines only warm up;
+            // the player's car is the one that can be cooked by a long flat-out run.
+            if (!isPlayer) heatTarget = 76f + (heatTarget - 76f) * 0.4f;
+            heatTarget = Mathf.Clamp(heatTarget, 70f, 128f);
+            float heatRate = heatTarget > temperature ? 1.9f : 1.35f;
             temperature = Mathf.MoveTowards(temperature, heatTarget, heatRate * dt);
-            temperature = Mathf.Min(temperature, 130f);
+            temperature = Mathf.Min(temperature, 132f);
             if (temperature >= overheatTemperature)
             {
-                overheatTimer += dt;
-                // Running this hot keeps grinding the engine even before it seizes.
-                damage = Mathf.Clamp(damage + 1.6f * dt, 0f, 100f);
+                // How far past the warning line the needle is decides how fast the engine suffers.
+                float severity = Mathf.Clamp01((temperature - overheatTemperature) / 9f);
+                overheatTimer += dt * Mathf.Lerp(0.35f, 1.6f, severity);
+                if (isPlayer) damage = Mathf.Clamp(damage + Mathf.Lerp(0.25f, 2.2f, severity) * dt, 0f, 100f);
             }
             else
             {

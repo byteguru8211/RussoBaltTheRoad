@@ -88,14 +88,21 @@ public static class TrackSceneryBuilder
                 continue;
             }
             occupied.Add(position);
-            if (profile.treeSnowChance > 0f && random.NextDouble() < profile.treeSnowChance)
-                AddSnowCap(tree, random, snowMaterial, resource != "Birch");
+            bool conifer = resource == "Pine" || resource == "Conifer";
+            // Snow-covered ground means winter: only conifers keep their needles, and they carry
+            // snow on every tier instead of an odd white pom-pom on the crown.
+            float snowChance = profile.snowCoveredGround ? 1f : profile.treeSnowChance;
+            if (conifer && snowChance > 0f && random.NextDouble() < snowChance)
+                AddSnowCap(tree, random, snowMaterial, true);
             RegisterTreeCulling(tree);
         }
     }
 
     private static string SelectTreeResource(TrackEnvironmentProfile profile, string scenery, System.Random random)
     {
+        // In winter a bare deciduous tree has no green crown to show, so only conifers are placed.
+        if (profile.snowCoveredGround)
+            return "Pine";
         if (scenery == "coast" || scenery == "town" || scenery == "speedway")
         {
             string[] biomeTrees = scenery == "coast" ? new[] { "Oak", "Birch", "Oak", "Pine" } : new[] { "Oak", "Birch" };
@@ -154,16 +161,27 @@ public static class TrackSceneryBuilder
         List<Vector3> vertices = new List<Vector3>();
         List<Vector2> uvs = new List<Vector2>();
         List<int> triangles = new List<int>();
-        float height = bounds.size.y * (conifer ? 0.3f : 0.16f);
-        float radius = bounds.size.x * (conifer ? 0.23f : 0.3f);
-        Vector3 worldCenter = new Vector3(bounds.center.x, bounds.max.y - height * 0.25f, bounds.center.z);
-        Quaternion worldRotation = Quaternion.Euler(0f, random.Next(0, 360), 0f);
         Vector3 lossyScale = tree.transform.lossyScale;
-        Vector3 localCenter = tree.transform.InverseTransformPoint(worldCenter);
-        Quaternion localRotation = Quaternion.Inverse(tree.transform.rotation) * worldRotation;
-        float localHeight = height / Mathf.Max(0.001f, lossyScale.y);
-        float localRadius = radius / Mathf.Max(0.001f, Mathf.Max(lossyScale.x, lossyScale.z));
-        TrackMeshBuilder.AddCylinder(vertices, uvs, triangles, localCenter, localRadius, localRadius * (conifer ? 0.08f : 0.86f), localHeight, 9, localRotation);
+        Quaternion localTreeRotation = Quaternion.Inverse(tree.transform.rotation);
+        float localHeightScale = Mathf.Max(0.001f, lossyScale.y);
+        float localRadiusScale = Mathf.Max(0.001f, Mathf.Max(lossyScale.x, lossyScale.z));
+        // Four thin snow shells hugging the conifer's tiers read as snow-laden branches,
+        // while the dark needles stay visible between them.
+        int layers = conifer ? 4 : 1;
+        for (int layer = 0; layer < layers; layer++)
+        {
+            float along = conifer ? 0.40f + layer * 0.16f : 0.86f;
+            float layerRadius = bounds.size.x * (conifer ? 0.20f - layer * 0.038f : 0.18f);
+            float layerHeight = bounds.size.y * (conifer ? 0.115f : 0.10f);
+            float worldY = Mathf.Lerp(bounds.min.y, bounds.max.y, along);
+            Vector3 worldCenter = new Vector3(bounds.center.x, worldY, bounds.center.z);
+            Quaternion worldRotation = Quaternion.Euler(0f, random.Next(0, 360), 0f);
+            Vector3 localCenter = tree.transform.InverseTransformPoint(worldCenter);
+            Quaternion localRotation = localTreeRotation * worldRotation;
+            TrackMeshBuilder.AddCylinder(vertices, uvs, triangles, localCenter,
+                layerRadius / localRadiusScale, layerRadius * 0.18f / localRadiusScale,
+                layerHeight / localHeightScale, 10, localRotation);
+        }
         Mesh mesh = TrackMeshBuilder.Create("SnowCap", vertices, uvs, new[] { triangles }, new[] { snowMaterial });
         TrackMeshBuilder.CreateObject("SnowCap", mesh, new[] { snowMaterial }, tree.transform, false, false);
     }

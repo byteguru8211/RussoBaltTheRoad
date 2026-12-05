@@ -30,6 +30,7 @@ public class PersistentAudioService1912 : MonoBehaviour
     public bool IsInRace => inRace;
     public bool IsPaused => paused;
     public bool IsResults => results;
+    public bool SuppressMenuMusic { get; set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Bootstrap()
@@ -92,7 +93,7 @@ public class PersistentAudioService1912 : MonoBehaviour
             lastMasterVolume = settings.masterVolume;
         }
 
-        float musicTarget = inRace || paused || results ? 0f : Mathf.Clamp01(settings.musicVolume) * 0.62f;
+        float musicTarget = inRace || paused || results || SuppressMenuMusic ? 0f : Mathf.Clamp01(settings.musicVolume) * 0.62f;
         float menuAmbienceTarget = inRace || results ? 0f : Mathf.Clamp01(settings.ambientVolume) * 0.2f;
         float raceAmbienceTarget = IsRaceAudioAudible ? Mathf.Clamp01(settings.ambientVolume) * 0.34f : 0f;
         float raceMusicTarget = IsRaceAudioAudible ? Mathf.Clamp01(settings.musicVolume) * 0.72f : 0f;

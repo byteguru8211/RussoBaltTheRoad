@@ -17,3 +17,12 @@ __pycache__/
 *.pyc
 Builds/
 unity-project-create.log
+
+# Local QA artefacts
+previews/qa/
+previews/qa_tracks/
+previews/tmp/
+previews/intro/
+unity_build*.log
+unity_selftest.log
+unity_origins_probe.log

@@ -50,18 +50,18 @@ public static class AIDifficultyInfo
 
     public static float MinimumSkill(AIDifficulty difficulty) => difficulty switch
     {
-        AIDifficulty.Easy => 0.60f,
-        AIDifficulty.Hard => 0.84f,
-        AIDifficulty.Expert => 0.90f,
-        _ => 0.74f
+        AIDifficulty.Easy => 0.66f,
+        AIDifficulty.Hard => 0.87f,
+        AIDifficulty.Expert => 0.92f,
+        _ => 0.79f
     };
 
     public static float MaximumSkill(AIDifficulty difficulty) => difficulty switch
     {
-        AIDifficulty.Easy => 0.80f,
-        AIDifficulty.Hard => 0.95f,
-        AIDifficulty.Expert => 0.97f,
-        _ => 0.90f
+        AIDifficulty.Easy => 0.83f,
+        AIDifficulty.Hard => 0.96f,
+        AIDifficulty.Expert => 0.98f,
+        _ => 0.93f
     };
 }
 
@@ -191,6 +191,33 @@ public class SettingsData
             case "gear3": keyGear3 = key; break;
             case "gear4": keyGear4 = key; break;
         }
+    }
+
+    public static readonly string[] ActionIds =
+    {
+        "throttle", "brake", "steerLeft", "steerRight", "clutch", "handbrake", "boost", "reverse",
+        "startEngine", "reset", "camera", "horn", "pause", "gear1", "gear2", "gear3", "gear4"
+    };
+
+    // Rebinding swaps the previous key of the edited action into the conflicting
+    // action, so no two actions can ever share one key. Returns the swapped action id.
+    public string AssignKey(string action, Key key)
+    {
+        if (key == Key.None) return null;
+        string conflict = null;
+        foreach (string other in ActionIds)
+        {
+            if (other == action) continue;
+            if (GetKey(other, Key.None) == key)
+            {
+                conflict = other;
+                break;
+            }
+        }
+        Key previous = GetKey(action, Key.None);
+        if (conflict != null && previous != Key.None) SetKey(conflict, previous);
+        SetKey(action, key);
+        return conflict;
     }
 
     public SettingsData()

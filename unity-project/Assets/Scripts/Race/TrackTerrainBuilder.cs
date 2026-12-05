@@ -118,7 +118,8 @@ public class TrackTerrainBuilder
                 int d = c + 1;
                 float averageHeight = (heights[z, x] + heights[z, x + 1] + heights[z + 1, x] + heights[z + 1, x + 1]) * 0.25f;
                 float snowNoise = ValueNoise(Origin.x + x * step, Origin.z + z * step, seed + 810, 0.035f);
-                float snowWeight = profile.snowCoveredGround ? 1f : SmoothStep(profile.snowStartHeight - profile.snowBlendHeight, profile.snowStartHeight + profile.snowBlendHeight, averageHeight + snowNoise * 2f);
+                bool heightSnow = profile.snowCoveredGround || profile.id == "alps_pass" || profile.id == "moscow_highway";
+                float snowWeight = profile.snowCoveredGround ? 1f : heightSnow ? SmoothStep(profile.snowStartHeight - profile.snowBlendHeight, profile.snowStartHeight + profile.snowBlendHeight, averageHeight + snowNoise * 2f) : 0f;
                 List<int> target = snowWeight > 0.52f && snowMaterial != null ? snowTriangles : groundTriangles;
                 target.AddRange(new[] { a, c, b, b, c, d });
             }
@@ -184,6 +185,7 @@ public class TrackTerrainBuilder
     public bool IsSnowAt(Vector3 worldPosition)
     {
         if (profile.snowCoveredGround || heights == null) return profile.snowCoveredGround;
+        if (profile.id != "alps_pass" && profile.id != "moscow_highway") return false;
         float fx = Mathf.Clamp((worldPosition.x - Origin.x) / Size * (Resolution - 1), 0f, Resolution - 1);
         float fz = Mathf.Clamp((worldPosition.z - Origin.z) / Size * (Resolution - 1), 0f, Resolution - 1);
         int x = Mathf.Min(Mathf.FloorToInt(fx), Resolution - 2);

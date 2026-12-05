@@ -11,7 +11,16 @@ public class SettingsUI : MonoBehaviour
     private GameObject keyBindingsPanel;
     private string rebindAction;
     private Button rebindButton;
+    private Text keyHintText;
     private readonly Dictionary<string, Button> rebindButtons = new Dictionary<string, Button>();
+
+    private static readonly (string id, string label)[] Actions =
+    {
+        ("throttle", "Газ"), ("brake", "Тормоз"), ("steerLeft", "Влево"), ("steerRight", "Вправо"),
+        ("clutch", "Сцепление"), ("handbrake", "Ручник"), ("boost", "Ускорение"), ("reverse", "Задний ход"),
+        ("startEngine", "Запуск двигателя"), ("reset", "Сброс"), ("camera", "Камера"), ("horn", "Сигнал"),
+        ("pause", "Пауза"), ("gear1", "Передача 1"), ("gear2", "Передача 2"), ("gear3", "Передача 3"), ("gear4", "Передача 4")
+    };
 
     public static void Show(Transform parent = null)
     {
@@ -101,16 +110,8 @@ public class SettingsUI : MonoBehaviour
         UIUtils.Text(keyBindingsPanel.transform, "Title", "Клавиши управления", 34, UITheme.Cream, TextAnchor.MiddleCenter,
             new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -52), new Vector2(0, -8));
 
-        (string id, string label)[] actions =
-        {
-            ("throttle", "Газ"), ("brake", "Тормоз"), ("steerLeft", "Влево"), ("steerRight", "Вправо"),
-            ("clutch", "Сцепление"), ("handbrake", "Ручник"), ("boost", "Ускорение"), ("reverse", "Задний ход"),
-            ("startEngine", "Запуск двигателя"), ("reset", "Сброс"), ("camera", "Камера"), ("horn", "Сигнал"),
-            ("pause", "Пауза"), ("gear1", "Передача 1"), ("gear2", "Передача 2"), ("gear3", "Передача 3"), ("gear4", "Передача 4")
-        };
-
         float y = -78f;
-        foreach ((string id, string label) in actions)
+        foreach ((string id, string label) in Actions)
         {
             UIUtils.Text(keyBindingsPanel.transform, "Label_" + id, label, 18, UITheme.Cream, TextAnchor.MiddleLeft,
                 new Vector2(0, 1), new Vector2(0, 1), new Vector2(24, y - 28), new Vector2(360, y));
@@ -127,6 +128,8 @@ public class SettingsUI : MonoBehaviour
             y -= 42f;
         }
 
+        keyHintText = UIUtils.Text(keyBindingsPanel.transform, "KeyHint", "Каждая клавиша закрепляется только за одним действием.", 14, UITheme.Muted,
+            TextAnchor.MiddleCenter, new Vector2(0.04f, 0.105f), new Vector2(0.96f, 0.145f), Vector2.zero, Vector2.zero);
         UIUtils.Button(keyBindingsPanel.transform, "CloseKeys", "Закрыть", new Vector2(0.35f, 0.02f), new Vector2(0.65f, 0.1f),
             Vector2.zero, Vector2.zero, () =>
             {
@@ -147,18 +150,40 @@ public class SettingsUI : MonoBehaviour
             if (key == Key.None) continue;
             if (!keyboard[key].wasPressedThisFrame) continue;
             SettingsData settings = GameManager.Instance.Settings;
-            settings.SetKey(rebindAction, key);
-            GameManager.Instance.Save();
-            Button target = rebindButton;
-            if (target != null)
+            string action = rebindAction;
+            Key previous = settings.GetKey(action, Key.None);
+            string conflict = settings.AssignKey(action, key);
+            if (conflict != null)
             {
-                Text labelComponent = target.GetComponentInChildren<Text>();
-                if (labelComponent != null) labelComponent.text = KeyNames.Display(key);
+                SetButtonLabel(conflict, previous != Key.None ? KeyNames.Display(previous) : "—");
+                if (keyHintText != null)
+                    keyHintText.text = $"Клавиша {KeyNames.Display(key)} была у «{LabelOf(conflict)}» — назначения поменялись местами.";
             }
+            else
+            {
+                if (keyHintText != null)
+                    keyHintText.text = $"«{LabelOf(action)}» → {KeyNames.Display(key)}.";
+            }
+            GameManager.Instance.Save();
+            SetButtonLabel(action, KeyNames.Display(key));
             rebindAction = null;
             rebindButton = null;
             break;
         }
+    }
+
+    private static string LabelOf(string actionId)
+    {
+        foreach ((string id, string label) in Actions)
+            if (id == actionId) return label;
+        return actionId;
+    }
+
+    private void SetButtonLabel(string actionId, string text)
+    {
+        if (!rebindButtons.TryGetValue(actionId, out Button button) || button == null) return;
+        Text label = button.GetComponentInChildren<Text>();
+        if (label != null) label.text = text;
     }
 }
 

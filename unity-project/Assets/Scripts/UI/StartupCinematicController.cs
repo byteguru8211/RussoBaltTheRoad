@@ -303,7 +303,7 @@ public class StartupCinematicController : MonoBehaviour
         if (isLeaving) return;
         isLeaving = true;
         if (logoAudio != null) logoAudio.Stop();
-        SceneManager.LoadScene("MainMenu");
+        SceneManager.LoadScene("OriginsCinematic");
     }
 
     private static float SmoothStep(float from, float to, float value)

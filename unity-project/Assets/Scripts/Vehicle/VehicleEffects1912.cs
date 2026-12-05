@@ -195,7 +195,7 @@ public class VehicleEffects1912 : MonoBehaviour
             : new Color(0.42f, 0.41f, 0.38f, 1f));
         main.gravityModifier = isDust ? 0.020f : -0.020f;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = isDust ? 10 : singleRightExhaust ? 48 : 40;
+        main.maxParticles = isDust ? 36 : singleRightExhaust ? 48 : 40;
         main.stopAction = ParticleSystemStopAction.None;
         main.scalingMode = ParticleSystemScalingMode.Local;
         main.playOnAwake = false;
@@ -258,7 +258,7 @@ public class VehicleEffects1912 : MonoBehaviour
         renderer.alignment = ParticleSystemRenderSpace.View;
         renderer.sortMode = ParticleSystemSortMode.YoungestInFront;
         renderer.minParticleSize = 0.005f;
-        renderer.maxParticleSize = isDust ? 0.14f : 0.50f;
+        renderer.maxParticleSize = isDust ? 0.30f : 0.50f;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         renderer.receiveShadows = false;
         system.Play();
@@ -397,16 +397,17 @@ public class VehicleEffects1912 : MonoBehaviour
         float viewFadeT = Mathf.Clamp01((cameraDistance - 2.2f) / (6.5f - 2.2f));
         float viewFade = viewFadeT * viewFadeT * (3f - 2f * viewFadeT);
         float distanceFade = vehicle.isPlayer ? 1f : Mathf.Clamp01((90f - cameraDistance) / 30f);
+        bool muddy = vehicle.surfaceGrip <= 0.56f;
         float surfaceDust = surface switch
         {
             SurfaceKind.Snow => 0.30f,
             SurfaceKind.Ice or SurfaceKind.Cobblestone or SurfaceKind.Stone => 0f,
             SurfaceKind.Grass => 0.55f,
             SurfaceKind.None => 0f,
-            _ => 1f
+            _ => muddy ? 2.6f : 1f
         };
-        float dustRate = surface != SurfaceKind.None && Mathf.Abs(vehicle.SpeedKmh) > 4f
-            ? Mathf.Min(8f, (0.8f + speed * 2.8f + slip * 1.4f) * surfaceDust * viewFade * distanceFade)
+        float dustRate = surface != SurfaceKind.None && Mathf.Abs(vehicle.SpeedKmh) > 2.5f
+            ? Mathf.Min(muddy ? 22f : 8f, (0.8f + speed * 2.8f + slip * 1.4f) * surfaceDust * viewFade * distanceFade)
             : 0f;
         int dustCount = (leftDustActive ? 1 : 0) + (rightDustActive ? 1 : 0);
         float dustRatePerWheel = dustCount > 0 ? dustRate / dustCount : 0f;
@@ -467,7 +468,7 @@ public class VehicleEffects1912 : MonoBehaviour
         return wheel.isGrounded;
     }
 
-    private static void SetDust(ParticleSystem system, bool active, float rate, Vector3 position, SurfaceKind surface, ref SurfaceKind previousSurface)
+    private void SetDust(ParticleSystem system, bool active, float rate, Vector3 position, SurfaceKind surface, ref SurfaceKind previousSurface)
     {
         if (system == null) return;
         system.transform.SetPositionAndRotation(position, Quaternion.identity);
@@ -476,6 +477,11 @@ public class VehicleEffects1912 : MonoBehaviour
         if (previousSurface == surface) return;
         ParticleSystem.MainModule main = system.main;
         main.startColor = SurfaceColor(surface);
+        // Churned mud throws a thick, heavy spray instead of a thin dust plume.
+        bool muddy = vehicle != null && vehicle.surfaceGrip <= 0.56f;
+        main.startSize = surface == SurfaceKind.Dirt && muddy
+            ? new ParticleSystem.MinMaxCurve(0.10f, 0.24f)
+            : new ParticleSystem.MinMaxCurve(0.04f, 0.10f);
         previousSurface = surface;
     }
 
@@ -518,7 +524,8 @@ public class VehicleEffects1912 : MonoBehaviour
         }
         float speedFactor = Mathf.InverseLerp(2f, 20f, speed);
         float slipFactor = Mathf.Clamp01((slip - 0.05f) / 0.5f);
-        float rate = (1.5f + 8f * speedFactor) * (0.35f + 0.65f * slipFactor);
+        bool muddy = vehicle.surfaceGrip <= 0.56f;
+        float rate = (1.5f + 8f * speedFactor) * (0.35f + 0.65f * slipFactor) * (muddy ? 2.4f : 1f);
         wheelDebrisAccumulator = Mathf.Min(1f, wheelDebrisAccumulator + rate * deltaTime);
         if (wheelDebrisAccumulator < 1f || Time.time < nextWheelDebrisTime)
             return;
@@ -539,8 +546,9 @@ public class VehicleEffects1912 : MonoBehaviour
         if (tangent.sqrMagnitude < 0.0001f) tangent = Vector3.Cross(up, Vector3.right);
         tangent.Normalize();
         Vector3 bitangent = Vector3.Cross(up, tangent);
-        float force = Mathf.Lerp(0.75f, 1.8f, Mathf.Clamp01(strength / 6f));
-        float outward = Random.Range(0.55f, 1.35f) * (wheel ? 0.7f : 1f);
+        bool muddy = vehicle != null && vehicle.surfaceGrip <= 0.56f;
+        float force = Mathf.Lerp(0.75f, 1.8f, Mathf.Clamp01(strength / 6f)) * (muddy ? 1.35f : 1f);
+        float outward = Random.Range(0.55f, 1.35f) * (wheel ? 0.7f : 1f) * (muddy ? 1.4f : 1f);
         Vector3 backward = vehicle != null ? -vehicle.transform.forward : -Vector3.forward;
         Vector3 velocity = up * outward
             + backward * Random.Range(0.6f, 1.8f) * force
@@ -552,8 +560,10 @@ public class VehicleEffects1912 : MonoBehaviour
             position = position + Random.insideUnitSphere * 0.035f,
             velocity = velocity,
             startLifetime = Random.Range(0.6f, 1.1f),
-            startSize = Random.Range(0.05f, 0.1f),
-            startSize3D = new Vector3(Random.Range(0.04f, 0.08f), Random.Range(0.05f, 0.11f), Random.Range(0.04f, 0.08f)),
+            startSize = Random.Range(0.05f, 0.1f) * (muddy ? 1.7f : 1f),
+            startSize3D = muddy
+                ? new Vector3(Random.Range(0.07f, 0.15f), Random.Range(0.08f, 0.18f), Random.Range(0.07f, 0.15f))
+                : new Vector3(Random.Range(0.04f, 0.08f), Random.Range(0.05f, 0.11f), Random.Range(0.04f, 0.08f)),
             startColor = SurfaceColor(surface),
             rotation3D = new Vector3(Random.Range(0f, 360f), Random.Range(0f, 360f), Random.Range(0f, 360f)),
             angularVelocity3D = new Vector3(Random.Range(-14f, 14f), Random.Range(-14f, 14f), Random.Range(-14f, 14f))

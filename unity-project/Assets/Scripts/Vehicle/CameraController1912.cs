@@ -257,7 +257,8 @@ public class CameraController1912 : MonoBehaviour
         targetCamera.transform.rotation = Quaternion.Slerp(targetCamera.transform.rotation, targetRotation, 1f - Mathf.Exp(-rotationSpeed * deltaTime));
 
         float speedRatio = Mathf.Clamp01(Mathf.Abs(vehicle.SpeedKmh) / Mathf.Max(1f, maximumSpeedKmh));
-        float targetFieldOfView = BaseFieldOfView() + speedRatio * speedFieldOfViewGain + vehicle.Throttle * 1.25f;
+        float nitroPush = vehicle.BoostActive ? 5.2f : 0f;
+        float targetFieldOfView = BaseFieldOfView() + speedRatio * speedFieldOfViewGain + vehicle.Throttle * 1.25f + nitroPush;
         targetCamera.fieldOfView = Mathf.SmoothDamp(targetCamera.fieldOfView, targetFieldOfView, ref fieldOfViewVelocity, 0.28f, Mathf.Infinity, deltaTime);
         float targetNearClip = currentMode == CameraMode.Cockpit ? 0.025f : Mathf.Max(0.03f, originalNearClipPlane);
         targetCamera.nearClipPlane = Mathf.SmoothDamp(targetCamera.nearClipPlane, targetNearClip, ref nearClipVelocity, 0.12f, Mathf.Infinity, deltaTime);
@@ -457,8 +458,10 @@ public class CameraController1912 : MonoBehaviour
 
         float damageShake = shakeEnabled ? Mathf.Clamp01(vehicle.damage / 100f) * 0.009f : 0f;
         float speedShake = shakeEnabled ? speedRatio * 0.004f : 0f;
+        // Nitro rattles the old chassis: a short, sharp tremor that fades as soon as the valve closes.
+        float nitroShake = shakeEnabled && vehicle.BoostActive ? 0.0105f : 0f;
         float modeScale = currentMode == CameraMode.Cinematic ? 0.35f : 1f;
-        shake = Mathf.Lerp(shake, (accelerationShake + damageShake + speedShake) * modeScale, 1f - Mathf.Exp(-5f * deltaTime));
+        shake = Mathf.Lerp(shake, (accelerationShake + damageShake + speedShake + nitroShake) * modeScale, 1f - Mathf.Exp(-(vehicle.BoostActive ? 9f : 5f) * deltaTime));
     }
 
     private void ResetShakeState()
@@ -474,9 +477,18 @@ public class CameraController1912 : MonoBehaviour
         if (shake <= 0.00001f)
             return Vector3.zero;
         float time = Time.unscaledTime;
-        return new Vector3(
+        Vector3 tremor = new Vector3(
             Mathf.Sin(time * 17.3f) + 0.45f * Mathf.Sin(time * 31.7f),
             Mathf.Sin(time * 23.1f + 1.7f),
             0.5f * Mathf.Sin(time * 19.9f + 0.4f)) * shake;
+        if (vehicle != null && vehicle.BoostActive)
+        {
+            // Extra high-frequency buzz so the boost reads as a mechanical strain, not just speed.
+            tremor += new Vector3(
+                Mathf.Sin(time * 57f) * 0.6f,
+                Mathf.Sin(time * 71f + 0.9f) * 0.8f,
+                0f) * shake * 0.9f;
+        }
+        return tremor;
     }
 }

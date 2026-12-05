@@ -451,7 +451,9 @@ public class RaceEnvironmentController : MonoBehaviour
             skybox.SetColor("_SkyTint", sky);
             skybox.SetColor("_GroundColor", ground);
             skybox.SetFloat("_AtmosphereThickness", profile.atmosphereThickness);
-            skybox.SetFloat("_Exposure", exposure);
+            // Time of day shifts the sky exposure relative to the track's own sky exposure;
+            // using the post-exposure value here blacked out the daytime sky.
+            skybox.SetFloat("_Exposure", profile.skyExposure + (exposure - profile.exposure));
             skybox.SetVector("_SunDirection", Quaternion.Euler(sunRotation) * Vector3.forward);
         }
         if (sun != null)

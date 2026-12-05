@@ -22,6 +22,8 @@ public class TrackBuilder : MonoBehaviour
     public const int CheckpointFrameLayer = 6;
     public const float StartSafeZoneMeters = 40f;
     public float Wetness { get; private set; }
+    // A low-grip dirt road is the churned-mud stage: heavier rolling drag and standing mud pools.
+    public bool IsMuddy => track != null && track.surfaceGrip <= 0.55f;
 
     private int sampleCount;
     private readonly List<Vector3> rights = new List<Vector3>();
@@ -142,20 +144,22 @@ public class TrackBuilder : MonoBehaviour
     {
         if (roadMaterial == null) return;
         Wetness = Mathf.Clamp01(wetness);
-        float wetSmoothness = weather == WeatherPreset.Rain ? 0.78f : weather == WeatherPreset.Snow ? 0.2f : 0.22f;
-        roadMaterial.SetColor("_BaseColor", Color.Lerp(dryRoadTint, dryRoadTint * new Color(0.46f, 0.53f, 0.61f), Wetness));
+        float wetSmoothness = IsMuddy ? 0.24f : weather == WeatherPreset.Rain ? 0.78f : weather == WeatherPreset.Snow ? 0.2f : 0.22f;
+        Color wetTint = IsMuddy ? new Color(0.72f, 0.62f, 0.48f) : new Color(0.46f, 0.53f, 0.61f);
+        roadMaterial.SetColor("_BaseColor", Color.Lerp(dryRoadTint, dryRoadTint * wetTint, Wetness));
         roadMaterial.SetFloat("_Smoothness", Mathf.Lerp(dryRoadSmoothness, wetSmoothness, Wetness));
         SetRoughnessMapEnabled(roadMaterial, roadHasRoughnessMap, Wetness <= 0.015f);
         if (shoulderMaterial != null)
         {
-            shoulderMaterial.SetColor("_BaseColor", Color.Lerp(dryShoulderTint, dryShoulderTint * new Color(0.58f, 0.64f, 0.68f), Wetness));
+            Color wetShoulder = IsMuddy ? new Color(0.68f, 0.60f, 0.49f) : new Color(0.58f, 0.64f, 0.68f);
+            shoulderMaterial.SetColor("_BaseColor", Color.Lerp(dryShoulderTint, dryShoulderTint * wetShoulder, Wetness));
             shoulderMaterial.SetFloat("_Smoothness", Mathf.Lerp(dryShoulderSmoothness, Mathf.Min(0.58f, wetSmoothness + 0.04f), Wetness));
             SetRoughnessMapEnabled(shoulderMaterial, shoulderHasRoughnessMap, Wetness <= 0.015f);
         }
         if (puddleMaterial != null)
         {
             Color puddle = puddleMaterial.GetColor("_BaseColor");
-            puddle.a = Wetness * 0.42f;
+            puddle.a = IsMuddy ? Mathf.Max(Wetness * 0.42f, 0.52f) : Wetness * 0.42f;
             puddleMaterial.SetColor("_BaseColor", puddle);
         }
         roadSurface?.SetWetness(Wetness);
@@ -167,8 +171,7 @@ public class TrackBuilder : MonoBehaviour
     private static void SetRoughnessMapEnabled(Material material, bool available, bool enabled)
     {
         if (!available || material == null) return;
-        if (enabled) material.EnableKeyword("_METALLICSPECGLOSSMAP");
-        else material.DisableKeyword("_METALLICSPECGLOSSMAP");
+        RaceMaterialFactory.SetLocalKeyword(material, "_METALLICSPECGLOSSMAP", enabled);
     }
 
     private Color RoadTint => Color.Lerp(profile.roadTint, track.roadColor, profile.snowCoveredGround ? 0.3f : 0.9f);
@@ -200,6 +203,15 @@ public class TrackBuilder : MonoBehaviour
         shoulderMaterial = RaceMaterialFactory.CreateSurface("ShoulderMaterial", profile.snowCoveredGround ? profile.snowTexturePrefix : profile.groundTexturePrefix, profile.shoulderTint, profile.groundTileMeters, 0.08f, generatedTextures, normalCache, roughnessCache);
         curbMaterial = RaceMaterialFactory.CreateLit("CurbMaterial", CurbTint, 0.18f);
         curbAlternateMaterial = RaceMaterialFactory.CreateLit("CurbAlternateMaterial", profile.curbSecondary, 0.18f);
+        // The thaw track must read as wet earth, not as a mirror of the sky.
+        if (profile.id == "tver_forest")
+        {
+            groundMaterial.SetFloat("_Smoothness", 0.22f);
+            shoulderMaterial.SetFloat("_Smoothness", 0.2f);
+            roadMaterial.SetFloat("_Smoothness", 0.26f);
+            foreach (Material matte in new[] { groundMaterial, shoulderMaterial, roadMaterial })
+                RaceMaterialFactory.SetLocalKeyword(matte, "_ENVIRONMENTREFLECTIONS_OFF", true);
+        }
         dryRoadTint = roadMaterial.GetColor("_BaseColor");
         dryShoulderTint = shoulderMaterial.GetColor("_BaseColor");
         dryRoadSmoothness = roadMaterial.GetFloat("_Smoothness");
@@ -439,6 +451,8 @@ public class TrackBuilder : MonoBehaviour
         terrain.Build(generatedRoot.transform, profile, this, groundMaterial, snowMaterial, track.roadWidth * 0.5f, profile.seed + StableId(track.id ?? string.Empty));
         generatedAssets.Add(terrain.TerrainObject.GetComponent<MeshFilter>().sharedMesh);
         terrainSurface = terrain.TerrainObject.GetComponent<TrackSurface1912>();
+        MeshRenderer groundRenderer = terrain.TerrainObject.GetComponent<MeshRenderer>();
+        if (groundRenderer != null) groundRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
     }
 
     private void CreateSampledPath()
@@ -574,7 +588,7 @@ public class TrackBuilder : MonoBehaviour
         else if (profile.roadTexturePrefix.Contains("cobble"))
             roadSurface.Configure(TrackSurface1912.SurfaceKind.Cobblestone, track.surfaceGrip, 1.18f);
         else
-            roadSurface.Configure(TrackSurface1912.SurfaceKind.Dirt, track.surfaceGrip, 1f);
+            roadSurface.Configure(TrackSurface1912.SurfaceKind.Dirt, track.surfaceGrip, IsMuddy ? 1.7f : 1f);
     }
 
     private void CreateCurbs()

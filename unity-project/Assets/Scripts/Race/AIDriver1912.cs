@@ -94,7 +94,8 @@ public class AIDriver1912 : MonoBehaviour
     private float lastValidProgress;
     private float nearestDistance;
     private float laneTarget;
-    private float laneChangeSpeedLimitKmh = 108f;
+    private float laneChangeSpeedLimitKmh = 118f;
+    private float gateDistanceMeters = float.PositiveInfinity;
     private int avoidanceSide;
     private float sideCommitment;
     private int checkpointFrameAvoidanceSide;
@@ -114,7 +115,7 @@ public class AIDriver1912 : MonoBehaviour
         // Keep older serialized masks safe after checkpoint frames move to their own layer.
         recoveryGroundMask = recoveryGroundMask.value & ~checkpointFrameMask.value;
         seed = Mathf.Abs(name.GetHashCode()) % 1000f;
-        skill = Mathf.Clamp(skill, 0.35f, 0.94f);
+        skill = Mathf.Clamp(skill, 0.35f, 0.96f);
         if (vehicle == null || track == null || track.track == null)
             return;
         body = vehicle.GetComponent<Rigidbody>();
@@ -280,6 +281,7 @@ public class AIDriver1912 : MonoBehaviour
             sideCommitment = 0f;
         }
         UpdateLaneTarget(dt, traffic, checkpointFrame, startProtected);
+        ApplyGateCentering(dt);
 
         float lookaheadMeters = Mathf.Clamp(9f + speed * 0.3f + Mathf.Abs(laneTarget - laneOffset) * 1.8f, 11f, 28f);
         float targetProgress = continuousProgress + lookaheadMeters / Mathf.Max(1f, route.Length);
@@ -507,36 +509,27 @@ public class AIDriver1912 : MonoBehaviour
 
     private CheckpointFrameInfo EvaluateCheckpointFrameAvoidance(Vector3 forward, Vector3 right, float baseLane)
     {
-        CheckpointFrameInfo result = new CheckpointFrameInfo { safeSpeedMps = float.PositiveInfinity };
-        float detectionRange = Mathf.Clamp(8f + vehicle.PlanarSpeedMps * 0.5f, 8f, 18f);
-        float ownHalfLength = EstimateHalfLength(vehicle, forward);
-        float ownHalfWidth = EstimateHalfWidth(vehicle, right);
-        float castRadius = Mathf.Clamp(ownHalfWidth + CheckpointFrameSafetyMargin, 0.75f, 1.3f);
-        Vector3 origin = body.position + forward * ownHalfLength + Vector3.up * 0.65f;
-        if (!Physics.SphereCast(origin, castRadius, forward, out RaycastHit hit, detectionRange,
-                checkpointFrameMask, QueryTriggerInteraction.Ignore))
-            return result;
+        // The gate posts stand just outside the road edge, so the safe line through a checkpoint is
+        // the road centre. Swerving away from a post used to throw cars into the opposite post or
+        // off the shoulder; gate centring (below) replaces that panicked sidestep.
+        return new CheckpointFrameInfo { safeSpeedMps = float.PositiveInfinity };
+    }
 
-        result.detected = true;
-        float gap = Mathf.Max(0f, hit.distance - CheckpointFrameSafetyMargin);
-        result.safeSpeedMps = Mathf.Sqrt(2f * EstimateBrakeDeceleration() * gap);
-
-        float obstacleLateral = Vector3.Dot(hit.point - body.position, right);
-        int preferredSide = obstacleLateral > 0.05f ? -1 : obstacleLateral < -0.05f ? 1 : (baseLane >= 0f ? -1 : 1);
-        if (checkpointFrameAvoidanceSide != 0 &&
-            IsCheckpointFramePassLaneClear(checkpointFrameAvoidanceSide, baseLane, forward, right,
-                detectionRange, ownHalfLength, ownHalfWidth, castRadius))
-            preferredSide = checkpointFrameAvoidanceSide;
-
-        if (IsCheckpointFramePassLaneClear(preferredSide, baseLane, forward, right,
-                detectionRange, ownHalfLength, ownHalfWidth, castRadius))
-            result.side = preferredSide;
-        else if (IsCheckpointFramePassLaneClear(-preferredSide, baseLane, forward, right,
-                detectionRange, ownHalfLength, ownHalfWidth, castRadius))
-            result.side = -preferredSide;
-        else if (gap < 3f)
-            result.brake = Mathf.Lerp(1f, 0.25f, Mathf.Clamp01(gap / 3f));
-        return result;
+    private void ApplyGateCentering(float dt)
+    {
+        if (track == null || route == null)
+            return;
+        int gates = Mathf.Max(2, track.checkpointCount);
+        float gateStep = 1f / gates;
+        float nextGate = (Mathf.Floor(continuousProgress / gateStep) + 1f) * gateStep;
+        gateDistanceMeters = (nextGate - continuousProgress) * route.Length;
+        if (gateDistanceMeters < 0f)
+            gateDistanceMeters += route.Length;
+        float blend = 1f - Mathf.SmoothStep(12f, 44f, gateDistanceMeters);
+        if (blend <= 0.001f)
+            return;
+        float centered = Mathf.MoveTowards(laneTarget, 0f, dt * (0.8f + 2.4f * blend));
+        laneTarget = Mathf.Lerp(laneTarget, centered, blend);
     }
 
     private bool IsCheckpointFramePassLaneClear(int side, float baseLane, Vector3 forward, Vector3 right,
@@ -635,8 +628,8 @@ public class AIDriver1912 : MonoBehaviour
         desiredLane = Mathf.Clamp(desiredLane, -RoadLaneLimit(), RoadLaneLimit());
         float lateralChange = Mathf.Abs(desiredLane - laneTarget);
         laneChangeSpeedLimitKmh = lateralChange > 0.65f
-            ? Mathf.Lerp(78f, 52f, Mathf.Clamp01(lateralChange / 3f))
-            : 108f;
+            ? Mathf.Lerp(84f, 56f, Mathf.Clamp01(lateralChange / 3f))
+            : 118f;
         float laneChangeRate = Mathf.Lerp(1.05f, 0.50f, Mathf.Clamp01(vehicle.PlanarSpeedMps / 32f));
         laneTarget = Mathf.MoveTowards(laneTarget, desiredLane, dt * laneChangeRate);
     }
@@ -658,12 +651,12 @@ public class AIDriver1912 : MonoBehaviour
     {
         float speedMps = vehicle.PlanarSpeedMps;
         float grip = Mathf.Clamp(Mathf.Min(track.track.surfaceGrip, vehicle.surfaceGrip), 0.15f, 1.5f);
-        float lateralAcceleration = 9.81f * grip * Mathf.Lerp(0.5f, 0.75f, skill);
+        float lateralAcceleration = 9.81f * grip * Mathf.Lerp(0.60f, 0.86f, skill);
         float brakingDeceleration = EstimateBrakeDeceleration();
         float lookaheadMeters = Mathf.Clamp(12f + speedMps * 0.6f, 12f, 50f);
         float powerToMass = vehicle.engineTorque / Mathf.Max(100f, vehicle.mass);
         float capability = Mathf.Clamp(powerToMass / 0.25f, 0.7f, 1.25f);
-        float targetSpeedMps = Mathf.Lerp(58f, 102f, skill) * capability / 3.6f;
+        float targetSpeedMps = Mathf.Lerp(68f, 114f, skill) * capability / 3.6f;
         targetSpeedMps = Mathf.Min(targetSpeedMps, laneChangeSpeedLimitKmh / 3.6f);
 
         for (int i = 0; i <= 4; i++)
@@ -688,12 +681,12 @@ public class AIDriver1912 : MonoBehaviour
                 cornerSpeed = Mathf.Min(cornerSpeed, Mathf.Sqrt(lateralAcceleration / Mathf.Max(0.00005f, actualCurvatureCapacity)));
             }
 
-            float reactionDistance = speedMps * Mathf.Lerp(0.65f, 0.22f, skill);
+            float reactionDistance = speedMps * Mathf.Lerp(0.55f, 0.18f, skill);
             float allowedSpeed = Mathf.Sqrt(cornerSpeed * cornerSpeed + 2f * brakingDeceleration * Mathf.Max(0f, distance - reactionDistance));
             targetSpeedMps = Mathf.Min(targetSpeedMps, allowedSpeed);
         }
         targetSpeedMps *= 1f - Mathf.Sin(continuousProgress * 31f + seed) * (1f - skill) * 0.035f;
-        return Mathf.Clamp(targetSpeedMps * 3.6f, 0f, 108f);
+        return Mathf.Clamp(targetSpeedMps * 3.6f, 0f, 122f);
     }
 
     private float EstimateBrakeDeceleration()
@@ -1143,4 +1136,5 @@ public class AIDriver1912 : MonoBehaviour
     }
 
     public float RaceProgress => continuousProgress;
+    public float DistanceToNextGate => gateDistanceMeters;
 }

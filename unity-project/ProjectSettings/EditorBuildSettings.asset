@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Boot.unity
     guid: bac831f668a30cc4c86add636f30064b
   - enabled: 1
+    path: Assets/Scenes/OriginsCinematic.unity
+    guid: 1020053ae7579f0438fba28d99292ebd
+  - enabled: 1
     path: Assets/Scenes/MainMenu.unity
     guid: b173e92e31d9a1e46850662dc52bb49f
   - enabled: 1
