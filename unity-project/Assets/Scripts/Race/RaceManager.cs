@@ -99,6 +99,14 @@ public class RaceManager : MonoBehaviour
         GameObject trackRoot = new GameObject("Track");
         TrackBuilder = trackRoot.AddComponent<TrackBuilder>();
         TrackBuilder.Build(TrackData);
+        RaceEnvironmentController environment = TrackBuilder.GetComponentInChildren<RaceEnvironmentController>();
+        if (environment != null)
+        {
+            if (networkMode && LobbyManager.Instance != null)
+                environment.Reconfigure((WeatherPreset)LobbyManager.Instance.WeatherPreset.Value, TimeOfDayPreset.Auto);
+            else if (GameManager.Instance != null && GameManager.Instance.Settings != null)
+                environment.Reconfigure(GameManager.Instance.Settings.weather, GameManager.Instance.Settings.timeOfDay);
+        }
         foreach (Checkpoint checkpoint in TrackBuilder.GetComponentsInChildren<Checkpoint>())
             checkpoint.raceManager = this;
         GameManager.Instance.Profile.racesStarted++;

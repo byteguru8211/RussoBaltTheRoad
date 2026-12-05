@@ -279,6 +279,8 @@ public class PreRaceController : MonoBehaviour
             wheelCosmetics = showcaseVehicle.gameObject.AddComponent<WheelCosmetics1912>();
         wheelCosmetics.ApplyWheelDesign(GameManager.Instance.GetEquippedWheel(vehicleId), showcaseVehicle.wheelRadius);
 
+        showcaseVehicle.SetBodyColor(GameManager.Instance.Settings != null ? GameManager.Instance.Settings.vehicleColorIndex : 0);
+
         EngineAudio1912 engineAudio = showcaseVehicle.GetComponent<EngineAudio1912>();
         if (engineAudio == null)
         {

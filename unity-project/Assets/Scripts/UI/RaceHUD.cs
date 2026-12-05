@@ -59,8 +59,8 @@ public class RaceHUD : MonoBehaviour
     private void Build()
     {
         canvas = UIUtils.CreateCanvas("RaceHUDCanvas", 20);
-        UIUtils.Panel(canvas.transform, "TopBar", UITheme.HudDark, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -84f), Vector2.zero);
-        UIUtils.Panel(canvas.transform, "TopRule", new Color(0.77f, 0.63f, 0.36f, 0.55f), new Vector2(0f, 0.920f), new Vector2(1f, 0.923f), Vector2.zero, Vector2.zero, false);
+        UIUtils.Panel(canvas.transform, "TopBar", Color.clear, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -84f), Vector2.zero);
+        UIUtils.Panel(canvas.transform, "TopRule", Color.clear, new Vector2(0f, 0.920f), new Vector2(1f, 0.923f), Vector2.zero, Vector2.zero, false);
         UIUtils.Text(canvas.transform, "TrackLabel", $"RUSSO-BALT  ·  {RaceTypeInfo.DisplayName(GameManager.Instance.SelectedRaceType).ToUpperInvariant()}", 12, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.02f, 0.957f), new Vector2(0.34f, 0.987f), Vector2.zero, Vector2.zero);
         trackText = UIUtils.Text(canvas.transform, "Track", race.TrackData.displayName, 22, UITheme.Cream, TextAnchor.MiddleLeft, new Vector2(0.02f, 0.925f), new Vector2(0.34f, 0.958f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
         lapText = UIUtils.Text(canvas.transform, "Lap", "КРУГ 1/1", 26, UITheme.Brass, TextAnchor.MiddleCenter, new Vector2(0.35f, 0.932f), new Vector2(0.49f, 0.982f), Vector2.zero, Vector2.zero);
@@ -105,12 +105,12 @@ public class RaceHUD : MonoBehaviour
 
     private void BuildStandings()
     {
-        UIUtils.Card(canvas.transform, "Standings", UITheme.HudDark, new Vector2(0.015f, 0.43f), new Vector2(0.19f, 0.86f), Vector2.zero, Vector2.zero);
+        UIUtils.Panel(canvas.transform, "Standings", Color.clear, new Vector2(0.015f, 0.43f), new Vector2(0.19f, 0.86f), Vector2.zero, Vector2.zero);
         UIUtils.Text(canvas.transform, "StandingsLabel", "ПОРЯДОК / ЗАЕЗД", 14, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.027f, 0.815f), new Vector2(0.18f, 0.85f), Vector2.zero, Vector2.zero);
         for (int i = 0; i < standingRows.Length; i++)
         {
             float top = 0.807f - i * 0.052f;
-            standingRows[i] = UIUtils.Panel(canvas.transform, "StandingRow" + i, UITheme.HudPanel, new Vector2(0.023f, top - 0.047f), new Vector2(0.182f, top - 0.003f), Vector2.zero, Vector2.zero, false);
+            standingRows[i] = UIUtils.Panel(canvas.transform, "StandingRow" + i, Color.clear, new Vector2(0.023f, top - 0.047f), new Vector2(0.182f, top - 0.003f), Vector2.zero, Vector2.zero, false);
             standingPlaces[i] = UIUtils.Text(standingRows[i].transform, "Place", $"{i + 1}", 16, UITheme.Brass, TextAnchor.MiddleCenter, new Vector2(0.01f, 0f), new Vector2(0.13f, 1f), Vector2.zero, Vector2.zero);
             standingNames[i] = UIUtils.Text(standingRows[i].transform, "Name", "", 15, UITheme.Cream, TextAnchor.MiddleLeft, new Vector2(0.14f, 0f), new Vector2(0.76f, 1f), Vector2.zero, new Vector2(-4f, 0f));
             standingGaps[i] = UIUtils.Text(standingRows[i].transform, "Gap", "", 11, UITheme.Muted, TextAnchor.MiddleRight, new Vector2(0.73f, 0f), new Vector2(0.98f, 1f), Vector2.zero, Vector2.zero);
@@ -119,14 +119,14 @@ public class RaceHUD : MonoBehaviour
 
     private void BuildRoadbook()
     {
-        UIUtils.Card(canvas.transform, "Roadbook", UITheme.HudDark, new Vector2(0.755f, 0.47f), new Vector2(0.985f, 0.575f), Vector2.zero, Vector2.zero);
+        UIUtils.Panel(canvas.transform, "Roadbook", Color.clear, new Vector2(0.755f, 0.47f), new Vector2(0.985f, 0.575f), Vector2.zero, Vector2.zero);
         checkpointText = UIUtils.Text(canvas.transform, "Checkpoint", "КОНТРОЛЬ 1/12", 13, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.77f, 0.525f), new Vector2(0.97f, 0.56f), Vector2.zero, Vector2.zero);
         roadbookText = UIUtils.Text(canvas.transform, "Roadbook", "Прямо", 22, UITheme.Cream, TextAnchor.MiddleLeft, new Vector2(0.77f, 0.478f), new Vector2(0.97f, 0.525f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
     }
 
     private void BuildMinimap()
     {
-        UIUtils.Card(canvas.transform, "MinimapCard", UITheme.HudDark, new Vector2(0.015f, 0.155f), new Vector2(0.19f, 0.405f), Vector2.zero, Vector2.zero);
+        UIUtils.Panel(canvas.transform, "MinimapCard", Color.clear, new Vector2(0.015f, 0.155f), new Vector2(0.19f, 0.405f), Vector2.zero, Vector2.zero);
         UIUtils.Text(canvas.transform, "MinimapLabel", "КАРТА МАРШРУТА", 12, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.027f, 0.365f), new Vector2(0.18f, 0.395f), Vector2.zero, Vector2.zero);
         RectTransform mapRect = UIUtils.Rect(canvas.transform, "Minimap", new Vector2(0.032f, 0.175f), new Vector2(0.175f, 0.355f), Vector2.zero, Vector2.zero);
         minimap = mapRect.gameObject.AddComponent<TrackMapUI>();
@@ -138,7 +138,7 @@ public class RaceHUD : MonoBehaviour
 
     private void BuildVehicleStatus()
     {
-        UIUtils.Card(canvas.transform, "StatusPanel", UITheme.HudDark, new Vector2(0.215f, 0.06f), new Vector2(0.42f, 0.25f), Vector2.zero, Vector2.zero);
+        UIUtils.Panel(canvas.transform, "StatusPanel", Color.clear, new Vector2(0.215f, 0.06f), new Vector2(0.42f, 0.25f), Vector2.zero, Vector2.zero);
         UIUtils.Text(canvas.transform, "StatusLabel", "СОСТОЯНИЕ АВТОМОБИЛЯ", 12, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.23f, 0.207f), new Vector2(0.405f, 0.238f), Vector2.zero, Vector2.zero);
         engineText = UIUtils.Text(canvas.transform, "Engine", "Двигатель · РАБОТАЕТ", 16, UITheme.Success, TextAnchor.MiddleLeft, new Vector2(0.23f, 0.163f), new Vector2(0.405f, 0.197f), Vector2.zero, Vector2.zero);
         tempText = UIUtils.Text(canvas.transform, "Temp", "Температура 72°", 14, UITheme.Cream, TextAnchor.MiddleLeft, new Vector2(0.23f, 0.125f), new Vector2(0.405f, 0.153f), Vector2.zero, Vector2.zero);
@@ -149,14 +149,14 @@ public class RaceHUD : MonoBehaviour
 
     private void BuildInstruments()
     {
-        UIUtils.Card(canvas.transform, "Instruments", UITheme.HudDark, new Vector2(0.67f, 0.055f), new Vector2(0.985f, 0.445f), Vector2.zero, Vector2.zero);
+        UIUtils.Panel(canvas.transform, "Instruments", Color.clear, new Vector2(0.67f, 0.055f), new Vector2(0.985f, 0.445f), Vector2.zero, Vector2.zero);
         UIUtils.Text(canvas.transform, "SpeedLabel", "СКОРОСТЬ", 12, UITheme.Brass, TextAnchor.MiddleCenter, new Vector2(0.72f, 0.355f), new Vector2(0.94f, 0.385f), Vector2.zero, Vector2.zero);
         RectTransform speedRect = UIUtils.Rect(canvas.transform, "SpeedGauge", new Vector2(0.70f, 0.16f), new Vector2(0.97f, 0.35f), Vector2.zero, Vector2.zero);
         speedGauge = speedRect.gameObject.AddComponent<HUDGaugeUI>();
         speedGauge.SetRange(0f, 180f);
         speedText = UIUtils.Text(canvas.transform, "Speed", "0", 64, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.74f, 0.255f), new Vector2(0.93f, 0.335f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
         UIUtils.Text(canvas.transform, "SpeedUnit", "КМ/Ч", 14, UITheme.Muted, TextAnchor.MiddleCenter, new Vector2(0.74f, 0.215f), new Vector2(0.93f, 0.255f), Vector2.zero, Vector2.zero);
-        Image boostPanel = UIUtils.Card(canvas.transform, "BoostPanel", UITheme.HudDark, new Vector2(0.70f, 0.395f), new Vector2(0.97f, 0.43f), Vector2.zero, Vector2.zero);
+        Image boostPanel = UIUtils.Panel(canvas.transform, "BoostPanel", Color.clear, new Vector2(0.70f, 0.395f), new Vector2(0.97f, 0.43f), Vector2.zero, Vector2.zero);
         boostPanel.raycastTarget = false;
         boostText = UIUtils.Text(boostPanel.transform, "Boost", "УСИЛЕНИЕ ЗАБЛОКИРОВАНО · 100%", 11, UITheme.Muted, TextAnchor.MiddleLeft, new Vector2(0.025f, 0.50f), new Vector2(0.975f, 0.95f), Vector2.zero, Vector2.zero);
         boostBar = Bar(boostPanel.transform, "BoostBar", new Vector2(0.025f, 0.12f), new Vector2(0.975f, 0.28f), UITheme.Success);
@@ -172,7 +172,7 @@ public class RaceHUD : MonoBehaviour
 
     private Image Bar(Transform parent, string name, Vector2 min, Vector2 max, Color color)
     {
-        Image background = UIUtils.Panel(parent, name + "Back", UITheme.HudPanel, min, max, Vector2.zero, Vector2.zero, false);
+        Image background = UIUtils.Panel(parent, name + "Back", Color.clear, min, max, Vector2.zero, Vector2.zero, false);
         return UIUtils.Panel(background.transform, name, color, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, false);
     }
 
@@ -282,11 +282,10 @@ public class RaceHUD : MonoBehaviour
     {
         if (race == null || lastPhase == race.State) return;
         lastPhase = race.State;
-        bool visible = race.State == RaceManager.RaceState.Racing || race.State == RaceManager.RaceState.Finished;
         foreach (string name in raceplayObjects)
         {
             Transform element = canvas != null ? canvas.transform.Find(name) : null;
-            if (element != null) element.gameObject.SetActive(visible);
+            if (element != null) element.gameObject.SetActive(true);
         }
         if (race.State == RaceManager.RaceState.Racing) controlsTimer = 0f;
     }
