@@ -24,7 +24,7 @@ public static class TrackSceneryBuilder
         CreateRocks(parent, profile, builder, terrain, random, rockMaterial);
         CreateBushes(parent, profile, builder, terrain, random, foliageMaterial);
         CreateBuildings(parent, profile, builder, terrain, random, scenery, stoneMaterial, warmStoneMaterial, roofMaterial, glassMaterial);
-        CreateHorizon(parent, profile, terrain.Center, random);
+        CreateHorizon(parent, profile, terrain, terrain.Center, random);
         if (profile.seaEnabled) CreateSea(parent, profile, terrain.Center, seaMaterial, builder);
         else CreateDistantGround(parent, terrain.Center, groundMaterial);
         if (profile.harborEnabled) CreateHarbor(parent, profile, samples, terrain, random, stoneMaterial, woodMaterial, sailMaterial, metalMaterial, lampMaterial);
@@ -367,48 +367,146 @@ public static class TrackSceneryBuilder
         return building;
     }
 
-    private static void CreateHorizon(Transform parent, TrackEnvironmentProfile profile, Vector3 center, System.Random random)
+    private static void CreateHorizon(Transform parent, TrackEnvironmentProfile profile, TrackTerrainBuilder terrain, Vector3 center, System.Random random)
     {
-        if (profile == null || profile.horizonLayerCount <= 0) return;
-        Material[] materials =
+        if (profile == null) return;
+        // A zero layer count used to mean "no skyline at all", which left the terrain edge
+        // hanging in the air. Every track now keeps a layered horizon; it is only a handful of
+        // unlit rings, so the cost stays negligible.
+        int layers = profile.horizonLayerCount > 0 ? Mathf.Clamp(profile.horizonLayerCount, 1, 5) : 3;
+        float terrainHalf = terrain != null ? terrain.Size * 0.5f : 0f;
+        float spacing = Mathf.Max(profile.horizonSpacing, terrainHalf * 0.2f);
+        float baseRadius = Mathf.Max(profile.horizonRadius, terrainHalf + spacing * 0.5f);
+        baseRadius = Mathf.Min(baseRadius, 1120f);
+        float baseHeight = profile.seaEnabled ? profile.seaLevel - 4f : -16f;
+        float nominalHeight = Mathf.Max(24f, profile.horizonHeight);
+
+        for (int layer = 0; layer < layers; layer++)
         {
-            RaceMaterialFactory.CreateUnlit("HorizonNear", profile.horizonNear),
-            RaceMaterialFactory.CreateUnlit("HorizonMiddle", profile.horizonMiddle),
-            RaceMaterialFactory.CreateUnlit("HorizonFar", profile.horizonFar)
-        };
-        for (int layer = 0; layer < Mathf.Clamp(profile.horizonLayerCount, 0, 5); layer++)
-        {
-            List<Vector3> vertices = new List<Vector3>();
-            List<Vector2> uvs = new List<Vector2>();
-            List<int> triangles = new List<int>();
-            int segments = 128;
-            float radius = profile.horizonRadius + layer * profile.horizonSpacing;
-            float baseHeight = profile.seaEnabled ? profile.seaLevel - 2f : -8f;
-            float phase = random.Next(0, 360) * Mathf.Deg2Rad;
-            for (int i = 0; i <= segments; i++)
-            {
-                float angle = i / (float)segments * Mathf.PI * 2f;
-                float noise = 0.72f + Mathf.Sin(angle * 5f + phase) * 0.16f + Mathf.Sin(angle * 11f - phase) * 0.1f;
-                float wave = Mathf.Sin(angle * 5f + layer * 1.7f) * 0.16f + Mathf.Sin(angle * 11f - layer) * 0.08f;
-                float height = profile.horizonHeight * (1f - layer * 0.13f) * (noise + wave);
-                Vector3 direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
-                Vector3 bottom = center + direction * radius + Vector3.up * baseHeight;
-                Vector3 top = bottom + Vector3.up * height;
-                vertices.Add(bottom);
-                vertices.Add(top);
-                uvs.Add(new Vector2(i / (float)segments, 0f));
-                uvs.Add(new Vector2(i / (float)segments, 1f));
-                if (i < segments)
-                {
-                    int a = i * 2;
-                    triangles.AddRange(new[] { a, a + 1, a + 2, a + 1, a + 3, a + 2 });
-                }
-            }
-            Material material = materials[layer % materials.Length];
-            material.SetFloat("_Cull", 0f);
-            Mesh mesh = TrackMeshBuilder.Create("HorizonLayer" + layer, vertices, uvs, new[] { triangles }, new[] { material });
+            float t = layers > 1 ? layer / (layers - 1f) : 0f;
+            float radius = Mathf.Min(baseRadius + layer * spacing, 1700f);
+            float height = nominalHeight * Mathf.Lerp(0.9f, 1.5f, t);
+            Color ridge = t <= 0.5f
+                ? Color.Lerp(profile.horizonNear, profile.horizonMiddle, t * 2f)
+                : Color.Lerp(profile.horizonMiddle, profile.horizonFar, (t - 0.5f) * 2f);
+            Material material = CreateRidgeMaterial("Horizon_" + layer, ridge, profile.fogColor);
+            Mesh mesh = CreateRidgeMesh("HorizonLayer" + layer, center, radius, baseHeight, height, layer, material, random);
             TrackMeshBuilder.CreateObject("Horizon_" + layer, mesh, new[] { material }, parent, false, false);
         }
+
+        if (!profile.seaEnabled)
+            CreateHorizonTreeline(parent, profile, terrain, center, baseRadius, spacing, baseHeight, random);
+    }
+
+    // Each ridge is a vertical unlit band whose base fades into the fog colour, so the skyline
+    // dissolves into haze instead of ending in a hard cut-out. Six sine octaves keep the crest
+    // irregular enough to read as land rather than as a wall.
+    private static Mesh CreateRidgeMesh(string name, Vector3 center, float radius, float baseHeight, float height, int layer, Material material, System.Random random)
+    {
+        const int segments = 96;
+        List<Vector3> vertices = new List<Vector3>(segments * 2 + 2);
+        List<Vector2> uvs = new List<Vector2>(segments * 2 + 2);
+        List<int> triangles = new List<int>(segments * 6);
+        float phase = (float)random.NextDouble() * 9f + layer * 2.31f;
+        for (int i = 0; i <= segments; i++)
+        {
+            float angle = i / (float)segments * Mathf.PI * 2f;
+            float crest = 0.5f
+                + 0.24f * Mathf.Sin(angle * 3f + phase)
+                + 0.15f * Mathf.Sin(angle * 7f - phase * 1.4f + layer)
+                + 0.09f * Mathf.Sin(angle * 13f + phase * 0.6f)
+                + 0.05f * Mathf.Sin(angle * 29f - phase * 1.9f)
+                + 0.03f * Mathf.Sin(angle * 47f + phase);
+            crest = Mathf.Clamp01(crest);
+            float peak = baseHeight + height * (0.42f + 0.72f * crest);
+            Vector3 direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+            Vector3 bottom = center + direction * radius + Vector3.up * baseHeight;
+            Vector3 top = center + direction * radius + Vector3.up * peak;
+            vertices.Add(bottom);
+            vertices.Add(top);
+            uvs.Add(new Vector2(i / (float)segments, 0f));
+            uvs.Add(new Vector2(i / (float)segments, 1f));
+            if (i < segments)
+            {
+                int a = i * 2;
+                triangles.AddRange(new[] { a, a + 1, a + 2, a + 1, a + 3, a + 2 });
+            }
+        }
+        return TrackMeshBuilder.Create(name, vertices, uvs, new[] { triangles }, new[] { material });
+    }
+
+    private static Material CreateRidgeMaterial(string name, Color ridge, Color fog)
+    {
+        // The horizon uses its own fog-free shader: with the scene fog enabled these rings were
+        // washed back to the fog colour long before their crests, which is exactly what made the
+        // skyline look like a flat wall. The baked gradient now does the aerial perspective.
+        Shader shader = Resources.Load<Shader>("Shaders/HorizonRidge");
+        if (shader == null) shader = Shader.Find("RussoBalt/HorizonRidge");
+        if (shader == null) return RaceMaterialFactory.CreateUnlit(name, ridge);
+        Material material = new Material(shader) { name = name };
+        material.SetTexture("_BaseMap", CreateHorizonGradient(name + "Gradient", ridge, fog));
+        material.SetColor("_BaseColor", Color.white);
+        material.enableInstancing = true;
+        return material;
+    }
+
+    private static Texture2D CreateHorizonGradient(string name, Color ridge, Color fog)
+    {
+        const int height = 64;
+        Texture2D texture = new Texture2D(2, height, TextureFormat.RGBA32, false)
+        {
+            name = name,
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear
+        };
+        Color haze = Color.Lerp(fog, ridge, 0.2f);
+        for (int y = 0; y < height; y++)
+        {
+            float t = y / (height - 1f);
+            float blend = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.14f) / 0.66f));
+            Color color = Color.Lerp(haze, ridge, blend);
+            for (int x = 0; x < 2; x++) texture.SetPixel(x, y, color);
+        }
+        texture.Apply();
+        return texture;
+    }
+
+    // A jagged band of treetops just beyond the terrain edge hides the point where the playable
+    // ground fades out and makes the countryside feel like it keeps going.
+    private static void CreateHorizonTreeline(Transform parent, TrackEnvironmentProfile profile, TrackTerrainBuilder terrain, Vector3 center, float baseRadius, float spacing, float baseHeight, System.Random random)
+    {
+        float terrainHalf = terrain != null ? terrain.Size * 0.5f : 0f;
+        float radius = Mathf.Min(baseRadius - spacing * 0.22f, 1680f);
+        if (radius < terrainHalf + 18f) radius = Mathf.Min(terrainHalf + 26f, 1690f);
+        if (radius >= baseRadius - 4f) radius = baseRadius - 8f;
+        float height = Mathf.Clamp(profile.horizonHeight * 0.16f, 6f, 20f);
+        Color tint = Color.Lerp(profile.horizonNear, profile.fogColor, 0.3f);
+        tint.a = 1f;
+        Material material = CreateRidgeMaterial("HorizonTreeline", tint, tint);
+
+        const int segments = 192;
+        List<Vector3> vertices = new List<Vector3>(segments * 2 + 2);
+        List<Vector2> uvs = new List<Vector2>(segments * 2 + 2);
+        List<int> triangles = new List<int>(segments * 6);
+        float phase = (float)random.NextDouble() * 6f;
+        for (int i = 0; i <= segments; i++)
+        {
+            float angle = i / (float)segments * Mathf.PI * 2f;
+            float jagged = 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(angle * 53f + phase)) * Mathf.Abs(Mathf.Sin(angle * 29f - phase * 1.7f));
+            float peak = baseHeight + 4f + height * jagged;
+            Vector3 direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+            vertices.Add(center + direction * radius + Vector3.up * baseHeight);
+            vertices.Add(center + direction * radius + Vector3.up * peak);
+            uvs.Add(new Vector2(i / (float)segments, 0f));
+            uvs.Add(new Vector2(i / (float)segments, 1f));
+            if (i < segments)
+            {
+                int a = i * 2;
+                triangles.AddRange(new[] { a, a + 1, a + 2, a + 1, a + 3, a + 2 });
+            }
+        }
+        Mesh mesh = TrackMeshBuilder.Create("HorizonTreeline", vertices, uvs, new[] { triangles }, new[] { material });
+        TrackMeshBuilder.CreateObject("HorizonTreeline", mesh, new[] { material }, parent, false, false);
     }
 
     private static void CreateDistantGround(Transform parent, Vector3 center, Material groundMaterial)
@@ -416,7 +514,7 @@ public static class TrackSceneryBuilder
         List<Vector3> vertices = new List<Vector3>();
         List<Vector2> uvs = new List<Vector2>();
         List<int> triangles = new List<int>();
-        float size = 2600f;
+        float size = 4000f;
         float y = -6.2f;
         Vector3 a = center + new Vector3(-size, y, -size);
         Vector3 b = center + new Vector3(-size, y, size);
@@ -457,6 +555,7 @@ public static class TrackSceneryBuilder
         if (triangles.Count == 0) return;
         Mesh mesh = TrackMeshBuilder.Create("Sea", vertices, uvs, new[] { triangles }, new[] { seaMaterial });
         TrackMeshBuilder.CreateObject("Sea", mesh, new[] { seaMaterial }, parent, false, false);
+
     }
 
     private static void CreateHarbor(Transform parent, TrackEnvironmentProfile profile, IReadOnlyList<Vector3> samples, TrackTerrainBuilder terrain, System.Random random, Material stone, Material wood, Material sail, Material metal, Material lamp)
