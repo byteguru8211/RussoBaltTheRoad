@@ -19,9 +19,9 @@ Builds/
 unity-project-create.log
 
 # Local QA artefacts
-previews/qa/
-previews/qa_tracks/
+previews/qa*/
 previews/tmp/
+unity-project/previews/
 previews/intro/
 unity_build*.log
 unity_selftest.log

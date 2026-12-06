@@ -811,13 +811,13 @@ public class TrackBuilder : MonoBehaviour
                 GameObject post = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 post.name = "CheckpointPost";
                 post.transform.SetParent(checkpoint.transform, false);
-                post.transform.localPosition = new Vector3(side * (half + 0.38f), 2.25f, 0f);
+                // The gate posts are scenery, not obstacles: they stand clear of the curbs and no
+                // longer carry a collider a car can snag at speed.
+                post.transform.localPosition = new Vector3(side * (half + 1.15f), 2.25f, 0f);
                 post.transform.localScale = new Vector3(0.16f, 4.65f, 0.16f);
                 post.GetComponent<MeshRenderer>().sharedMaterial = metalMaterial;
                 post.layer = CheckpointFrameLayer;
-                BoxCollider postCollider = post.GetComponent<BoxCollider>();
-                postCollider.enabled = true;
-                postCollider.isTrigger = false;
+                DestroyImmediateSafe(post.GetComponent<Collider>());
                 post.isStatic = true;
             }
         }

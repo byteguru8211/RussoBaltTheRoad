@@ -109,6 +109,11 @@ public class AIDriver1912 : MonoBehaviour
     private bool finished;
     private float finishTimer;
     private float finishSide;
+    // Racecraft tuning: a rival just ahead pulls the driver along, while a long lead is eased
+    // so the pack keeps fighting instead of stringing out over the horizon.
+    private float paceBias = 1f;
+    private float racecraftTimer;
+    private float draftFactor = 1f;
 
     private void Start()
     {
@@ -167,6 +172,7 @@ public class AIDriver1912 : MonoBehaviour
 
         recoveryCooldown = Mathf.Max(0f, recoveryCooldown - dt);
         UpdateTrackProgress();
+        UpdateRacecraft(dt);
         speed = vehicle.PlanarSpeedMps * 3.6f;
         Vector3 forward = Horizontal(track.TangentAt(progress));
         Vector3 right = track.RightAt(progress);
@@ -401,8 +407,19 @@ public class AIDriver1912 : MonoBehaviour
             });
         }
 
+        // Slipstream: tucked in directly behind another car the engine breathes easier.
+        draftFactor = 1f;
         float ownHalfWidth = EstimateHalfWidth(vehicle, right);
         float ownHalfLength = EstimateHalfLength(vehicle, forward);
+        for (int i = 0; i < perceived.Count; i++)
+        {
+            PerceivedVehicle draft = perceived[i];
+            if (draft.gap > 3f && draft.gap < 15f && Mathf.Abs(draft.lateral) < 1.7f)
+            {
+                draftFactor = 1.04f;
+                break;
+            }
+        }
         PerceivedVehicle primary = default;
         bool found = false;
         float nearestGap = float.PositiveInfinity;
@@ -593,7 +610,8 @@ public class AIDriver1912 : MonoBehaviour
     private float LaneForSide(int side)
     {
         float limit = RoadLaneLimit();
-        float passOffset = Mathf.Clamp(track.track.roadWidth * 0.24f, 2f, 2.7f);
+        float speedFactor = Mathf.Clamp01(vehicle.PlanarSpeedMps / 30f);
+        float passOffset = Mathf.Clamp(track.track.roadWidth * 0.24f + speedFactor * 0.5f, 2f, 3.1f);
         return Mathf.Clamp(laneOffset + side * passOffset, -limit, limit);
     }
 
@@ -610,7 +628,7 @@ public class AIDriver1912 : MonoBehaviour
             if (avoidanceSide != traffic.side)
             {
                 avoidanceSide = traffic.side;
-                sideCommitment = 3f;
+                sideCommitment = 3.6f;
             }
         }
         else if (sideCommitment <= 0f)
@@ -628,8 +646,8 @@ public class AIDriver1912 : MonoBehaviour
         desiredLane = Mathf.Clamp(desiredLane, -RoadLaneLimit(), RoadLaneLimit());
         float lateralChange = Mathf.Abs(desiredLane - laneTarget);
         laneChangeSpeedLimitKmh = lateralChange > 0.65f
-            ? Mathf.Lerp(84f, 56f, Mathf.Clamp01(lateralChange / 3f))
-            : 118f;
+            ? Mathf.Lerp(96f, 64f, Mathf.Clamp01(lateralChange / 3f))
+            : 122f;
         float laneChangeRate = Mathf.Lerp(1.05f, 0.50f, Mathf.Clamp01(vehicle.PlanarSpeedMps / 32f));
         laneTarget = Mathf.MoveTowards(laneTarget, desiredLane, dt * laneChangeRate);
     }
@@ -647,11 +665,35 @@ public class AIDriver1912 : MonoBehaviour
             checkpointFrameAvoidanceSide = 0;
     }
 
+    private void UpdateRacecraft(float dt)
+    {
+        racecraftTimer -= dt;
+        if (racecraftTimer > 0f) return;
+        racecraftTimer = 0.5f;
+        float leader = continuousProgress;
+        if (race != null)
+        {
+            leader = Mathf.Max(leader, race.PlayerRaceProgress);
+            for (int i = 0; i < race.AI.Count; i++)
+            {
+                AIDriver1912 rival = race.AI[i];
+                if (rival == null || rival == this) continue;
+                leader = Mathf.Max(leader, rival.RaceProgress);
+            }
+        }
+        float trackLength = track != null ? Mathf.Max(1f, track.TrackLength) : 1f;
+        float gapMeters = (leader - continuousProgress) * trackLength;
+        float targetBias = gapMeters > 0f
+            ? Mathf.Lerp(1f, 1.07f, Mathf.Clamp01(gapMeters / 90f))
+            : Mathf.Lerp(1f, 0.95f, Mathf.Clamp01(-gapMeters / 130f));
+        paceBias = Mathf.MoveTowards(paceBias, targetBias, dt * 0.12f);
+    }
+
     private float ComputeTargetSpeed()
     {
         float speedMps = vehicle.PlanarSpeedMps;
         float grip = Mathf.Clamp(Mathf.Min(track.track.surfaceGrip, vehicle.surfaceGrip), 0.15f, 1.5f);
-        float lateralAcceleration = 9.81f * grip * Mathf.Lerp(0.60f, 0.86f, skill);
+        float lateralAcceleration = 9.81f * grip * Mathf.Lerp(0.66f, 0.92f, skill);
         float brakingDeceleration = EstimateBrakeDeceleration();
         float lookaheadMeters = Mathf.Clamp(12f + speedMps * 0.6f, 12f, 50f);
         float powerToMass = vehicle.engineTorque / Mathf.Max(100f, vehicle.mass);
@@ -681,12 +723,13 @@ public class AIDriver1912 : MonoBehaviour
                 cornerSpeed = Mathf.Min(cornerSpeed, Mathf.Sqrt(lateralAcceleration / Mathf.Max(0.00005f, actualCurvatureCapacity)));
             }
 
-            float reactionDistance = speedMps * Mathf.Lerp(0.55f, 0.18f, skill);
+            float reactionDistance = speedMps * Mathf.Lerp(0.45f, 0.15f, skill);
             float allowedSpeed = Mathf.Sqrt(cornerSpeed * cornerSpeed + 2f * brakingDeceleration * Mathf.Max(0f, distance - reactionDistance));
             targetSpeedMps = Mathf.Min(targetSpeedMps, allowedSpeed);
         }
         targetSpeedMps *= 1f - Mathf.Sin(continuousProgress * 31f + seed) * (1f - skill) * 0.035f;
-        return Mathf.Clamp(targetSpeedMps * 3.6f, 0f, 122f);
+        targetSpeedMps *= paceBias * draftFactor;
+        return Mathf.Clamp(targetSpeedMps * 3.6f, 0f, 124f);
     }
 
     private float EstimateBrakeDeceleration()

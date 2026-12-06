@@ -618,11 +618,13 @@ def looks_like_story(frame):
 
 def looks_like_hud(frame):
     pause_color = frame.mean_color((0.950, 0.940, 0.985, 0.980))
-    instruments = frame.mean_color((0.68, 0.080, 0.97, 0.390))
-    dark_instruments = max(instruments) < 170 and sum(instruments) < 430
+    # The dashboard itself is transparent by design, so the HUD is identified by the dark
+    # top bar and standings card plus the pause button.
+    standings = frame.mean_color((0.02, 0.45, 0.18, 0.84))
+    dark_standings = max(standings) < 170 and sum(standings) < 430
     return (
         is_dark_green(frame.mean_color((0.01, 0.960, 0.99, 0.990)))
-        and dark_instruments
+        and dark_standings
         and (is_dark_green(pause_color) or is_brass(pause_color))
     )
 

@@ -87,6 +87,15 @@ public class RaceHUD : MonoBehaviour
         countdownOutline.effectColor = new Color(0f, 0f, 0f, 0.85f);
         countdownOutline.effectDistance = new Vector2(4f, 4f);
         messageText = UIUtils.Text(canvas.transform, "Message", "", 24, UITheme.Brass, TextAnchor.MiddleCenter, new Vector2(0.25f, 0.72f), new Vector2(0.75f, 0.78f), Vector2.zero, Vector2.zero);
+        // The dashboard backplates are gone, so every readout gets a hairline dark outline to
+        // stay legible over snow, sky and bright tarmac.
+        foreach (Text hudText in canvas.GetComponentsInChildren<Text>(true))
+        {
+            if (hudText.GetComponent<Outline>() != null) continue;
+            Outline outline = hudText.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.82f);
+            outline.effectDistance = new Vector2(1.2f, -1.2f);
+        }
         RefreshStandings();
         UpdatePhaseVisibility();
     }
@@ -138,25 +147,33 @@ public class RaceHUD : MonoBehaviour
 
     private void BuildVehicleStatus()
     {
-        UIUtils.Panel(canvas.transform, "StatusPanel", UITheme.HudDark, new Vector2(0.215f, 0.06f), new Vector2(0.42f, 0.25f), Vector2.zero, Vector2.zero, false);
+        UIUtils.Panel(canvas.transform, "StatusPanel", Color.clear, new Vector2(0.215f, 0.06f), new Vector2(0.42f, 0.25f), Vector2.zero, Vector2.zero, false);
         UIUtils.Text(canvas.transform, "StatusLabel", "СОСТОЯНИЕ АВТОМОБИЛЯ", 12, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.23f, 0.207f), new Vector2(0.405f, 0.238f), Vector2.zero, Vector2.zero);
         engineText = UIUtils.Text(canvas.transform, "Engine", "Двигатель · РАБОТАЕТ", 16, UITheme.Success, TextAnchor.MiddleLeft, new Vector2(0.23f, 0.163f), new Vector2(0.405f, 0.197f), Vector2.zero, Vector2.zero);
         tempText = UIUtils.Text(canvas.transform, "Temp", "Температура 72°", 14, UITheme.Cream, TextAnchor.MiddleLeft, new Vector2(0.23f, 0.125f), new Vector2(0.405f, 0.153f), Vector2.zero, Vector2.zero);
         tempBar = Bar(canvas.transform, "TempBar", new Vector2(0.23f, 0.116f), new Vector2(0.405f, 0.122f), UITheme.Danger);
         damageText = UIUtils.Text(canvas.transform, "Damage", "Повреждения 0%", 14, UITheme.Cream, TextAnchor.MiddleLeft, new Vector2(0.23f, 0.081f), new Vector2(0.405f, 0.109f), Vector2.zero, Vector2.zero);
         damageBar = Bar(canvas.transform, "DamageBar", new Vector2(0.23f, 0.072f), new Vector2(0.405f, 0.078f), UITheme.Muted);
+        // The dashboard is transparent now, so each line carries its own thin dark outline
+        // instead of a backplate to stay readable against snow and sky.
+        foreach (Text statusLine in new[] { engineText, tempText, damageText })
+        {
+            Outline outline = statusLine.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
+            outline.effectDistance = new Vector2(1.4f, -1.4f);
+        }
     }
 
     private void BuildInstruments()
     {
-        UIUtils.Panel(canvas.transform, "Instruments", UITheme.HudDark, new Vector2(0.67f, 0.055f), new Vector2(0.985f, 0.445f), Vector2.zero, Vector2.zero, false);
+        UIUtils.Panel(canvas.transform, "Instruments", Color.clear, new Vector2(0.67f, 0.055f), new Vector2(0.985f, 0.445f), Vector2.zero, Vector2.zero, false);
         UIUtils.Text(canvas.transform, "SpeedLabel", "СКОРОСТЬ", 12, UITheme.Brass, TextAnchor.MiddleCenter, new Vector2(0.72f, 0.355f), new Vector2(0.94f, 0.385f), Vector2.zero, Vector2.zero);
         RectTransform speedRect = UIUtils.Rect(canvas.transform, "SpeedGauge", new Vector2(0.70f, 0.16f), new Vector2(0.97f, 0.35f), Vector2.zero, Vector2.zero);
         speedGauge = speedRect.gameObject.AddComponent<HUDGaugeUI>();
         speedGauge.SetRange(0f, 180f);
         speedText = UIUtils.Text(canvas.transform, "Speed", "0", 64, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.74f, 0.255f), new Vector2(0.93f, 0.335f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
         UIUtils.Text(canvas.transform, "SpeedUnit", "КМ/Ч", 14, UITheme.Muted, TextAnchor.MiddleCenter, new Vector2(0.74f, 0.215f), new Vector2(0.93f, 0.255f), Vector2.zero, Vector2.zero);
-        Image boostPanel = UIUtils.Panel(canvas.transform, "BoostPanel", new Color(0.02f, 0.03f, 0.025f, 0.9f), new Vector2(0.695f, 0.388f), new Vector2(0.975f, 0.433f), Vector2.zero, Vector2.zero);
+        Image boostPanel = UIUtils.Panel(canvas.transform, "BoostPanel", Color.clear, new Vector2(0.695f, 0.388f), new Vector2(0.975f, 0.433f), Vector2.zero, Vector2.zero);
         boostPanel.raycastTarget = false;
         Outline boostPanelOutline = boostPanel.gameObject.AddComponent<Outline>();
         boostPanelOutline.effectColor = new Color(0.86f, 0.72f, 0.42f, 0.55f);

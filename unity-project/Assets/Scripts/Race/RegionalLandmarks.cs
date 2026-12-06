@@ -22,7 +22,6 @@ public static class RegionalLandmarks
                 Place("Building_Coastal_Cottage_01", 0.18f, -1f, 9f, track, route, parent);
                 Place("Prop_Mediterranean_Cypress_01", 0.34f, 1f, 7f, track, route, parent);
                 Place("Prop_Roadside_Shrine_01", 0.58f, -1f, 6f, track, route, parent);
-                Place("Prop_Cobbled_Road_10m_01", 0.74f, 1f, 5f, track, route, parent);
                 break;
             case "crimean_coast":
                 Place("Building_Coastal_Cottage_01", 0.14f, 1f, 9f, track, route, parent);
@@ -51,7 +50,6 @@ public static class RegionalLandmarks
             case "moscow_highway":
                 Place("Building_Coastal_Cottage_01", 0.22f, 1f, 10f, track, route, parent);
                 Place("Prop_Roadside_Shrine_01", 0.47f, -1f, 7f, track, route, parent);
-                Place("Prop_Cobbled_Road_10m_01", 0.76f, 1f, 6f, track, route, parent);
                 break;
         }
     }

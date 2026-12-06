@@ -25,7 +25,7 @@ TRACKS = ROOT / "unity-project" / "Assets" / "Resources" / "Tracks"
 ROUTES = {
     "winter_departure": dict(
         radius=196.0, sx=1.18, sz=0.92, cx=0.0, cz=0.0,
-        harmonics=[(0.085, 2, 0.4), (0.045, 3, 2.1)],
+        harmonics=[(0.10, 2, 0.4), (0.075, 3, 2.1), (0.045, 5, 0.8)],
         elevation=[(2.2, 1, -0.6), (0.9, 2, 1.4)],
         count=120,
     ),
@@ -43,31 +43,31 @@ ROUTES = {
     ),
     "moscow_highway": dict(
         radius=208.0, sx=1.58, sz=0.86, cx=0.0, cz=0.0,
-        harmonics=[(0.055, 2, 1.5), (0.025, 4, -0.4)],
+        harmonics=[(0.075, 2, 1.5), (0.05, 3, -0.4), (0.03, 5, 1.9)],
         elevation=[(1.6, 1, 2.0), (0.7, 2, 0.3)],
         count=132,
     ),
     "finland_coast": dict(
         radius=188.0, sx=1.26, sz=0.78, cx=0.0, cz=126.0,
-        harmonics=[(0.11, 3, -0.5), (0.045, 4, 1.7)],
+        harmonics=[(0.12, 3, -0.5), (0.055, 4, 1.7), (0.04, 6, 0.6)],
         elevation=[(2.6, 1, 1.2), (1.2, 2, -2.1)],
         count=128,
     ),
     "tver_forest": dict(
         radius=164.0, sx=1.10, sz=0.90, cx=0.0, cz=0.0,
-        harmonics=[(0.115, 5, 0.35), (0.045, 3, -1.8)],
+        harmonics=[(0.115, 5, 0.35), (0.06, 3, -1.8), (0.045, 2, 1.1)],
         elevation=[(3.4, 2, -1.0), (1.7, 4, 0.8)],
         count=140,
     ),
     "riga_speedway": dict(
         radius=188.0, sx=1.38, sz=0.92, cx=0.0, cz=0.0,
-        harmonics=[(0.075, 3, -1.2), (0.03, 5, 2.2)],
+        harmonics=[(0.11, 3, -1.2), (0.05, 5, 2.2), (0.035, 2, 0.4)],
         elevation=[(1.2, 1, 0.9), (0.5, 2, 2.7)],
         count=128,
     ),
     "crimean_coast": dict(
         radius=194.0, sx=1.32, sz=0.80, cx=0.0, cz=136.0,
-        harmonics=[(0.105, 2, 2.3), (0.06, 5, -0.2)],
+        harmonics=[(0.11, 2, 2.3), (0.075, 5, -0.2), (0.04, 3, 1.6)],
         elevation=[(6.5, 1, -2.4), (3.0, 3, 0.5)],
         count=136,
     ),
@@ -177,6 +177,11 @@ def write_route(path: Path, points: np.ndarray) -> None:
     path.write_text(updated, encoding="utf-8")
 
 
+# Alps and Monaco keep their hand-built layouts: the alpine climb and the flat Monaco
+# boulevard are deliberate, and those assets are restored from the previous release.
+PRESERVED = {"alps_pass", "monaco_finish"}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
@@ -184,6 +189,9 @@ def main() -> int:
     args = parser.parse_args()
     failures = 0
     for track_id, spec in ROUTES.items():
+        if track_id in PRESERVED:
+            print(f"{track_id:16s} preserved hand-built layout")
+            continue
         path = TRACKS / f"{track_id}.asset"
         if not path.exists():
             print(f"MISSING {path}")

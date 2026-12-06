@@ -25,7 +25,7 @@ public static class TrackSceneryBuilder
         CreateBushes(parent, profile, builder, terrain, random, foliageMaterial);
         CreateBuildings(parent, profile, builder, terrain, random, scenery, stoneMaterial, warmStoneMaterial, roofMaterial, glassMaterial);
         CreateHorizon(parent, profile, terrain.Center, random);
-        if (profile.seaEnabled) CreateSea(parent, profile, terrain.Center, seaMaterial);
+        if (profile.seaEnabled) CreateSea(parent, profile, terrain.Center, seaMaterial, builder);
         else CreateDistantGround(parent, terrain.Center, groundMaterial);
         if (profile.harborEnabled) CreateHarbor(parent, profile, samples, terrain, random, stoneMaterial, woodMaterial, sailMaterial, metalMaterial, lampMaterial);
     }
@@ -427,19 +427,36 @@ public static class TrackSceneryBuilder
         TrackMeshBuilder.CreateObject("DistantGround", mesh, new[] { groundMaterial }, parent, false, false);
     }
 
-    private static void CreateSea(Transform parent, TrackEnvironmentProfile profile, Vector3 center, Material seaMaterial)
+    private static void CreateSea(Transform parent, TrackEnvironmentProfile profile, Vector3 center, Material seaMaterial, TrackBuilder builder)
     {
+        // The water is a tiled sheet rather than one quad: every tile whose footprint comes near
+        // the racing line is skipped, so the sea can never hang above the road on a low section of
+        // a coastal lap. Tiles are 40 m across, which keeps the shoreline looking continuous.
+        const float size = 2600f;
+        const int cells = 64;
+        float step = size * 2f / cells;
+        float clearance = builder.track.roadWidth * 0.5f + profile.shoulderWidth + profile.roadCutBlend + step;
         List<Vector3> vertices = new List<Vector3>();
         List<Vector2> uvs = new List<Vector2>();
         List<int> triangles = new List<int>();
-        float size = 2600f;
-        Vector3 a = center + new Vector3(-size, profile.seaLevel, -size);
-        Vector3 b = center + new Vector3(-size, profile.seaLevel, size);
-        Vector3 c = center + new Vector3(size, profile.seaLevel, size);
-        Vector3 d = center + new Vector3(size, profile.seaLevel, -size);
-        TrackMeshBuilder.AddQuad(vertices, uvs, triangles, a, b, c, d, -size * 0.05f, -size * 0.05f, size * 0.1f, size * 0.1f);
+        for (int z = 0; z < cells; z++)
+        {
+            for (int x = 0; x < cells; x++)
+            {
+                float x0 = center.x - size + x * step;
+                float z0 = center.z - size + z * step;
+                Vector3 cellCenter = new Vector3(x0 + step * 0.5f, profile.seaLevel, z0 + step * 0.5f);
+                if (builder.RoadDistanceAt(cellCenter) < clearance) continue;
+                Vector3 a = new Vector3(x0, profile.seaLevel, z0);
+                Vector3 b = new Vector3(x0, profile.seaLevel, z0 + step);
+                Vector3 c = new Vector3(x0 + step, profile.seaLevel, z0 + step);
+                Vector3 d = new Vector3(x0 + step, profile.seaLevel, z0);
+                TrackMeshBuilder.AddQuad(vertices, uvs, triangles, a, b, c, d, x0 * 0.05f, z0 * 0.05f, step * 0.05f, step * 0.05f);
+            }
+        }
+        if (triangles.Count == 0) return;
         Mesh mesh = TrackMeshBuilder.Create("Sea", vertices, uvs, new[] { triangles }, new[] { seaMaterial });
-        TrackMeshBuilder.CreateObject("Sea", mesh, new[] { seaMaterial }, parent, true, false);
+        TrackMeshBuilder.CreateObject("Sea", mesh, new[] { seaMaterial }, parent, false, false);
     }
 
     private static void CreateHarbor(Transform parent, TrackEnvironmentProfile profile, IReadOnlyList<Vector3> samples, TrackTerrainBuilder terrain, System.Random random, Material stone, Material wood, Material sail, Material metal, Material lamp)

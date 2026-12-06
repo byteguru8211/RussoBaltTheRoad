@@ -16,6 +16,9 @@ public class TrackTerrainBuilder
     private float[] sampleDistances;
     private TrackEnvironmentProfile profile;
     private float edgeFadeStart;
+    // The ground under the carriageway always sits this far below the tarmac, so a crest can
+    // never poke through the road surface while the car is driving over it.
+    private const float VergeDrop = 0.34f;
     private int seed;
 
     public void Build(Transform parent, TrackEnvironmentProfile environment, TrackBuilder builder, Material groundMaterial, Material snowMaterial, float halfRoadWidth, int randomSeed)
@@ -72,10 +75,10 @@ public class TrackTerrainBuilder
                 NearestRoadInfo(position, out nearestDistance, out roadHeight, out lateral, out along);
                 float natural = NaturalHeight(worldX, worldZ);
                 float startDistance = Mathf.Min(along, builder.TrackLength - along);
-                if (startDistance <= TrackBuilder.StartSafeZoneMeters) natural = roadHeight - 0.16f;
+                if (startDistance <= TrackBuilder.StartSafeZoneMeters) natural = roadHeight - VergeDrop;
                 const float vergeWidth = 3.6f;
                 float blend = SmoothStep(0f, 1f, (nearestDistance - corridor - vergeWidth) / Mathf.Max(1f, profile.roadCutBlend));
-                float height = Mathf.Lerp(roadHeight - 0.16f, natural, blend);
+                float height = Mathf.Lerp(roadHeight - VergeDrop, natural, blend);
                 if (profile.enableRoadsideDitches && !profile.seaEnabled && nearestDistance > corridor && startDistance > TrackBuilder.StartSafeZoneMeters + 4f)
                 {
                     float ditchCenter = corridor + vergeWidth + 1.9f;
@@ -85,7 +88,7 @@ public class TrackTerrainBuilder
                 if (profile.retainingWallDrop > 0f && nearestDistance > corridor && startDistance > TrackBuilder.StartSafeZoneMeters + 4f)
                 {
                     float wallCut = SmoothStep(corridor, corridor + 1.1f, nearestDistance);
-                    height = Mathf.Min(height, roadHeight - 0.16f - profile.retainingWallDrop * wallCut);
+                    height = Mathf.Min(height, roadHeight - VergeDrop - profile.retainingWallDrop * wallCut);
                 }
                 if (profile.seaEnabled && worldZ < profile.coastlineZ && nearestDistance > corridor + profile.roadCutBlend)
                 {
