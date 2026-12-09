@@ -801,7 +801,7 @@ public class TrackBuilder : MonoBehaviour
             marker.name = "Marker";
             marker.transform.SetParent(checkpoint.transform, false);
             marker.transform.localPosition = new Vector3(0f, 4.65f, 0f);
-            marker.transform.localScale = new Vector3(track.roadWidth + 0.9f, 0.2f, 0.2f);
+            marker.transform.localScale = new Vector3(track.roadWidth + 2.3f, 0.2f, 0.2f);
             marker.GetComponent<MeshRenderer>().sharedMaterial = bannerMaterial;
             marker.layer = CheckpointFrameLayer;
             marker.GetComponent<Collider>().enabled = false;

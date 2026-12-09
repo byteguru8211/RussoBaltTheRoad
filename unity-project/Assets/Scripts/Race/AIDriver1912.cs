@@ -18,7 +18,7 @@ public class AIDriver1912 : MonoBehaviour
 
     private const float StartProtectionMeters = 42f;
     private const float StartProtectionSeconds = 3.8f;
-    private const float MinimumFollowingGap = 2.2f;
+    private const float MinimumFollowingGap = 3.0f;
     private const float ChassisGroundProbeDistance = 3f;
     private const float ChassisGroundContactDistance = 1.75f;
     private const float CheckpointFrameSafetyMargin = 0.45f;
@@ -448,12 +448,12 @@ public class AIDriver1912 : MonoBehaviour
         result.timeToCollision = primary.closingSpeed > 0.1f && bumperGap > 0f
             ? bumperGap / primary.closingSpeed
             : float.PositiveInfinity;
-        float headway = Mathf.Lerp(1.8f, 0.9f, skill);
+        float headway = Mathf.Lerp(2.2f, 1.2f, skill);
         float desiredGap = MinimumFollowingGap + Mathf.Max(0f, primary.forwardSpeed) * headway;
         if (bumperGap < desiredGap)
             result.safeSpeedMps = Mathf.Max(0f, primary.forwardSpeed + (bumperGap - MinimumFollowingGap) / headway);
 
-        float comfortableTtc = Mathf.Lerp(2.2f, 1f, skill);
+        float comfortableTtc = Mathf.Lerp(2.8f, 1.4f, skill);
         if (result.timeToCollision < comfortableTtc)
         {
             float ttcSpeed = Mathf.Max(0f, primary.forwardSpeed + (bumperGap - MinimumFollowingGap) / comfortableTtc);

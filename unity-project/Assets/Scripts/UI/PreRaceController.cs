@@ -423,6 +423,8 @@ public class PreRaceController : MonoBehaviour
 
     private void SetupOrbitInput(Image surface)
     {
+        // Camera now orbits automatically; manual dragging is disabled.
+        return;
         EventTrigger trigger = surface.gameObject.AddComponent<EventTrigger>();
         EventTrigger.Entry down = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
         down.callback.AddListener(data =>

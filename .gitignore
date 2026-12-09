@@ -10,6 +10,7 @@ unity-project/UserSettings/
 unity-project/*.csproj
 unity-project/*.sln
 unity-project/.vsconfig
+*.log
 *.blend1
 *.blend2
 tools/_deps/

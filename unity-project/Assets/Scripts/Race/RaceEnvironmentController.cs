@@ -151,17 +151,19 @@ public class RaceEnvironmentController : MonoBehaviour
             Resources.Load<GameObject>("Environment/ReleaseKit/Cloud_Cumulus_03")
         };
         if (prefabs[0] == null) return;
-        cloudMaterial = RaceMaterialFactory.CreateLit("RaceCloudSoft", new Color(0.93f, 0.95f, 0.98f, 0.78f), 1f);
-        RaceMaterialFactory.MakeTransparent(cloudMaterial, new Color(0.93f, 0.95f, 0.98f, 0.78f));
+        Color cloudBaseColor = Weather == WeatherPreset.Rain ? new Color(0.42f, 0.46f, 0.52f, 0.86f) : new Color(0.93f, 0.95f, 0.98f, 0.78f);
+        cloudMaterial = RaceMaterialFactory.CreateLit("RaceCloudSoft", cloudBaseColor, 1f);
+        RaceMaterialFactory.MakeTransparent(cloudMaterial, cloudBaseColor);
         transientAssets.Add(cloudMaterial);
-        int count = Weather == WeatherPreset.Clear ? 4 : Weather == WeatherPreset.Fog ? 7 : Weather == WeatherPreset.Cloudy ? 6 : 9;
+        int count = Weather == WeatherPreset.Clear ? 4 : Weather == WeatherPreset.Fog ? 7 : Weather == WeatherPreset.Cloudy ? 6 : Weather == WeatherPreset.Rain ? 12 : 9;
         for (int i = 0; i < count; i++)
         {
             GameObject prefab = prefabs[i % prefabs.Length];
             if (prefab == null) continue;
             float angle = i * Mathf.PI * 2f / count + 0.37f;
             float radius = worldRadius * Mathf.Lerp(0.58f, 0.92f, (i % 5) / 4f);
-            Vector3 position = center + new Vector3(Mathf.Cos(angle) * radius, 95f + (i % 4) * 18f, Mathf.Sin(angle) * radius);
+            float cloudHeight = Weather == WeatherPreset.Rain ? 55f + (i % 4) * 12f : 95f + (i % 4) * 18f;
+            Vector3 position = center + new Vector3(Mathf.Cos(angle) * radius, cloudHeight, Mathf.Sin(angle) * radius);
             GameObject cloud = TrackSceneryBuilder.InstantiateAsset(prefab, position, Quaternion.Euler(0f, i * 47f, 0f), transform);
             float scale = Mathf.Lerp(5.5f, 9f, (i % 3) / 2f);
             cloud.transform.localScale = prefab.transform.localScale * scale;
@@ -474,13 +476,15 @@ public class RaceEnvironmentController : MonoBehaviour
         {
             WeatherPreset.Clear => 0.68f,
             WeatherPreset.Fog => 0.25f,
-            WeatherPreset.Rain => 0.6f,
+            WeatherPreset.Rain => 0.78f,
             WeatherPreset.Snow => 0.66f,
             WeatherPreset.Cloudy => 0.8f,
             _ => 0.72f
         };
         if (TimeOfDay == TimeOfDayPreset.Night) alpha *= 0.42f;
-        Color color = TimeOfDay == TimeOfDayPreset.Night ? new Color(0.3f, 0.36f, 0.48f, alpha)
+        Color color = Weather == WeatherPreset.Rain
+            ? new Color(0.45f, 0.5f, 0.56f, alpha)
+            : TimeOfDay == TimeOfDayPreset.Night ? new Color(0.3f, 0.36f, 0.48f, alpha)
             : TimeOfDay == TimeOfDayPreset.Sunset ? new Color(0.95f, 0.72f, 0.58f, alpha)
             : new Color(0.93f, 0.95f, 0.98f, alpha);
         cloudMaterial.SetColor("_BaseColor", color);
