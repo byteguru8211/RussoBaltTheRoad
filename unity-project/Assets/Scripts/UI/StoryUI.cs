@@ -15,6 +15,8 @@ public class StoryUI : MonoBehaviour
     private Button[] exhibitButtons;
     private Camera raceCamera;
     private int raceCameraMask;
+    private Camera previewCamera;
+    private RenderTexture trackPreview;
     private readonly List<Canvas> hiddenCanvases = new List<Canvas>();
 
     public static void Show(string title, string text, string previewResource, Action complete)
@@ -39,6 +41,7 @@ public class StoryUI : MonoBehaviour
         if (raceCamera != null)
         {
             raceCameraMask = raceCamera.cullingMask;
+            CaptureTrackPreview(raceCamera);
             raceCamera.cullingMask = 0;
         }
 
@@ -48,8 +51,29 @@ public class StoryUI : MonoBehaviour
         TrackData track = GameManager.Instance != null ? GameManager.Instance.GetSelectedTrack() : null;
         diorama.Build(track);
 
-        // Archive plate on the left, like a caption card in an expedition album.
-        UIUtils.Scrim(canvas.transform, "StoryPanel", new Color(0.025f, 0.050f, 0.042f, 0.96f), new Vector2(0f, 0f), new Vector2(0.46f, 1f), Vector2.zero, Vector2.zero);
+        // The archive plate carries a still of the track the player is about to race, so the
+        // briefing is grounded in the real route instead of a flat UI colour.
+        if (trackPreview != null)
+        {
+            GameObject photo = UIUtils.Rect(canvas.transform, "TrackPhoto", Vector2.zero, new Vector2(0.46f, 1f), Vector2.zero, Vector2.zero).gameObject;
+            RawImage image = photo.AddComponent<RawImage>();
+            image.texture = trackPreview;
+            image.color = Color.white;
+            image.raycastTarget = false;
+            float panelAspect = 0.46f * Mathf.Max(1f, Screen.width) / Mathf.Max(1f, Screen.height);
+            if (panelAspect < 1f)
+            {
+                float width = Mathf.Clamp01(panelAspect);
+                image.uvRect = new Rect((1f - width) * 0.5f, 0f, width, 1f);
+            }
+            else
+            {
+                float height = Mathf.Clamp01(1f / panelAspect);
+                image.uvRect = new Rect(0f, (1f - height) * 0.5f, 1f, height);
+            }
+        }
+        UIUtils.Scrim(canvas.transform, "StoryPanel", new Color(0.025f, 0.050f, 0.042f, 0.80f), new Vector2(0f, 0f), new Vector2(0.46f, 1f), Vector2.zero, Vector2.zero);
+        UIUtils.Scrim(canvas.transform, "StoryPanelShade", new Color(0.015f, 0.030f, 0.026f, 0.55f), new Vector2(0f, 0f), new Vector2(0.46f, 0.42f), Vector2.zero, Vector2.zero);
         UIUtils.Scrim(canvas.transform, "EdgeShade", new Color(0.02f, 0.04f, 0.03f, 0.78f), new Vector2(0.46f, 0f), new Vector2(0.495f, 1f), Vector2.zero, Vector2.zero);
         UIUtils.Scrim(canvas.transform, "TopShade", new Color(0.02f, 0.035f, 0.03f, 0.34f), new Vector2(0.46f, 0.93f), new Vector2(1f, 1f), Vector2.zero, Vector2.zero);
         UIUtils.Scrim(canvas.transform, "BottomShade", new Color(0.02f, 0.035f, 0.03f, 0.45f), new Vector2(0.46f, 0f), new Vector2(1f, 0.10f), Vector2.zero, Vector2.zero);
@@ -86,6 +110,38 @@ public class StoryUI : MonoBehaviour
 
         fullText = text;
         StartCoroutine(Typewriter());
+    }
+
+    // Renders the real race world once into a texture. The race camera is already standing on the
+    // start line, so this is the actual route with the actual grid, not a stock image.
+    private void CaptureTrackPreview(Camera source)
+    {
+        TrackBuilder builder = RaceManager.Instance != null ? RaceManager.Instance.TrackBuilder : null;
+        if (builder == null || builder.Samples.Count == 0)
+            return;
+        const int size = 1024;
+        trackPreview = new RenderTexture(size, size, 24, RenderTextureFormat.ARGB32)
+        {
+            name = "StoryTrackPreview",
+            antiAliasing = 1
+        };
+        trackPreview.Create();
+        GameObject cameraObject = new GameObject("StoryTrackPreviewCamera", typeof(Camera));
+        previewCamera = cameraObject.GetComponent<Camera>();
+        previewCamera.CopyFrom(source);
+        previewCamera.targetTexture = trackPreview;
+        previewCamera.cullingMask = source.cullingMask;
+        previewCamera.clearFlags = CameraClearFlags.Skybox;
+        previewCamera.fieldOfView = 52f;
+        Vector3 start = builder.StartPoint;
+        Vector3 tangent = builder.StartTangent.sqrMagnitude > 0.001f ? builder.StartTangent.normalized : Vector3.forward;
+        Vector3 right = Vector3.Cross(Vector3.up, tangent).normalized;
+        Vector3 eye = start + tangent * 30f + right * 11f + Vector3.up * 7.5f;
+        Vector3 look = start + tangent * 2f + Vector3.up * 1.4f;
+        previewCamera.transform.position = eye;
+        previewCamera.transform.rotation = Quaternion.LookRotation(look - eye, Vector3.up);
+        previewCamera.enabled = false;
+        previewCamera.Render();
     }
 
     private void BuildDioramaOverlay(Canvas canvas)
@@ -165,6 +221,17 @@ public class StoryUI : MonoBehaviour
         hiddenCanvases.Clear();
         if (raceCamera != null) raceCamera.cullingMask = raceCameraMask;
         raceCamera = null;
+        if (previewCamera != null)
+        {
+            Destroy(previewCamera.gameObject);
+            previewCamera = null;
+        }
+        if (trackPreview != null)
+        {
+            trackPreview.Release();
+            Destroy(trackPreview);
+            trackPreview = null;
+        }
         if (diorama != null)
         {
             diorama.CaptionChanged -= UpdateExhibitCaption;

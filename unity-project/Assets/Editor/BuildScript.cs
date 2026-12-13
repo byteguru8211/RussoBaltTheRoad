@@ -15,6 +15,8 @@ public static class BuildScript
     {
         string outputPath = Path.Combine(OutputDirectory, ExecutableName);
         Directory.CreateDirectory(OutputDirectory);
+        // Keep the cockpit layout fix in every shipped build, even if the prefab is rebuilt.
+        VehicleCockpitFixup.FixCockpitLayout();
 
         string[] scenes = EditorBuildSettings.scenes
             .Where(scene => scene.enabled)

@@ -31,6 +31,7 @@ public class RaceEnvironmentController : MonoBehaviour
     private WeatherPreset requestedWeather = WeatherPreset.Auto;
     private TimeOfDayPreset requestedTimeOfDay = TimeOfDayPreset.Auto;
     private readonly List<Transform> clouds = new List<Transform>();
+    private Transform cloudDeck;
     private readonly List<VehicleController1912> vehicles = new List<VehicleController1912>();
     private readonly List<Object> transientAssets = new List<Object>();
     private const float PrecipitationRoadRefreshDistanceSqr = 81f;
@@ -151,23 +152,37 @@ public class RaceEnvironmentController : MonoBehaviour
             Resources.Load<GameObject>("Environment/ReleaseKit/Cloud_Cumulus_03")
         };
         if (prefabs[0] == null) return;
-        Color cloudBaseColor = Weather == WeatherPreset.Rain ? new Color(0.42f, 0.46f, 0.52f, 0.86f) : new Color(0.93f, 0.95f, 0.98f, 0.78f);
+        bool rain = Weather == WeatherPreset.Rain;
+        bool snow = Weather == WeatherPreset.Snow;
+        Color cloudBaseColor = rain ? new Color(0.30f, 0.34f, 0.40f, 0.95f)
+            : snow ? new Color(0.74f, 0.78f, 0.84f, 0.9f)
+            : new Color(0.93f, 0.95f, 0.98f, 0.78f);
         cloudMaterial = RaceMaterialFactory.CreateLit("RaceCloudSoft", cloudBaseColor, 1f);
         RaceMaterialFactory.MakeTransparent(cloudMaterial, cloudBaseColor);
         transientAssets.Add(cloudMaterial);
-        int count = Weather == WeatherPreset.Clear ? 4 : Weather == WeatherPreset.Fog ? 7 : Weather == WeatherPreset.Cloudy ? 6 : Weather == WeatherPreset.Rain ? 12 : 9;
+        int count = Weather == WeatherPreset.Clear ? 5 : Weather == WeatherPreset.Fog ? 8 : Weather == WeatherPreset.Cloudy ? 10 : rain ? 24 : 15;
         for (int i = 0; i < count; i++)
         {
             GameObject prefab = prefabs[i % prefabs.Length];
             if (prefab == null) continue;
             float angle = i * Mathf.PI * 2f / count + 0.37f;
-            float radius = worldRadius * Mathf.Lerp(0.58f, 0.92f, (i % 5) / 4f);
-            float cloudHeight = Weather == WeatherPreset.Rain ? 55f + (i % 4) * 12f : 95f + (i % 4) * 18f;
+            // Rain clouds sit low and close so the shower clearly comes out of them. Fair-weather
+            // cumulus stay high and far, where they read as sky rather than as scenery.
+            float radius = worldRadius * (rain ? Mathf.Lerp(0.18f, 0.72f, (i % 5) / 4f) : Mathf.Lerp(0.55f, 0.95f, (i % 5) / 4f));
+            float cloudHeight = rain ? Mathf.Lerp(26f, 46f, (i % 4) / 3f)
+                : snow ? Mathf.Lerp(52f, 84f, (i % 4) / 3f)
+                : Mathf.Lerp(92f, 142f, (i % 4) / 3f);
             Vector3 position = center + new Vector3(Mathf.Cos(angle) * radius, cloudHeight, Mathf.Sin(angle) * radius);
             GameObject cloud = TrackSceneryBuilder.InstantiateAsset(prefab, position, Quaternion.Euler(0f, i * 47f, 0f), transform);
-            float scale = Mathf.Lerp(5.5f, 9f, (i % 3) / 2f);
-            cloud.transform.localScale = prefab.transform.localScale * scale;
+            float scale = rain ? Mathf.Lerp(12f, 20f, (i % 3) / 2f)
+                : snow ? Mathf.Lerp(8f, 14f, (i % 3) / 2f)
+                : Mathf.Lerp(5.5f, 9f, (i % 3) / 2f);
+            // The FBX cloud root carries a 100x import scale. Using it again made each cloud
+            // 1000 m wide and filled the whole sky with white puffs.
+            cloud.transform.localScale = Vector3.one * scale;
             cloud.name = "Cloud_" + i.ToString("00");
+            // The imported LOD groups keep the FBX-scale bounds and cull the rescaled cloud.
+            foreach (LODGroup lod in cloud.GetComponentsInChildren<LODGroup>(true)) lod.enabled = false;
             foreach (Transform child in cloud.GetComponentsInChildren<Transform>(true)) child.gameObject.isStatic = false;
             foreach (MeshRenderer renderer in cloud.GetComponentsInChildren<MeshRenderer>())
             {
@@ -177,7 +192,93 @@ public class RaceEnvironmentController : MonoBehaviour
             }
             clouds.Add(cloud.transform);
         }
+        if (rain || snow)
+            CreateOvercastDeck(rain);
         UpdateCloudAppearance();
+    }
+
+    // A soft, dark dome closes the sky above a rain or snow shower. A flat ceiling was invisible
+    // from the low chase camera, so the shower still fell out of a clear blue sky.
+    private void CreateOvercastDeck(bool rain)
+    {
+        // Opaque on purpose: a transparent dome disappeared against the skybox at the low
+        // chase-camera angles. The bottom edge sits behind the horizon ridges.
+        Material deckMaterial = RaceMaterialFactory.CreateUnlit("RaceOvercastDome", Color.white);
+        deckMaterial.SetTexture("_BaseMap", CreateOvercastTexture(rain));
+        deckMaterial.SetFloat("_Cull", 0f);
+        transientAssets.Add(deckMaterial);
+        const int segments = 48;
+        const int rings = 10;
+        float radius = 1720f;
+        float height = 860f;
+        List<Vector3> vertices = new List<Vector3>((segments + 1) * (rings + 1));
+        List<Vector2> uvs = new List<Vector2>((segments + 1) * (rings + 1));
+        List<int> triangles = new List<int>(segments * rings * 6);
+        for (int r = 0; r <= rings; r++)
+        {
+            float phi = r / (float)rings * Mathf.PI * 0.5f;
+            float ringRadius = Mathf.Sin(phi) * radius;
+            float y = Mathf.Cos(phi) * height;
+            for (int s = 0; s <= segments; s++)
+            {
+                float angle = s / (float)segments * Mathf.PI * 2f;
+                vertices.Add(new Vector3(center.x + Mathf.Cos(angle) * ringRadius, y, center.z + Mathf.Sin(angle) * ringRadius));
+                float u = 0.5f + Mathf.Cos(angle) * 0.5f * Mathf.Sin(phi);
+                float v = 0.5f + Mathf.Sin(angle) * 0.5f * Mathf.Sin(phi);
+                uvs.Add(new Vector2(u, v));
+            }
+        }
+        for (int r = 0; r < rings; r++)
+        {
+            for (int s = 0; s < segments; s++)
+            {
+                int a = r * (segments + 1) + s;
+                int b = a + 1;
+                int c = a + segments + 1;
+                int d = c + 1;
+                // Faces point inward: the camera sits inside the dome.
+                triangles.AddRange(new[] { a, b, c, b, d, c });
+            }
+        }
+        Mesh mesh = TrackMeshBuilder.Create("OvercastDome", vertices, uvs, new[] { triangles }, new[] { deckMaterial });
+        GameObject deck = TrackMeshBuilder.CreateObject("OvercastDome", mesh, new[] { deckMaterial }, transform, false, false);
+        deck.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        deck.GetComponent<MeshRenderer>().receiveShadows = false;
+        cloudDeck = deck.transform;
+    }
+
+    private static Texture2D CreateOvercastTexture(bool rain)
+    {
+        const int size = 256;
+        Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            name = "OvercastDome",
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear
+        };
+        Color dark = rain ? new Color(0.20f, 0.23f, 0.28f) : new Color(0.62f, 0.66f, 0.72f);
+        Color light = rain ? new Color(0.42f, 0.45f, 0.50f) : new Color(0.82f, 0.85f, 0.90f);
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (x + 0.5f) / size * 2f - 1f;
+                float dy = (y + 0.5f) / size * 2f - 1f;
+                float distance = Mathf.Sqrt(dx * dx + dy * dy);
+                float angle = Mathf.Atan2(dy, dx);
+                // Seamless mottling: only angular and radial waves, no tiled noise.
+                float n = 0.5f
+                    + 0.22f * Mathf.Sin(angle * 7f + distance * 9f)
+                    + 0.14f * Mathf.Sin(angle * 13f - distance * 17f)
+                    + 0.09f * Mathf.Sin(angle * 23f + distance * 5f);
+                n = Mathf.Clamp01(n);
+                Color color = Color.Lerp(dark, light, n);
+                // Stay opaque almost to the horizon; only the last few degrees fade out.
+                texture.SetPixel(x, y, new Color(color.r, color.g, color.b, 1f));
+            }
+        }
+        texture.Apply(true, true);
+        return texture;
     }
 
     private void CreatePrecipitation()
@@ -429,6 +530,27 @@ public class RaceEnvironmentController : MonoBehaviour
                 sunIntensity = 0.16f;
                 exposure -= 0.08f;
                 sunRotation = new Vector3(58f, 142f, 0f);
+                break;
+        }
+        // Overcast weather must also dim the sun and cool the sky, otherwise the rain falls out of
+        // a bright blue sky and the whole scene reads as a bug.
+        switch (Weather)
+        {
+            case WeatherPreset.Rain:
+                // Overcast, not night: keep enough light so the road and the forest stay readable.
+                sunIntensity *= 0.62f;
+                sky = Color.Lerp(sky, new Color(0.42f, 0.46f, 0.52f), 0.55f);
+                fog = Color.Lerp(fog, new Color(0.38f, 0.42f, 0.46f), 0.45f);
+                break;
+            case WeatherPreset.Snow:
+                sunIntensity *= 0.62f;
+                sky = Color.Lerp(sky, new Color(0.62f, 0.66f, 0.72f), 0.42f);
+                break;
+            case WeatherPreset.Cloudy:
+                sunIntensity *= 0.78f;
+                break;
+            case WeatherPreset.Fog:
+                sunIntensity *= 0.68f;
                 break;
         }
         float fogFactor = Weather switch
@@ -692,6 +814,8 @@ public class RaceEnvironmentController : MonoBehaviour
     {
         foreach (Transform cloud in clouds) if (cloud != null) Destroy(cloud.gameObject);
         clouds.Clear();
+        if (cloudDeck != null) Destroy(cloudDeck.gameObject);
+        cloudDeck = null;
         if (precipitation != null) Destroy(precipitation.gameObject);
         if (leftWheelSpray != null) Destroy(leftWheelSpray.gameObject);
         if (rightWheelSpray != null) Destroy(rightWheelSpray.gameObject);

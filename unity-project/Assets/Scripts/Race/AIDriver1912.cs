@@ -18,7 +18,7 @@ public class AIDriver1912 : MonoBehaviour
 
     private const float StartProtectionMeters = 42f;
     private const float StartProtectionSeconds = 3.8f;
-    private const float MinimumFollowingGap = 3.0f;
+    private const float MinimumFollowingGap = 3.4f;
     private const float ChassisGroundProbeDistance = 3f;
     private const float ChassisGroundContactDistance = 1.75f;
     private const float CheckpointFrameSafetyMargin = 0.45f;
@@ -114,6 +114,9 @@ public class AIDriver1912 : MonoBehaviour
     private float paceBias = 1f;
     private float racecraftTimer;
     private float draftFactor = 1f;
+    // -1 means a rival is close on the right, +1 a rival close on the left. The driver eases away
+    // from that side instead of steering into a car that is already alongside.
+    private float sidePressure;
 
     private void Start()
     {
@@ -411,14 +414,17 @@ public class AIDriver1912 : MonoBehaviour
         draftFactor = 1f;
         float ownHalfWidth = EstimateHalfWidth(vehicle, right);
         float ownHalfLength = EstimateHalfLength(vehicle, forward);
+        sidePressure = 0f;
         for (int i = 0; i < perceived.Count; i++)
         {
             PerceivedVehicle draft = perceived[i];
             if (draft.gap > 3f && draft.gap < 15f && Mathf.Abs(draft.lateral) < 1.7f)
-            {
                 draftFactor = 1.04f;
-                break;
-            }
+            // A car alongside is the main cause of the old "rivals drive into each other" look.
+            // Keep a little air on that side and let the forward traffic logic handle the rest.
+            float sideClearance = ownHalfWidth + draft.halfWidth + 0.55f;
+            if (draft.gap > -6f && draft.gap < 5f && Mathf.Abs(draft.lateral) < sideClearance)
+                sidePressure = draft.lateral >= 0f ? -1f : 1f;
         }
         PerceivedVehicle primary = default;
         bool found = false;
@@ -448,7 +454,7 @@ public class AIDriver1912 : MonoBehaviour
         result.timeToCollision = primary.closingSpeed > 0.1f && bumperGap > 0f
             ? bumperGap / primary.closingSpeed
             : float.PositiveInfinity;
-        float headway = Mathf.Lerp(2.2f, 1.2f, skill);
+        float headway = Mathf.Lerp(2.4f, 1.35f, skill);
         float desiredGap = MinimumFollowingGap + Mathf.Max(0f, primary.forwardSpeed) * headway;
         if (bumperGap < desiredGap)
             result.safeSpeedMps = Mathf.Max(0f, primary.forwardSpeed + (bumperGap - MinimumFollowingGap) / headway);
@@ -592,7 +598,7 @@ public class AIDriver1912 : MonoBehaviour
         if (side == 0)
             return false;
         float lane = LaneForSide(side);
-        float primaryClearance = ownHalfWidth + primary.halfWidth + 0.4f;
+        float primaryClearance = ownHalfWidth + primary.halfWidth + 0.55f;
         if (Mathf.Abs(lane - primary.lateral) < primaryClearance)
             return false;
         for (int i = 0; i < perceived.Count; i++)
@@ -600,7 +606,7 @@ public class AIDriver1912 : MonoBehaviour
             PerceivedVehicle other = perceived[i];
             if (other.vehicle == primary.vehicle || other.gap < -3f || other.gap > Mathf.Max(18f, primary.gap + 8f))
                 continue;
-            float clearance = ownHalfWidth + other.halfWidth + 0.4f;
+            float clearance = ownHalfWidth + other.halfWidth + 0.55f;
             if (Mathf.Abs(lane - other.lateral) < clearance)
                 return false;
         }
@@ -643,6 +649,9 @@ public class AIDriver1912 : MonoBehaviour
             desiredLane = CheckpointFrameLaneForSide(checkpointFrameAvoidanceSide, laneOffset, track.RightAt(progress));
         else
             desiredLane = avoidanceSide != 0 ? LaneForSide(avoidanceSide) : laneOffset;
+        // Give a car that is already alongside a little room, but never leave the road for it.
+        if (sidePressure != 0f && avoidanceSide == 0)
+            desiredLane += sidePressure * 0.9f;
         desiredLane = Mathf.Clamp(desiredLane, -RoadLaneLimit(), RoadLaneLimit());
         float lateralChange = Mathf.Abs(desiredLane - laneTarget);
         laneChangeSpeedLimitKmh = lateralChange > 0.65f
@@ -684,9 +693,9 @@ public class AIDriver1912 : MonoBehaviour
         float trackLength = track != null ? Mathf.Max(1f, track.TrackLength) : 1f;
         float gapMeters = (leader - continuousProgress) * trackLength;
         float targetBias = gapMeters > 0f
-            ? Mathf.Lerp(1f, 1.07f, Mathf.Clamp01(gapMeters / 90f))
-            : Mathf.Lerp(1f, 0.95f, Mathf.Clamp01(-gapMeters / 130f));
-        paceBias = Mathf.MoveTowards(paceBias, targetBias, dt * 0.12f);
+            ? Mathf.Lerp(1f, 1.10f, Mathf.Clamp01(gapMeters / 80f))
+            : Mathf.Lerp(1f, 0.94f, Mathf.Clamp01(-gapMeters / 150f));
+        paceBias = Mathf.MoveTowards(paceBias, targetBias, dt * 0.18f);
     }
 
     private float ComputeTargetSpeed()
@@ -698,7 +707,7 @@ public class AIDriver1912 : MonoBehaviour
         float lookaheadMeters = Mathf.Clamp(12f + speedMps * 0.6f, 12f, 50f);
         float powerToMass = vehicle.engineTorque / Mathf.Max(100f, vehicle.mass);
         float capability = Mathf.Clamp(powerToMass / 0.25f, 0.7f, 1.25f);
-        float targetSpeedMps = Mathf.Lerp(68f, 114f, skill) * capability / 3.6f;
+        float targetSpeedMps = Mathf.Lerp(78f, 126f, skill) * capability / 3.6f;
         targetSpeedMps = Mathf.Min(targetSpeedMps, laneChangeSpeedLimitKmh / 3.6f);
 
         for (int i = 0; i <= 4; i++)
@@ -729,7 +738,7 @@ public class AIDriver1912 : MonoBehaviour
         }
         targetSpeedMps *= 1f - Mathf.Sin(continuousProgress * 31f + seed) * (1f - skill) * 0.035f;
         targetSpeedMps *= paceBias * draftFactor;
-        return Mathf.Clamp(targetSpeedMps * 3.6f, 0f, 124f);
+        return Mathf.Clamp(targetSpeedMps * 3.6f, 0f, 134f);
     }
 
     private float EstimateBrakeDeceleration()

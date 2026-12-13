@@ -93,20 +93,27 @@ public class EngineRepairStance : MonoBehaviour
         if (rig.animator != null)
             rig.animator.enabled = false;
 
-        // Every period car in this project is modelled with a running board at x = 0.69 m whose
-        // top sits 0.48 m above the tyres, so the board is taken straight from those authored
-        // dimensions instead of being guessed from the body bounds.
-        Bounds world = WorldBounds(vehicle.transform);
-        float roadY = world.min.y;
+        // The car pivot sits on the road surface between the axles. The old code used the lowest
+        // renderer bound, but the mudguards hang below the tyres, so the board was placed 16 cm
+        // too low and the driver's shoes ended up under it.
+        float roadY = vehicle.transform.position.y;
         float stepY = roadY + BoardTop;
+        float boardSide = DriverSide(vehicle.transform);
         Vector3 center = vehicle.transform.position;
         Vector3 standWorld = center
-            - vehicle.transform.right * BoardCentre
+            + vehicle.transform.right * (BoardCentre * boardSide)
             + vehicle.transform.forward * BoardForward;
         Vector3 workWorld = center
-            - vehicle.transform.right * 0.20f
+            + vehicle.transform.right * (0.20f * boardSide)
             + vehicle.transform.forward * BoardForward
             + Vector3.up * (HoodTop - roadY);
+        // Prefer the authored running-board mesh: its top face is the real step height.
+        foreach (Renderer renderer in vehicle.GetComponentsInChildren<Renderer>(true))
+        {
+            if (renderer == null || !renderer.enabled) continue;
+            if (renderer.name.IndexOf("RunningBoard", System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+            stepY = Mathf.Max(stepY, renderer.bounds.max.y);
+        }
         standWorld = new Vector3(standWorld.x, stepY, standWorld.z);
         WorkPoint = new Vector3(workWorld.x, roadY + HoodTop, workWorld.z);
         StandPoint = standWorld;
@@ -125,11 +132,19 @@ public class EngineRepairStance : MonoBehaviour
         driverRoot.SetParent(null, true);
         driverRoot.position = seatPosition;
 
-        // Place the driver by his ankles instead of the model pivot, so the shoes land on the
-        // running board no matter where the imported root happens to sit.
+        // Place the driver by the soles of his shoes instead of the model pivot. The idle clip is
+        // sampled at several phases so no frame of the loop can push a foot through the board.
+        float lowestSole = float.PositiveInfinity;
+        float clipLength = idleClip != null ? Mathf.Max(0.05f, idleClip.length) : 0.05f;
+        for (int phase = 0; phase < 4; phase++)
+        {
+            idleClip.SampleAnimation(animatorRoot, clipLength * phase / 4f);
+            lowestSole = Mathf.Min(lowestSole, LowestSoleY());
+        }
         idleClip.SampleAnimation(animatorRoot, 0f);
-        float ankleY = LowestAnkleY();
-        float lift = stepY + AnkleHeight - ankleY;
+        if (float.IsInfinity(lowestSole) || float.IsNaN(lowestSole))
+            lowestSole = seatPosition.y;
+        float lift = stepY + 0.005f - lowestSole;
         standPosition = new Vector3(StandPoint.x, seatPosition.y + lift, StandPoint.z);
 
         HasDriver = true;
@@ -242,8 +257,10 @@ public class EngineRepairStance : MonoBehaviour
         idleClip.SampleAnimation(animatorRoot, Mathf.Repeat(idleTime, idleClip.length));
     }
 
-    private float LowestAnkleY()
+    private float LowestSoleY()
     {
+        // The ankle joint sits above the sole. Measure that gap from the skinned mesh at the same
+        // pose, so the shoes rest exactly on the board instead of hovering or sinking.
         float ankle = float.PositiveInfinity;
         if (rig != null)
         {
@@ -252,17 +269,46 @@ public class EngineRepairStance : MonoBehaviour
             if (rig.rightFoot != null)
                 ankle = Mathf.Min(ankle, rig.rightFoot.position.y);
         }
-        // No usable foot bones: fall back to the skinned mesh bottom.
-        if (float.IsInfinity(ankle))
+        float meshBottom = float.PositiveInfinity;
+        foreach (Renderer renderer in driverRoot.GetComponentsInChildren<Renderer>(true))
         {
-            foreach (Renderer renderer in driverRoot.GetComponentsInChildren<Renderer>(true))
-            {
-                if (renderer is ParticleSystemRenderer)
-                    continue;
-                ankle = Mathf.Min(ankle, renderer.bounds.min.y);
-            }
+            if (renderer == null || !renderer.enabled)
+                continue;
+            if (renderer is ParticleSystemRenderer || renderer is TrailRenderer || renderer is LineRenderer)
+                continue;
+            meshBottom = Mathf.Min(meshBottom, renderer.bounds.min.y);
         }
-        return float.IsInfinity(ankle) ? seatPosition.y : ankle;
+        if (!float.IsInfinity(ankle) && !float.IsInfinity(meshBottom))
+            return Mathf.Min(meshBottom, ankle - Mathf.Max(0.04f, ankle - meshBottom));
+        if (!float.IsInfinity(meshBottom))
+            return meshBottom;
+        if (!float.IsInfinity(ankle))
+            return ankle - 0.075f;
+        return seatPosition.y;
+    }
+
+    private static float DriverSide(Transform vehicle)
+    {
+        Transform seat = FindDeep(vehicle, "RB_DriverSeat") ?? FindDeep(vehicle, "DriverSeat");
+        if (seat == null)
+            return 1f;
+        float x = vehicle.InverseTransformPoint(seat.position).x;
+        return x < 0f ? -1f : 1f;
+    }
+
+    private static Transform FindDeep(Transform root, string name)
+    {
+        if (root == null)
+            return null;
+        if (root.name == name)
+            return root;
+        foreach (Transform child in root)
+        {
+            Transform match = FindDeep(child, name);
+            if (match != null)
+                return match;
+        }
+        return null;
     }
 
     private static Bounds WorldBounds(Transform root)

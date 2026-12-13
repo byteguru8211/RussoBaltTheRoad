@@ -373,24 +373,31 @@ public static class TrackSceneryBuilder
         // A zero layer count used to mean "no skyline at all", which left the terrain edge
         // hanging in the air. Every track now keeps a layered horizon; it is only a handful of
         // unlit rings, so the cost stays negligible.
-        int layers = profile.horizonLayerCount > 0 ? Mathf.Clamp(profile.horizonLayerCount, 1, 5) : 3;
+        int layers = profile.horizonLayerCount > 0 ? Mathf.Clamp(profile.horizonLayerCount, 3, 5) : 4;
         float terrainHalf = terrain != null ? terrain.Size * 0.5f : 0f;
         float spacing = Mathf.Max(profile.horizonSpacing, terrainHalf * 0.2f);
         float baseRadius = Mathf.Max(profile.horizonRadius, terrainHalf + spacing * 0.5f);
         baseRadius = Mathf.Min(baseRadius, 1120f);
         float baseHeight = profile.seaEnabled ? profile.seaLevel - 4f : -16f;
         float nominalHeight = Mathf.Max(24f, profile.horizonHeight);
+        bool snowCaps = profile.snowCoveredGround || profile.id == "alps_pass" || profile.mountainHeight > 60f;
 
         for (int layer = 0; layer < layers; layer++)
         {
             float t = layers > 1 ? layer / (layers - 1f) : 0f;
             float radius = Mathf.Min(baseRadius + layer * spacing, 1700f);
-            float height = nominalHeight * Mathf.Lerp(0.9f, 1.5f, t);
+            float height = nominalHeight * Mathf.Lerp(0.85f, 1.65f, t);
             Color ridge = t <= 0.5f
                 ? Color.Lerp(profile.horizonNear, profile.horizonMiddle, t * 2f)
                 : Color.Lerp(profile.horizonMiddle, profile.horizonFar, (t - 0.5f) * 2f);
-            Material material = CreateRidgeMaterial("Horizon_" + layer, ridge, profile.fogColor);
-            Mesh mesh = CreateRidgeMesh("HorizonLayer" + layer, center, radius, baseHeight, height, layer, material, random);
+            // Snow is baked into the ridge gradient. A second, separately built snow curtain
+            // produced flat white walls and fins whenever the camera looked along the ring.
+            Material material = CreateRidgeMaterial("Horizon_" + layer, ridge, profile.fogColor, snowCaps && layer >= layers - 3);
+            float[] phases = new float[7];
+            for (int p = 0; p < phases.Length; p++)
+                phases[p] = (float)random.NextDouble() * Mathf.PI * 2f + layer * 1.37f + p * 0.71f;
+            float massifPhase = (float)random.NextDouble() * Mathf.PI * 2f + layer * 0.53f;
+            Mesh mesh = CreateRidgeMesh("HorizonLayer" + layer, center, radius, baseHeight, height, layer, phases, massifPhase);
             TrackMeshBuilder.CreateObject("Horizon_" + layer, mesh, new[] { material }, parent, false, false);
         }
 
@@ -398,27 +405,42 @@ public static class TrackSceneryBuilder
             CreateHorizonTreeline(parent, profile, terrain, center, baseRadius, spacing, baseHeight, random);
     }
 
-    // Each ridge is a vertical unlit band whose base fades into the fog colour, so the skyline
-    // dissolves into haze instead of ending in a hard cut-out. Six sine octaves keep the crest
-    // irregular enough to read as land rather than as a wall.
-    private static Mesh CreateRidgeMesh(string name, Vector3 center, float radius, float baseHeight, float height, int layer, Material material, System.Random random)
+    // Ridged multifractal crest: many integer-frequency octaves keep the ring seamless, while the
+    // massif envelope groups the peaks into ranges with real valleys between them.
+    private static float RidgeCrest(float angle, float[] phases, float massifPhase)
     {
-        const int segments = 96;
+        float massif = 0.58f + 0.42f * Mathf.Sin(angle * 2f + massifPhase);
+        float crest = 0.5f
+            + 0.22f * Mathf.Sin(angle * 3f + phases[0])
+            + 0.14f * Mathf.Sin(angle * 7f + phases[1])
+            + 0.10f * Mathf.Sin(angle * 11f + phases[2])
+            + 0.07f * Mathf.Sin(angle * 19f + phases[3])
+            + 0.05f * Mathf.Sin(angle * 31f + phases[4])
+            + 0.035f * Mathf.Sin(angle * 47f + phases[5])
+            + 0.025f * Mathf.Sin(angle * 71f + phases[6]);
+        crest = Mathf.Clamp01(crest);
+        crest = Mathf.Pow(crest, 1.3f);
+        return Mathf.Clamp01(0.16f + crest * massif);
+    }
+
+    private static float RidgePeak(float crest, float baseHeight, float height)
+    {
+        return baseHeight + height * (0.30f + 0.92f * crest);
+    }
+
+    // Each ridge is a vertical unlit band whose base fades into the fog colour, so the skyline
+    // dissolves into haze instead of ending in a hard cut-out.
+    private static Mesh CreateRidgeMesh(string name, Vector3 center, float radius, float baseHeight, float height, int layer, float[] phases, float massifPhase)
+    {
+        const int segments = 192;
         List<Vector3> vertices = new List<Vector3>(segments * 2 + 2);
         List<Vector2> uvs = new List<Vector2>(segments * 2 + 2);
         List<int> triangles = new List<int>(segments * 6);
-        float phase = (float)random.NextDouble() * 9f + layer * 2.31f;
         for (int i = 0; i <= segments; i++)
         {
             float angle = i / (float)segments * Mathf.PI * 2f;
-            float crest = 0.5f
-                + 0.24f * Mathf.Sin(angle * 3f + phase)
-                + 0.15f * Mathf.Sin(angle * 7f - phase * 1.4f + layer)
-                + 0.09f * Mathf.Sin(angle * 13f + phase * 0.6f)
-                + 0.05f * Mathf.Sin(angle * 29f - phase * 1.9f)
-                + 0.03f * Mathf.Sin(angle * 47f + phase);
-            crest = Mathf.Clamp01(crest);
-            float peak = baseHeight + height * (0.42f + 0.72f * crest);
+            float crest = RidgeCrest(angle, phases, massifPhase);
+            float peak = RidgePeak(crest, baseHeight, height);
             Vector3 direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
             Vector3 bottom = center + direction * radius + Vector3.up * baseHeight;
             Vector3 top = center + direction * radius + Vector3.up * peak;
@@ -432,10 +454,10 @@ public static class TrackSceneryBuilder
                 triangles.AddRange(new[] { a, a + 1, a + 2, a + 1, a + 3, a + 2 });
             }
         }
-        return TrackMeshBuilder.Create(name, vertices, uvs, new[] { triangles }, new[] { material });
+        return TrackMeshBuilder.Create(name, vertices, uvs, new[] { triangles }, new[] { (Material)null });
     }
 
-    private static Material CreateRidgeMaterial(string name, Color ridge, Color fog)
+    private static Material CreateRidgeMaterial(string name, Color ridge, Color fog, bool snow)
     {
         // The horizon uses its own fog-free shader: with the scene fog enabled these rings were
         // washed back to the fog colour long before their crests, which is exactly what made the
@@ -444,13 +466,13 @@ public static class TrackSceneryBuilder
         if (shader == null) shader = Shader.Find("RussoBalt/HorizonRidge");
         if (shader == null) return RaceMaterialFactory.CreateUnlit(name, ridge);
         Material material = new Material(shader) { name = name };
-        material.SetTexture("_BaseMap", CreateHorizonGradient(name + "Gradient", ridge, fog));
+        material.SetTexture("_BaseMap", CreateHorizonGradient(name + "Gradient", ridge, fog, snow));
         material.SetColor("_BaseColor", Color.white);
         material.enableInstancing = true;
         return material;
     }
 
-    private static Texture2D CreateHorizonGradient(string name, Color ridge, Color fog)
+    private static Texture2D CreateHorizonGradient(string name, Color ridge, Color fog, bool snow)
     {
         const int height = 64;
         Texture2D texture = new Texture2D(2, height, TextureFormat.RGBA32, false)
@@ -460,11 +482,18 @@ public static class TrackSceneryBuilder
             filterMode = FilterMode.Bilinear
         };
         Color haze = Color.Lerp(fog, ridge, 0.2f);
+        // Snow reads as a pale band on the last stretch below the crest, with a soft edge.
+        Color snowColor = Color.Lerp(new Color(0.93f, 0.95f, 0.99f), fog, 0.18f);
         for (int y = 0; y < height; y++)
         {
             float t = y / (height - 1f);
             float blend = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.14f) / 0.66f));
             Color color = Color.Lerp(haze, ridge, blend);
+            if (snow)
+            {
+                float snowBlend = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.82f) / 0.14f));
+                color = Color.Lerp(color, snowColor, snowBlend * 0.82f);
+            }
             for (int x = 0; x < 2; x++) texture.SetPixel(x, y, color);
         }
         texture.Apply();
@@ -480,20 +509,32 @@ public static class TrackSceneryBuilder
         if (radius < terrainHalf + 18f) radius = Mathf.Min(terrainHalf + 26f, 1690f);
         if (radius >= baseRadius - 4f) radius = baseRadius - 8f;
         float height = Mathf.Clamp(profile.horizonHeight * 0.16f, 6f, 20f);
-        Color tint = Color.Lerp(profile.horizonNear, profile.fogColor, 0.3f);
-        tint.a = 1f;
-        Material material = CreateRidgeMaterial("HorizonTreeline", tint, tint);
+        Color nearTint = Color.Lerp(profile.horizonNear, profile.fogColor, 0.22f);
+        nearTint.a = 1f;
+        CreateTreelineRow(parent, "HorizonTreeline", center, radius, baseHeight, height, nearTint, random, 0f);
+        // A second, lighter row behind the first one gives the forest real depth instead of a
+        // single flat sawtooth.
+        Color farTint = Color.Lerp(profile.horizonMiddle, profile.fogColor, 0.34f);
+        farTint.a = 1f;
+        CreateTreelineRow(parent, "HorizonTreelineFar", center, radius + 26f, baseHeight + 1.5f, height * 1.25f, farTint, random, 1.7f);
+    }
 
-        const int segments = 192;
+    private static void CreateTreelineRow(Transform parent, string name, Vector3 center, float radius, float baseHeight, float height, Color tint, System.Random random, float phaseOffset)
+    {
+        Material material = CreateRidgeMaterial(name, tint, tint, false);
+        const int segments = 256;
         List<Vector3> vertices = new List<Vector3>(segments * 2 + 2);
         List<Vector2> uvs = new List<Vector2>(segments * 2 + 2);
         List<int> triangles = new List<int>(segments * 6);
-        float phase = (float)random.NextDouble() * 6f;
+        float phase = (float)random.NextDouble() * 6f + phaseOffset;
         for (int i = 0; i <= segments; i++)
         {
             float angle = i / (float)segments * Mathf.PI * 2f;
-            float jagged = 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(angle * 53f + phase)) * Mathf.Abs(Mathf.Sin(angle * 29f - phase * 1.7f));
-            float peak = baseHeight + 4f + height * jagged;
+            float jagged = 0.42f
+                + 0.30f * Mathf.Abs(Mathf.Sin(angle * 53f + phase))
+                + 0.18f * Mathf.Abs(Mathf.Sin(angle * 29f - phase * 1.7f))
+                + 0.10f * Mathf.Abs(Mathf.Sin(angle * 97f + phase * 0.6f));
+            float peak = baseHeight + 3f + height * Mathf.Clamp01(jagged);
             Vector3 direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
             vertices.Add(center + direction * radius + Vector3.up * baseHeight);
             vertices.Add(center + direction * radius + Vector3.up * peak);
@@ -505,8 +546,8 @@ public static class TrackSceneryBuilder
                 triangles.AddRange(new[] { a, a + 1, a + 2, a + 1, a + 3, a + 2 });
             }
         }
-        Mesh mesh = TrackMeshBuilder.Create("HorizonTreeline", vertices, uvs, new[] { triangles }, new[] { material });
-        TrackMeshBuilder.CreateObject("HorizonTreeline", mesh, new[] { material }, parent, false, false);
+        Mesh mesh = TrackMeshBuilder.Create(name, vertices, uvs, new[] { triangles }, new[] { material });
+        TrackMeshBuilder.CreateObject(name, mesh, new[] { material }, parent, false, false);
     }
 
     private static void CreateDistantGround(Transform parent, Vector3 center, Material groundMaterial)
