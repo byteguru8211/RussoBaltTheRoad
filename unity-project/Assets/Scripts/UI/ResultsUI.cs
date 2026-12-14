@@ -44,7 +44,8 @@ public class ResultsUI : MonoBehaviour
         UIUtils.Text(canvas.transform, "StatsTitle", "ПРОТОКОЛ ЗАЕЗДА", 18, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.635f, 0.635f), new Vector2(0.925f, 0.675f), Vector2.zero, Vector2.zero);
         UIUtils.Text(canvas.transform, "Position", $"{position}/{Mathf.Max(1, race.RacersCount)}", 58, UITheme.Cream, TextAnchor.MiddleCenter, new Vector2(0.63f, 0.52f), new Vector2(0.93f, 0.625f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
         UIUtils.Text(canvas.transform, "PositionLabel", "МЕСТО", 15, UITheme.Muted, TextAnchor.MiddleCenter, new Vector2(0.63f, 0.485f), new Vector2(0.93f, 0.52f), Vector2.zero, Vector2.zero);
-        UIUtils.Text(canvas.transform, "Stats", $"Время          {RaceHUD.FormatTime(race.Elapsed)}\nЛучшее       {(best > 0f ? RaceHUD.FormatTime(best) : "—:—.—")}\nНаграда     {race.Reward} рублей\nПройдено   {(race.Player != null ? race.Player.distanceSinceReset / 1000f : 0f):F2} км", 22, UITheme.Cream, TextAnchor.UpperLeft, new Vector2(0.64f, 0.215f), new Vector2(0.92f, 0.47f), Vector2.zero, Vector2.zero);
+        string driftLine = race.DriftTracker != null ? $"\nДрифт        {race.DriftTracker.TotalScore:N0} очков" : "";
+        UIUtils.Text(canvas.transform, "Stats", $"Время          {RaceHUD.FormatTime(race.Elapsed)}\nЛучшее       {(best > 0f ? RaceHUD.FormatTime(best) : "—:—.—")}{driftLine}\nНаграда     {race.Reward} рублей\nПройдено   {(race.Player != null ? race.Player.distanceSinceReset / 1000f : 0f):F2} км", 22, UITheme.Cream, TextAnchor.UpperLeft, new Vector2(0.64f, 0.215f), new Vector2(0.92f, 0.47f), Vector2.zero, Vector2.zero);
 
         bool networkRace = NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening;
         UIUtils.Button(canvas.transform, "Retry", networkRace ? "Выйти в меню" : "Ещё раз", new Vector2(0.12f, 0.07f), new Vector2(0.32f, 0.15f), Vector2.zero, Vector2.zero, () =>

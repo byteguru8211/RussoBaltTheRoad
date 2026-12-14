@@ -322,6 +322,9 @@ public class TrackEnvironmentProfile : ScriptableObject
                 profile.sceneryOffsetMax = 30f;
                 profile.enableRoadsideDitches = true;
                 profile.roadsideDitchDepth = 0.55f;
+                // Autumn thaw: no snow at all, or white patches appear on the far hills.
+                profile.snowStartHeight = 200f;
+                profile.snowBlendHeight = 10f;
                 profile.fogDensity = 0.0011f;
                 profile.fogColor = new Color(0.5f, 0.48f, 0.4f);
                 profile.skyTint = new Color(0.44f, 0.52f, 0.55f);
@@ -414,6 +417,52 @@ public class TrackEnvironmentProfile : ScriptableObject
                 profile.sunIntensity = 1.45f;
                 profile.exposure = 0.2f;
                 profile.bloomIntensity = 0.3f;
+                break;
+
+            case "drift_ring":
+                // A dry, wide asphalt ring: strong grip, short winter-free grass and a clear sky.
+                profile.seed = 12141912;
+                profile.roadTexturePrefix = "road_asphalt";
+                profile.groundTexturePrefix = "ground_grass";
+                profile.roadTileMeters = 6f;
+                profile.roadRoughness = 0.024f;
+                profile.groundTileMeters = 9f;
+                profile.roadTint = new Color(0.86f, 0.86f, 0.84f);
+                profile.groundTint = new Color(0.38f, 0.48f, 0.26f);
+                profile.shoulderTint = new Color(0.52f, 0.5f, 0.4f);
+                profile.curbPrimary = new Color(0.82f, 0.78f, 0.66f);
+                profile.curbSecondary = new Color(0.7f, 0.2f, 0.14f);
+                profile.alternatingCurbs = true;
+                profile.barrierStyle = BarrierStyle.Guardrail;
+                profile.barrierOffset = 0.9f;
+                profile.barrierPostSpacing = 3.6f;
+                // A drift ring needs run-off. Tyre stacks mark the line; a steel wall would stop a
+                // slide dead and punish every learner.
+                profile.roadsideBarriers = false;
+                profile.terrainResolution = 193;
+                profile.terrainSize = 820f;
+                profile.terrainRelief = 2.2f;
+                profile.terrainNoiseScale = 0.008f;
+                profile.roadCutBlend = 30f;
+                profile.treeCount = 34;
+                profile.rockCount = 8;
+                profile.buildingCount = 4;
+                profile.treeResources = new[] { "Oak", "Birch" };
+                profile.treeClusterCount = 4;
+                // Wide run-off: a slide can carry the car 15 m sideways, so nothing solid stands
+                // closer than 34 m to the centre line.
+                profile.sceneryOffsetMin = 34f;
+                profile.sceneryOffsetMax = 62f;
+                profile.sceneryCullDistance = 220f;
+                profile.fogDensity = 0.0016f;
+                profile.fogColor = new Color(0.68f, 0.72f, 0.7f);
+                profile.skyTint = new Color(0.46f, 0.62f, 0.74f);
+                profile.atmosphereThickness = 0.6f;
+                profile.horizonHeight = 30f;
+                profile.sunColor = new Color(1f, 0.88f, 0.68f);
+                profile.sunIntensity = 1.4f;
+                profile.exposure = 0.16f;
+                profile.bloomIntensity = 0.26f;
                 break;
 
             case "crimean_coast":

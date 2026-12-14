@@ -35,6 +35,11 @@ public class RaceHUD : MonoBehaviour
     private Image boostBar;
     private Button repairButton;
     private Text repairLabel;
+    private GameObject driftPanel;
+    private Text driftTotalText;
+    private Text driftCurrentText;
+    private Text driftComboText;
+    private Image driftComboBar;
     private HUDGaugeUI speedGauge;
     private HUDGaugeUI rpmGauge;
     private TrackMapUI minimap;
@@ -77,6 +82,7 @@ public class RaceHUD : MonoBehaviour
         BuildMinimap();
         BuildVehicleStatus();
         BuildInstruments();
+        BuildDriftPanel();
 
         repairButton = UIUtils.Button(canvas.transform, "Repair", "Ремонт · 50", new Vector2(0.45f, 0.055f), new Vector2(0.58f, 0.105f), Vector2.zero, Vector2.zero, () => race.PlayerRepair(), 16);
         repairLabel = repairButton != null ? repairButton.GetComponentInChildren<Text>(true) : null;
@@ -110,6 +116,26 @@ public class RaceHUD : MonoBehaviour
             + $"{KeyNames.Display(settings.keyHandbrake)} · ручник   {KeyNames.Display(settings.keyBoost)} · усиление"
             + $"   {KeyNames.Display(settings.keyReset)} · вернуть   {KeyNames.Display(settings.keyCamera)} · камера"
             + $"   {KeyNames.Display(settings.keyPause)} · пауза   ·   ГЕЙМПАД: RT/LT, СТИКИ, Y/B/X";
+    }
+
+    private void BuildDriftPanel()
+    {
+        if (race == null || !race.IsDriftRace)
+            return;
+        driftPanel = UIUtils.Panel(canvas.transform, "DriftPanel", UITheme.HudDark,
+            new Vector2(0.015f, 0.26f), new Vector2(0.19f, 0.42f), Vector2.zero, Vector2.zero, false).gameObject;
+        UIUtils.Text(driftPanel.transform, "DriftLabel", "ДРИФТ · ОЧКИ", 13, UITheme.Brass, TextAnchor.MiddleLeft,
+            new Vector2(0.08f, 0.80f), new Vector2(0.92f, 0.97f), Vector2.zero, Vector2.zero);
+        driftTotalText = UIUtils.Text(driftPanel.transform, "DriftTotal", "0", 34, UITheme.Cream, TextAnchor.MiddleLeft,
+            new Vector2(0.08f, 0.36f), new Vector2(0.66f, 0.82f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
+        driftCurrentText = UIUtils.Text(driftPanel.transform, "DriftCurrent", "", 17, UITheme.Brass, TextAnchor.MiddleRight,
+            new Vector2(0.62f, 0.42f), new Vector2(0.94f, 0.82f), Vector2.zero, Vector2.zero);
+        driftComboText = UIUtils.Text(driftPanel.transform, "DriftCombo", "", 15, UITheme.Cream, TextAnchor.MiddleLeft,
+            new Vector2(0.08f, 0.10f), new Vector2(0.45f, 0.34f), Vector2.zero, Vector2.zero);
+        Image barBack = UIUtils.Panel(driftPanel.transform, "DriftComboBarBack", UITheme.Panel,
+            new Vector2(0.48f, 0.15f), new Vector2(0.94f, 0.28f), Vector2.zero, Vector2.zero, false);
+        driftComboBar = UIUtils.Panel(barBack.transform, "DriftComboBar", UITheme.Brass,
+            new Vector2(0f, 0f), new Vector2(0.01f, 1f), Vector2.zero, Vector2.zero, false);
     }
 
     private void BuildStandings()
@@ -230,7 +256,9 @@ public class RaceHUD : MonoBehaviour
         {
             int laps = Mathf.Max(1, GameManager.Instance.GetRaceLaps());
             int lap = Mathf.Clamp(race.CompletedLaps + 1, 1, laps);
-            lapText.text = GameManager.Instance.SelectedRaceType == RaceType.Checkpoint ? "МАРШРУТ" : $"КРУГ {lap}/{laps}";
+            lapText.text = race.IsDriftRace ? "СВОБОДНЫЙ ЗАЕЗД"
+                : GameManager.Instance.SelectedRaceType == RaceType.Checkpoint ? "МАРШРУТ"
+                : $"КРУГ {lap}/{laps}";
             positionText.text = $"{race.CurrentPosition}/{Mathf.Max(1, race.RacersCount)}";
             timeText.text = FormatTime(race.Elapsed);
             float best = GameManager.Instance.GetBestTime(race.TrackData.id);
@@ -287,6 +315,16 @@ public class RaceHUD : MonoBehaviour
                 Vector3 forward = vehicle.transform.forward;
                 playerMarker.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg);
             }
+        }
+
+        if (driftPanel != null && race.DriftTracker != null)
+        {
+            DriftScoreTracker drift = race.DriftTracker;
+            driftTotalText.text = drift.TotalScore.ToString("N0");
+            driftCurrentText.text = drift.IsDrifting ? $"+{drift.PendingScore:N0}" : "";
+            driftComboText.text = drift.IsDrifting ? $"x{drift.Multiplier:F1}" : "";
+            if (driftComboBar != null)
+                driftComboBar.rectTransform.anchorMax = new Vector2(Mathf.Clamp01((drift.Multiplier - 1f) / 7f), 1f);
         }
 
         if (race.State == RaceManager.RaceState.Racing)

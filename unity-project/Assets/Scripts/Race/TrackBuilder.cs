@@ -145,7 +145,7 @@ public class TrackBuilder : MonoBehaviour
         if (roadMaterial == null) return;
         Wetness = Mathf.Clamp01(wetness);
         float wetSmoothness = IsMuddy ? 0.24f : weather == WeatherPreset.Rain ? 0.78f : weather == WeatherPreset.Snow ? 0.2f : 0.22f;
-        Color wetTint = IsMuddy ? new Color(0.72f, 0.62f, 0.48f) : new Color(0.46f, 0.53f, 0.61f);
+        Color wetTint = IsMuddy ? new Color(0.86f, 0.76f, 0.6f) : new Color(0.62f, 0.68f, 0.76f);
         roadMaterial.SetColor("_BaseColor", Color.Lerp(dryRoadTint, dryRoadTint * wetTint, Wetness));
         roadMaterial.SetFloat("_Smoothness", Mathf.Lerp(dryRoadSmoothness, wetSmoothness, Wetness));
         SetRoughnessMapEnabled(roadMaterial, roadHasRoughnessMap, Wetness <= 0.015f);

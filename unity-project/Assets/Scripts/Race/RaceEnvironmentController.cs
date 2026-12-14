@@ -160,7 +160,10 @@ public class RaceEnvironmentController : MonoBehaviour
         cloudMaterial = RaceMaterialFactory.CreateLit("RaceCloudSoft", cloudBaseColor, 1f);
         RaceMaterialFactory.MakeTransparent(cloudMaterial, cloudBaseColor);
         transientAssets.Add(cloudMaterial);
-        int count = Weather == WeatherPreset.Clear ? 5 : Weather == WeatherPreset.Fog ? 8 : Weather == WeatherPreset.Cloudy ? 10 : rain ? 24 : 15;
+        // Transparent cloud meshes are pure overdraw, and low rain cumulus read as giant blobs
+        // hanging over the road. The overcast dome carries a shower on its own, so no cumulative
+        // clouds are placed in rain or snow at all.
+        int count = Weather == WeatherPreset.Clear ? 4 : Weather == WeatherPreset.Fog ? 5 : Weather == WeatherPreset.Cloudy ? 7 : 0;
         for (int i = 0; i < count; i++)
         {
             GameObject prefab = prefabs[i % prefabs.Length];
@@ -174,16 +177,37 @@ public class RaceEnvironmentController : MonoBehaviour
                 : Mathf.Lerp(92f, 142f, (i % 4) / 3f);
             Vector3 position = center + new Vector3(Mathf.Cos(angle) * radius, cloudHeight, Mathf.Sin(angle) * radius);
             GameObject cloud = TrackSceneryBuilder.InstantiateAsset(prefab, position, Quaternion.Euler(0f, i * 47f, 0f), transform);
-            float scale = rain ? Mathf.Lerp(12f, 20f, (i % 3) / 2f)
-                : snow ? Mathf.Lerp(8f, 14f, (i % 3) / 2f)
-                : Mathf.Lerp(5.5f, 9f, (i % 3) / 2f);
-            // The FBX cloud root carries a 100x import scale. Using it again made each cloud
-            // 1000 m wide and filled the whole sky with white puffs.
-            cloud.transform.localScale = Vector3.one * scale;
+            // The meshes need a real world size. Measure the authored cloud once and scale it to
+            // the target width instead of copying an import scale that left every cloud 12 m wide.
+            float nativeWidth = Mathf.Max(0.01f, prefab.transform.localScale.x);
+            Bounds nativeBounds = new Bounds(Vector3.zero, Vector3.zero);
+            bool boundsReady = false;
+            foreach (MeshRenderer sourceRenderer in prefab.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (sourceRenderer == null) continue;
+                if (!boundsReady)
+                {
+                    nativeBounds = sourceRenderer.bounds;
+                    boundsReady = true;
+                }
+                else nativeBounds.Encapsulate(sourceRenderer.bounds);
+            }
+            float nativeWorldWidth = boundsReady ? Mathf.Max(0.01f, nativeBounds.size.x) : 1f;
+            nativeWidth = nativeWorldWidth / Mathf.Max(0.01f, Mathf.Abs(prefab.transform.localScale.x));
+            float desiredWidth = rain ? Mathf.Lerp(130f, 200f, (i % 3) / 2f)
+                : snow ? Mathf.Lerp(100f, 160f, (i % 3) / 2f)
+                : Mathf.Lerp(80f, 140f, (i % 3) / 2f);
+            cloud.transform.localScale = Vector3.one * (desiredWidth / nativeWidth);
             cloud.name = "Cloud_" + i.ToString("00");
-            // The imported LOD groups keep the FBX-scale bounds and cull the rescaled cloud.
+            // The imported LOD groups keep the FBX-scale bounds and cull the rescaled cloud, and
+            // their LOD1/LOD2 meshes used to render on top of LOD0, tripling transparent overdraw.
             foreach (LODGroup lod in cloud.GetComponentsInChildren<LODGroup>(true)) lod.enabled = false;
-            foreach (Transform child in cloud.GetComponentsInChildren<Transform>(true)) child.gameObject.isStatic = false;
+            foreach (Transform child in cloud.GetComponentsInChildren<Transform>(true))
+            {
+                child.gameObject.isStatic = false;
+                if (child != cloud.transform && (child.name.IndexOf("_LOD1") >= 0 || child.name.IndexOf("_LOD2") >= 0))
+                    child.gameObject.SetActive(false);
+            }
             foreach (MeshRenderer renderer in cloud.GetComponentsInChildren<MeshRenderer>())
             {
                 renderer.sharedMaterial = cloudMaterial;
@@ -192,8 +216,8 @@ public class RaceEnvironmentController : MonoBehaviour
             }
             clouds.Add(cloud.transform);
         }
-        if (rain || snow)
-            CreateOvercastDeck(rain);
+        // The overcast dome was visible as a bright blue cap on the horizon and read as a mountain.
+        // A dark sky colour plus the precipitation itself carries the shower instead.
         UpdateCloudAppearance();
     }
 
@@ -207,8 +231,8 @@ public class RaceEnvironmentController : MonoBehaviour
         deckMaterial.SetTexture("_BaseMap", CreateOvercastTexture(rain));
         deckMaterial.SetFloat("_Cull", 0f);
         transientAssets.Add(deckMaterial);
-        const int segments = 48;
-        const int rings = 10;
+        const int segments = 36;
+        const int rings = 6;
         float radius = 1720f;
         float height = 860f;
         List<Vector3> vertices = new List<Vector3>((segments + 1) * (rings + 1));
@@ -306,7 +330,7 @@ public class RaceEnvironmentController : MonoBehaviour
         main.loop = true;
         main.playOnAwake = false;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = rain ? 1400 : 500;
+        main.maxParticles = rain ? 800 : 380;
         main.startLifetime = rain ? new ParticleSystem.MinMaxCurve(2.8f, 4.2f) : new ParticleSystem.MinMaxCurve(6f, 9f);
         main.startSpeed = rain ? new ParticleSystem.MinMaxCurve(11f, 17f) : new ParticleSystem.MinMaxCurve(0.7f, 1.5f);
         main.startSize = rain ? new ParticleSystem.MinMaxCurve(0.035f, 0.055f) : new ParticleSystem.MinMaxCurve(0.035f, 0.075f);
@@ -322,19 +346,15 @@ public class RaceEnvironmentController : MonoBehaviour
         shape.position = Vector3.zero;
         shape.scale = new Vector3(42f, 1.6f, 42f);
         ParticleSystem.EmissionModule emission = precipitation.emission;
-        emission.rateOverTime = rain ? 420f : 110f;
+        emission.rateOverTime = rain ? 260f : 85f;
         ParticleSystem.NoiseModule noise = precipitation.noise;
         noise.enabled = true;
         noise.strength = rain ? 0.06f : 0.28f;
         noise.frequency = rain ? 0.8f : 0.28f;
+        // World-space particle collision on every raindrop was the single most expensive system
+        // on the rainy track. Drops now die by lifetime only, which looks the same and costs far less.
         ParticleSystem.CollisionModule collision = precipitation.collision;
-        collision.enabled = true;
-        collision.type = ParticleSystemCollisionType.World;
-        collision.mode = ParticleSystemCollisionMode.Collision3D;
-        collision.quality = ParticleSystemCollisionQuality.Low;
-        collision.lifetimeLoss = rain ? 0.32f : 0.12f;
-        collision.dampen = 0.18f;
-        collision.bounce = 0f;
+        collision.enabled = false;
         if (!rain) RaceMaterialFactory.ConfigureSmokeAtlas(precipitation);
         ParticleSystemRenderer renderer = precipitation.GetComponent<ParticleSystemRenderer>();
         renderer.sharedMaterial = precipitationMaterial;
@@ -398,7 +418,7 @@ public class RaceEnvironmentController : MonoBehaviour
         main.loop = true;
         main.playOnAwake = false;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.maxParticles = 24;
+        main.maxParticles = 14;
         main.startLifetime = new ParticleSystem.MinMaxCurve(0.22f, 0.48f);
         main.startSpeed = new ParticleSystem.MinMaxCurve(1.5f, 3f);
         main.startSize = new ParticleSystem.MinMaxCurve(0.025f, 0.065f);
@@ -419,13 +439,7 @@ public class RaceEnvironmentController : MonoBehaviour
         ParticleSystem.EmissionModule emission = system.emission;
         emission.rateOverTime = 0f;
         ParticleSystem.CollisionModule collision = system.collision;
-        collision.enabled = true;
-        collision.type = ParticleSystemCollisionType.World;
-        collision.mode = ParticleSystemCollisionMode.Collision3D;
-        collision.quality = ParticleSystemCollisionQuality.Medium;
-        collision.lifetimeLoss = 0.3f;
-        collision.dampen = 0.4f;
-        collision.bounce = 0f;
+        collision.enabled = false;
         RaceMaterialFactory.ConfigureSmokeAtlas(system);
         ParticleSystemRenderer renderer = system.GetComponent<ParticleSystemRenderer>();
         renderer.sharedMaterial = sprayMaterial;
@@ -538,9 +552,9 @@ public class RaceEnvironmentController : MonoBehaviour
         {
             case WeatherPreset.Rain:
                 // Overcast, not night: keep enough light so the road and the forest stay readable.
-                sunIntensity *= 0.62f;
-                sky = Color.Lerp(sky, new Color(0.42f, 0.46f, 0.52f), 0.55f);
-                fog = Color.Lerp(fog, new Color(0.38f, 0.42f, 0.46f), 0.45f);
+                sunIntensity *= 0.78f;
+                sky = Color.Lerp(sky, new Color(0.48f, 0.52f, 0.58f), 0.45f);
+                fog = Color.Lerp(fog, new Color(0.44f, 0.47f, 0.5f), 0.35f);
                 break;
             case WeatherPreset.Snow:
                 sunIntensity *= 0.62f;
@@ -556,7 +570,7 @@ public class RaceEnvironmentController : MonoBehaviour
         float fogFactor = Weather switch
         {
             WeatherPreset.Fog => 1.6f,
-            WeatherPreset.Rain => 1.7f,
+            WeatherPreset.Rain => 1.4f,
             WeatherPreset.Snow => 1.5f,
             WeatherPreset.Cloudy => 0.85f,
             _ => 0f

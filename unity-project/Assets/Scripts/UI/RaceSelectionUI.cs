@@ -69,9 +69,10 @@ public class RaceSelectionUI : MonoBehaviour
         detailRequirement = UIUtils.Text(root, "DetailRequirement", "", 17, UITheme.Muted, TextAnchor.MiddleLeft, new Vector2(0.705f, 0.365f), new Vector2(0.935f, 0.40f), Vector2.zero, Vector2.zero);
 
         UIUtils.Text(root, "ModesLabel", "ФОРМАТ ЗАЕЗДА", 19, UITheme.Brass, TextAnchor.MiddleLeft, new Vector2(0.04f, 0.305f), new Vector2(0.64f, 0.345f), Vector2.zero, Vector2.zero);
-        AddModeButton(RaceType.Circuit, "КРУГ", new Vector2(0.04f, 0.225f), new Vector2(0.235f, 0.295f));
-        AddModeButton(RaceType.Sprint, "СПРИНТ", new Vector2(0.252f, 0.225f), new Vector2(0.447f, 0.295f));
-        AddModeButton(RaceType.Checkpoint, "ЧЕКПОИНТЫ", new Vector2(0.464f, 0.225f), new Vector2(0.64f, 0.295f));
+        AddModeButton(RaceType.Circuit, "КРУГ", new Vector2(0.04f, 0.225f), new Vector2(0.185f, 0.295f));
+        AddModeButton(RaceType.Sprint, "СПРИНТ", new Vector2(0.193f, 0.225f), new Vector2(0.338f, 0.295f));
+        AddModeButton(RaceType.Checkpoint, "ЧЕКПОИНТЫ", new Vector2(0.346f, 0.225f), new Vector2(0.491f, 0.295f));
+        AddModeButton(RaceType.Drift, "ДРИФТ", new Vector2(0.499f, 0.225f), new Vector2(0.64f, 0.295f));
         UIUtils.Text(root, "ModeDescription", RaceTypeInfo.Description(selectedRaceType), 17, UITheme.Muted, TextAnchor.MiddleLeft, new Vector2(0.04f, 0.185f), new Vector2(0.64f, 0.22f), Vector2.zero, Vector2.zero);
 
         UIUtils.Button(root, "Back", "←  МЕНЮ", new Vector2(0.04f, 0.075f), new Vector2(0.20f, 0.155f), Vector2.zero, Vector2.zero, Close, 23);

@@ -9,10 +9,9 @@ public sealed class PreRaceIntroController : MonoBehaviour
 {
     public const float Duration = 5f;
 
-    private const float ApproachEnd = 1.35f;
+    private const float ApproachEnd = 1.05f;
     private const float RevealStart = 0.72f;
     private const float RevealEnd = 1.25f;
-    private const float HoodPassEnd = 2.35f;
     private const float PullbackStart = 2.8f;
     private const float RetractEnd = 3.25f;
     private const float DriveStart = 3.45f;
@@ -355,30 +354,12 @@ public sealed class PreRaceIntroController : MonoBehaviour
             return;
         }
 
-        if (time < HoodPassEnd)
-        {
-            // The camera keeps moving on its own: it rises from the hood and swings over the
-            // front wing while the engine revs, so the shot never sits still.
-            float t = SmootherStep(ApproachEnd, HoodPassEnd, time);
-            Vector3 from = CloseCameraPosition(1f);
-            Vector3 to = anchorPosition + vehicleRotation * new Vector3(2.9f, 1.95f, 3.4f);
-            Vector3 control = anchorPosition + vehicleRotation * new Vector3(2.2f, 2.35f, 1.2f);
-            stageCamera.transform.position = CubicBezier(from, control, control, to, t);
-            Vector3 look = Vector3.Lerp(closeLookAt, vehiclePosition + vehicleRotation * new Vector3(0f, 0.85f, 0.2f), t);
-            stageCamera.transform.rotation = Quaternion.LookRotation(look - stageCamera.transform.position, Vector3.up);
-            stageCamera.fieldOfView = Mathf.Lerp(42f, 46f, t);
-            return;
-        }
-
         if (time < PullbackStart)
         {
-            float orbit = SmoothStep(HoodPassEnd, PullbackStart, time);
-            Vector3 from = anchorPosition + vehicleRotation * new Vector3(2.9f, 1.95f, 3.4f);
-            Vector3 to = anchorPosition + vehicleRotation * new Vector3(3.6f, 2.2f, 2.2f);
-            stageCamera.transform.position = Vector3.Lerp(from, to, orbit);
-            Vector3 look = vehiclePosition + vehicleRotation * new Vector3(0f, 0.85f, 0.2f);
-            stageCamera.transform.rotation = Quaternion.LookRotation(look - stageCamera.transform.position, Vector3.up);
-            stageCamera.fieldOfView = 46f;
+            float orbit = SmoothStep(ApproachEnd, PullbackStart, time);
+            stageCamera.transform.position = CloseCameraPosition(orbit);
+            stageCamera.transform.rotation = Quaternion.LookRotation(closeLookAt - stageCamera.transform.position, Vector3.up);
+            stageCamera.fieldOfView = 42f;
             return;
         }
 
@@ -407,9 +388,8 @@ public sealed class PreRaceIntroController : MonoBehaviour
 
     private Vector3 CloseCameraPosition(float orbit)
     {
-        float angle = Mathf.Lerp(30f, 62f, orbit) * Mathf.Deg2Rad;
-        float radius = Mathf.Lerp(2.9f, 2.55f, orbit);
-        Vector3 offset = vehicleRotation * new Vector3(-Mathf.Sin(angle) * radius, 0.98f + orbit * 0.42f + Mathf.Sin(orbit * Mathf.PI) * 0.04f, Mathf.Cos(angle) * radius);
+        float angle = Mathf.Lerp(38f, 52f, orbit) * Mathf.Deg2Rad;
+        Vector3 offset = vehicleRotation * new Vector3(-Mathf.Sin(angle) * 2.75f, 1.15f + Mathf.Sin(orbit * Mathf.PI) * 0.035f, Mathf.Cos(angle) * 2.75f);
         return anchorPosition + offset;
     }
 

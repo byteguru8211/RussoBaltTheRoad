@@ -14,6 +14,9 @@ public class RaceManager : MonoBehaviour
     public TrackBuilder TrackBuilder { get; private set; }
     public VehicleController1912 Player { get; private set; }
     public RaceHUD HUD { get; private set; }
+    public DriftScoreTracker DriftTracker { get; private set; }
+    public int DriftScore { get; private set; }
+    public bool IsDriftRace => GameManager.Instance != null && GameManager.Instance.SelectedRaceType == RaceType.Drift;
     public List<AIDriver1912> AI { get; private set; } = new List<AIDriver1912>();
     public RaceState State { get; private set; }
     public float Elapsed { get; private set; }
@@ -150,6 +153,13 @@ public class RaceManager : MonoBehaviour
             Player.transform.SetPositionAndRotation(playerPosition, playerRotation);
             PlayerLaneOffset = LaneOffsetFromGridPose(PlayerGridSlot, playerPosition);
             Player.SetSurfaceGrip(TrackData.surfaceGrip);
+            if (IsDriftRace)
+            {
+                Player.SetDriftSetup(true);
+                DriftTracker = Player.gameObject.AddComponent<DriftScoreTracker>();
+                DriftTracker.vehicle = Player;
+                DriftTracker.race = this;
+            }
             Player.StartEngineImmediately();
             PrepareLocalGrid(Player);
         }
@@ -1055,6 +1065,8 @@ public class RaceManager : MonoBehaviour
         PlayerWon = finished && CurrentPosition == 1;
         State = RaceState.Finished;
         Reward = finished ? TrackData.reward + Mathf.Max(0, 6 - CurrentPosition) * 75 : 0;
+        if (finished && DriftTracker != null)
+            Reward += Mathf.RoundToInt(DriftTracker.TotalScore * 0.05f);
         GameManager.Instance.Profile.credits += Reward;
         GameManager.Instance.Profile.racesFinished++;
         if (PlayerWon)
@@ -1108,6 +1120,11 @@ public class RaceManager : MonoBehaviour
     {
         yield return new WaitForSeconds(1.5f);
         ResultsUI.Show(this);
+    }
+
+    public void SetDriftScore(int score)
+    {
+        DriftScore = Mathf.Max(0, score);
     }
 
     public void ReturnToMenu()

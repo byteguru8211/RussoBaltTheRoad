@@ -14624,6 +14624,10 @@ MonoBehaviour:
   rollingResistance: 0.018
   speedSensitiveRollStability: 1.8
   speedSensitiveYawStability: 0.65
+  driftSetup: 0
+  driftRearGripMultiplier: 0.78
+  driftYawAssist: 0.7
+  driftHandbrakeShare: 0.28
   gear: 1
   engineRunning: 1
   rpm: 650

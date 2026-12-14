@@ -6,7 +6,7 @@ using UnityEngine;
 /// <summary>Dev helper: builds a track in an empty scene and saves a road view and a horizon view.</summary>
 public static class TrackPreviewCapture
 {
-    private static readonly string[] Tracks = { "tver_forest", "alps_pass", "monaco_finish", "finland_coast" };
+    private static readonly string[] Tracks = { "tver_forest", "alps_pass", "drift_ring" };
 
     [MenuItem("RussoBalt/Capture Track Previews")]
     public static void Capture()

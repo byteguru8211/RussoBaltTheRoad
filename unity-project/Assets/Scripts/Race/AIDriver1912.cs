@@ -502,32 +502,58 @@ public class AIDriver1912 : MonoBehaviour
         }
         result.blocked = bumperGap < MinimumFollowingGap + 1.5f ||
             (result.safeSpeedMps < vehicle.PlanarSpeedMps - 0.5f && bumperGap < 6f);
+        // Rivals used to watch only the car in front; a fence, a rock or a checkpoint post on the
+        // shoulder could then be hit at full speed. Static scenery is always checked as well.
+        TrafficInfo staticInfo = new TrafficInfo { safeSpeedMps = float.PositiveInfinity };
+        EvaluateStaticObstacle(forward, right, ownHalfLength, ownHalfWidth, perceptionRange, ref staticInfo);
+        if (staticInfo.safeSpeedMps < result.safeSpeedMps)
+            result.safeSpeedMps = staticInfo.safeSpeedMps;
+        result.brake = Mathf.Max(result.brake, staticInfo.brake);
+        result.blocked |= staticInfo.blocked;
         return result;
     }
 
     private void EvaluateStaticObstacle(Vector3 forward, Vector3 right, float ownHalfLength, float ownHalfWidth,
         float perceptionRange, ref TrafficInfo result)
     {
-        float castRadius = Mathf.Clamp(ownHalfWidth * 0.55f, 0.45f, 0.75f);
-        Vector3 origin = body.position + forward * (ownHalfLength + 0.6f) + Vector3.up * 0.65f;
-        if (!Physics.SphereCast(origin, castRadius, forward, out RaycastHit hit, perceptionRange,
-                vehiclePerceptionMask, QueryTriggerInteraction.Ignore))
+        // Three probes cover the full car width, so a fence rail that only appears in one of the
+        // lanes is still seen. The middle probe alone missed low posts and clipped walls.
+        float castRadius = Mathf.Clamp(ownHalfWidth * 0.62f, 0.55f, 1.05f);
+        float sideStep = Mathf.Clamp(ownHalfWidth * 0.85f, 0.45f, 1.05f);
+        RaycastHit nearest = default;
+        float nearestDistance = float.PositiveInfinity;
+        for (int probe = -1; probe <= 1; probe++)
+        {
+            Vector3 origin = body.position + right * (probe * sideStep) + forward * (ownHalfLength + 0.6f)
+                + Vector3.up * 0.62f;
+            if (!Physics.SphereCast(origin, castRadius, forward, out RaycastHit hit, perceptionRange,
+                    vehiclePerceptionMask, QueryTriggerInteraction.Ignore))
+                continue;
+            if (hit.collider == null || hit.collider.isTrigger || hit.collider.GetComponentInParent<VehicleController1912>() != null)
+                continue;
+            if (hit.collider.GetComponent<TrackSurface1912>() != null)
+                continue;
+            if (hit.collider.GetComponentInParent<Checkpoint>() != null)
+                continue;
+            if ((checkpointFrameMask.value & (1 << hit.collider.gameObject.layer)) != 0)
+                continue;
+            if (hit.distance >= nearestDistance)
+                continue;
+            nearestDistance = hit.distance;
+            nearest = hit;
+        }
+        if (float.IsInfinity(nearestDistance))
             return;
-        if (hit.collider == null || hit.collider.isTrigger || hit.collider.GetComponentInParent<VehicleController1912>() != null)
-            return;
-        if (hit.collider.GetComponent<TrackSurface1912>() != null)
-            return;
-        if ((checkpointFrameMask.value & (1 << hit.collider.gameObject.layer)) != 0)
-            return;
-        float gap = Mathf.Max(0f, hit.distance - ownHalfLength - 0.6f);
+        float gap = Mathf.Max(0f, nearestDistance - ownHalfLength - 0.6f);
         result.gap = gap;
-        result.lateral = Vector3.Dot(hit.point - body.position, right);
+        result.lateral = Vector3.Dot(nearest.point - body.position, right);
         result.closingSpeed = Mathf.Max(0f, Vector3.Dot(body.linearVelocity, forward));
         result.timeToCollision = result.closingSpeed > 0.1f ? gap / result.closingSpeed : float.PositiveInfinity;
         result.safeSpeedMps = Mathf.Sqrt(2f * EstimateBrakeDeceleration() * Mathf.Max(0f, gap - 1f));
-        if (gap < 4f)
-            result.brake = Mathf.Lerp(0.9f, 0.15f, Mathf.Clamp01(gap / 4f));
-        result.blocked = gap < 3.5f;
+        // Hard braking starts earlier: a period car needs room to shed 120 km/h.
+        if (gap < 16f)
+            result.brake = Mathf.Lerp(0.95f, 0.1f, Mathf.Clamp01(gap / 16f));
+        result.blocked = gap < 5f;
     }
 
     private CheckpointFrameInfo EvaluateCheckpointFrameAvoidance(Vector3 forward, Vector3 right, float baseLane)

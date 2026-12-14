@@ -91,7 +91,7 @@ public class TrackData : ScriptableObject
             "monaco_finish" => "Race_Monaco",
             "moscow_highway" => "Race_Moscow",
             "finland_coast" => "Race_Finland",
-            "tver_forest" or "riga_speedway" or "crimean_coast" => "Race_Runtime",
+            "tver_forest" or "riga_speedway" or             "crimean_coast" or "drift_ring" => "Race_Runtime",
             _ => "Race_Winter"
         };
     }
@@ -132,6 +132,7 @@ public class TrackData : ScriptableObject
             "tver_forest" => "Тверь · 1912",
             "riga_speedway" => "Рига · 1912",
             "crimean_coast" => "Крым · 1912",
+            "drift_ring" => "Рига · 1912",
             _ => "1912"
         };
     }

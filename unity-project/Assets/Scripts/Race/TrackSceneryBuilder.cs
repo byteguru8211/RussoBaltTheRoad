@@ -28,6 +28,7 @@ public static class TrackSceneryBuilder
         if (profile.seaEnabled) CreateSea(parent, profile, terrain.Center, seaMaterial, builder);
         else CreateDistantGround(parent, terrain.Center, groundMaterial);
         if (profile.harborEnabled) CreateHarbor(parent, profile, samples, terrain, random, stoneMaterial, woodMaterial, sailMaterial, metalMaterial, lampMaterial);
+        if (profile.id == "drift_ring") CreateDriftArena(parent, profile, builder, terrain, random, metalMaterial);
     }
 
     private static void CreateTrees(Transform parent, TrackEnvironmentProfile profile, TrackBuilder builder, TrackTerrainBuilder terrain, System.Random random, string scenery, Material snowMaterial, Material woodMaterial, Material foliageMaterial)
@@ -272,7 +273,9 @@ public static class TrackSceneryBuilder
             TrackMeshBuilder.AddRock(vertices, uvs, triangles, position + Vector3.up * scale.y * 0.12f, scale, profile.seed + 7000 + i * 17);
         }
         Mesh mesh = TrackMeshBuilder.Create("RoadsideShrubs", vertices, uvs, new[] { triangles }, new[] { foliageMaterial });
-        TrackMeshBuilder.CreateObject("RoadsideShrubs", mesh, new[] { foliageMaterial }, parent, true, true);
+        // Bushes are soft vegetation. A merged mesh collider over every shrub made rivals stop
+        // dead on an invisible wall at the shoulder, so shrubs are visual only.
+        TrackMeshBuilder.CreateObject("RoadsideShrubs", mesh, new[] { foliageMaterial }, parent, false, true);
     }
 
     private static void CreateBuildings(Transform parent, TrackEnvironmentProfile profile, TrackBuilder builder, TrackTerrainBuilder terrain, System.Random random, string scenery, Material stoneMaterial, Material warmStoneMaterial, Material roofMaterial, Material glassMaterial)
@@ -367,85 +370,205 @@ public static class TrackSceneryBuilder
         return building;
     }
 
+    // The drift ring has its own furniture: tyre stacks mark the clipping points, banner gates
+    // show where to initiate a slide, and a scoreboard faces the start straight.
+    private static void CreateDriftArena(Transform parent, TrackEnvironmentProfile profile, TrackBuilder builder,
+        TrackTerrainBuilder terrain, System.Random random, Material metalMaterial)
+    {
+        Material tyreMaterial = RaceMaterialFactory.CreateLit("DriftTyre", new Color(0.075f, 0.075f, 0.08f), 0.22f, 0.15f);
+        Material bannerMaterial = RaceMaterialFactory.CreateUnlit("DriftBanner", new Color(0.78f, 0.55f, 0.22f));
+        Material boardMaterial = RaceMaterialFactory.CreateLit("DriftBoard", new Color(0.86f, 0.83f, 0.72f), 0.18f, 0.1f);
+        float half = builder.track.roadWidth * 0.5f;
+        float length = Mathf.Max(120f, builder.TrackLength);
+
+        // Tyre stacks every 18 m on the outside of the corner, alternating to both shoulders.
+        List<Vector3> tyreVertices = new List<Vector3>();
+        List<Vector2> tyreUvs = new List<Vector2>();
+        List<int> tyreTriangles = new List<int>();
+        // The first 120 m stay clear: a learner needs room to build speed before the first markers.
+        for (float distance = 120f; distance < length - 20f; distance += 18f)
+        {
+            builder.FrameAtDistance(distance, out Vector3 point, out Vector3 tangent, out Vector3 right, out Vector3 normal);
+            float turn = Vector3.SignedAngle(tangent, builder.TangentAtDistance(distance + 6f), Vector3.up);
+            int side = turn > 0.5f ? -1 : 1;
+            Vector3 position = point + right * side * (half + 4.2f) + normal * builder.RoadHeightOffsetAtDistance(distance);
+            position.y = terrain.SampleHeight(position);
+            for (int stack = 0; stack < 3; stack++)
+            {
+                TrackMeshBuilder.AddCylinder(tyreVertices, tyreUvs, tyreTriangles,
+                    position + Vector3.up * (0.26f + stack * 0.3f), 0.58f, 0.58f, 0.3f, 12,
+                    Quaternion.Euler(90f, 0f, 0f));
+            }
+        }
+        Mesh tyres = TrackMeshBuilder.Create("DriftTyres", tyreVertices, tyreUvs, new[] { tyreTriangles }, new[] { tyreMaterial });
+        TrackMeshBuilder.CreateObject("DriftTyres", tyres, new[] { tyreMaterial }, parent, true, true);
+
+        // Four banner gates across the wide road.
+        List<Vector3> gateVertices = new List<Vector3>();
+        List<Vector2> gateUvs = new List<Vector2>();
+        List<int> gatePosts = new List<int>();
+        List<int> gateBanners = new List<int>();
+        for (int gate = 0; gate < 4; gate++)
+        {
+            float distance = length * (0.12f + gate * 0.21f);
+            builder.FrameAtDistance(distance, out Vector3 point, out Vector3 tangent, out Vector3 right, out Vector3 normal);
+            float offset = builder.RoadHeightOffsetAtDistance(distance);
+            Quaternion rotation = Quaternion.LookRotation(tangent, normal);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                TrackMeshBuilder.AddBox(gateVertices, gateUvs, gatePosts,
+                    point + right * side * (half + 2.2f) + normal * (offset + 2.5f), rotation,
+                    new Vector3(0.24f, 5f, 0.24f));
+            }
+            TrackMeshBuilder.AddBox(gateVertices, gateUvs, gateBanners,
+                point + normal * (offset + 5.15f), rotation, new Vector3(half * 2f + 4.8f, 1.15f, 0.16f));
+        }
+        Mesh gates = TrackMeshBuilder.Create("DriftGates", gateVertices, gateUvs, new[] { gatePosts, gateBanners }, new[] { metalMaterial, bannerMaterial });
+        TrackMeshBuilder.CreateObject("DriftGates", gates, new[] { metalMaterial, bannerMaterial }, parent, true, true);
+
+        // Scoreboard on the start straight.
+        builder.FrameAtDistance(16f, out Vector3 boardPoint, out Vector3 boardTangent, out Vector3 boardRight, out Vector3 boardNormal);
+        Vector3 boardBase = boardPoint - boardRight * (half + 7f) + boardNormal * builder.RoadHeightOffsetAtDistance(16f);
+        boardBase.y = terrain.SampleHeight(boardBase);
+        Quaternion boardRotation = Quaternion.LookRotation(boardRight, Vector3.up);
+        List<Vector3> boardVertices = new List<Vector3>();
+        List<Vector2> boardUvs = new List<Vector2>();
+        List<int> boardPosts = new List<int>();
+        List<int> boardFace = new List<int>();
+        for (int side = -1; side <= 1; side += 2)
+            TrackMeshBuilder.AddBox(boardVertices, boardUvs, boardPosts,
+                boardBase + boardRotation * new Vector3(side * 2.1f, 2.1f, 0f), boardRotation, new Vector3(0.26f, 4.2f, 0.26f));
+        TrackMeshBuilder.AddBox(boardVertices, boardUvs, boardFace,
+            boardBase + boardRotation * new Vector3(0f, 4.8f, -0.1f), boardRotation, new Vector3(5.6f, 2.6f, 0.22f));
+        Mesh board = TrackMeshBuilder.Create("DriftScoreboard", boardVertices, boardUvs, new[] { boardPosts, boardFace }, new[] { metalMaterial, boardMaterial });
+        TrackMeshBuilder.CreateObject("DriftScoreboard", board, new[] { metalMaterial, boardMaterial }, parent, true, true);
+
+        GameObject labelObject = new GameObject("DriftScoreboardLabel", typeof(RectTransform), typeof(Canvas));
+        labelObject.transform.SetParent(parent, false);
+        // The board's front points at the track, so the label sits on that side and is turned to
+        // face out of it (UI text renders towards its canvas -Z).
+        labelObject.transform.position = boardBase + boardRotation * new Vector3(0f, 4.8f, 0.24f);
+        labelObject.transform.rotation = boardRotation * Quaternion.Euler(0f, 180f, 0f);
+        labelObject.transform.localScale = Vector3.one * 0.011f;
+        RectTransform labelRect = labelObject.GetComponent<RectTransform>();
+        labelRect.sizeDelta = new Vector2(520f, 240f);
+        Canvas labelCanvas = labelObject.GetComponent<Canvas>();
+        labelCanvas.renderMode = RenderMode.WorldSpace;
+        labelCanvas.sortingOrder = 2;
+        UIUtils.Text(labelObject.transform, "DriftTitle", "ДРИФТ", 92, UITheme.Dark, TextAnchor.MiddleCenter,
+            new Vector2(0f, 0.4f), new Vector2(1f, 0.92f), Vector2.zero, Vector2.zero, UITheme.TitleFont);
+        UIUtils.Text(labelObject.transform, "DriftSub", "RUSSO-BALT  ·  1912", 34, UITheme.Brass, TextAnchor.MiddleCenter,
+            new Vector2(0f, 0.06f), new Vector2(1f, 0.38f), Vector2.zero, Vector2.zero);
+    }
+
     private static void CreateHorizon(Transform parent, TrackEnvironmentProfile profile, TrackTerrainBuilder terrain, Vector3 center, System.Random random)
     {
         if (profile == null) return;
-        // A zero layer count used to mean "no skyline at all", which left the terrain edge
-        // hanging in the air. Every track now keeps a layered horizon; it is only a handful of
-        // unlit rings, so the cost stays negligible.
-        int layers = profile.horizonLayerCount > 0 ? Mathf.Clamp(profile.horizonLayerCount, 3, 5) : 4;
+        // The far end of the world is now a continuing countryside instead of a wall of peaks:
+        // a fog band hides the terrain edge, three forest rows carry the eye outward, and a few
+        // village silhouettes suggest that the country goes on behind them.
         float terrainHalf = terrain != null ? terrain.Size * 0.5f : 0f;
-        float spacing = Mathf.Max(profile.horizonSpacing, terrainHalf * 0.2f);
-        float baseRadius = Mathf.Max(profile.horizonRadius, terrainHalf + spacing * 0.5f);
-        baseRadius = Mathf.Min(baseRadius, 1120f);
-        float baseHeight = profile.seaEnabled ? profile.seaLevel - 4f : -16f;
-        float nominalHeight = Mathf.Max(24f, profile.horizonHeight);
-        bool snowCaps = profile.snowCoveredGround || profile.id == "alps_pass" || profile.mountainHeight > 60f;
-
-        for (int layer = 0; layer < layers; layer++)
-        {
-            float t = layers > 1 ? layer / (layers - 1f) : 0f;
-            float radius = Mathf.Min(baseRadius + layer * spacing, 1700f);
-            float height = nominalHeight * Mathf.Lerp(0.85f, 1.65f, t);
-            Color ridge = t <= 0.5f
-                ? Color.Lerp(profile.horizonNear, profile.horizonMiddle, t * 2f)
-                : Color.Lerp(profile.horizonMiddle, profile.horizonFar, (t - 0.5f) * 2f);
-            // Snow is baked into the ridge gradient. A second, separately built snow curtain
-            // produced flat white walls and fins whenever the camera looked along the ring.
-            Material material = CreateRidgeMaterial("Horizon_" + layer, ridge, profile.fogColor, snowCaps && layer >= layers - 3);
-            float[] phases = new float[7];
-            for (int p = 0; p < phases.Length; p++)
-                phases[p] = (float)random.NextDouble() * Mathf.PI * 2f + layer * 1.37f + p * 0.71f;
-            float massifPhase = (float)random.NextDouble() * Mathf.PI * 2f + layer * 0.53f;
-            Mesh mesh = CreateRidgeMesh("HorizonLayer" + layer, center, radius, baseHeight, height, layer, phases, massifPhase);
-            TrackMeshBuilder.CreateObject("Horizon_" + layer, mesh, new[] { material }, parent, false, false);
-        }
-
+        float baseRadius = Mathf.Clamp(Mathf.Max(profile.horizonRadius, terrainHalf + 110f), 240f, 1380f);
+        float baseHeight = profile.seaEnabled ? profile.seaLevel - 4f : -14f;
+        CreateHorizonHaze(parent, profile, center, baseRadius + 90f, baseHeight);
+        // Two belts of real tree cones between the playable ground and the skyline bands: they
+        // give the horizon volume, so the world reads as continuing forest instead of a flat line.
+        float forestRadius = Mathf.Max(terrainHalf + 26f, baseRadius - 95f);
+        CreateDistantForest(parent, profile, center, forestRadius, baseHeight, random);
+        // A second, hazier row of trees behind the first closes the skyline. Sawtooth bands were
+        // removed: up close they read as a row of white teeth, not as a forest.
+        CreateDistantForestRow(parent, profile, center, baseRadius + 40f, baseHeight, random, 210, 0.62f);
         if (!profile.seaEnabled)
-            CreateHorizonTreeline(parent, profile, terrain, center, baseRadius, spacing, baseHeight, random);
+            CreateDistantVillages(parent, profile, center, baseRadius + 20f, baseHeight, random);
     }
 
-    // Ridged multifractal crest: many integer-frequency octaves keep the ring seamless, while the
-    // massif envelope groups the peaks into ranges with real valleys between them.
-    private static float RidgeCrest(float angle, float[] phases, float massifPhase)
+    // A ring of simple conifer cones, merged into one mesh. At this distance the silhouette is all
+    // the eye needs, and a single draw call keeps it free.
+    private static void CreateDistantForest(Transform parent, TrackEnvironmentProfile profile, Vector3 center,
+        float radius, float baseHeight, System.Random random)
     {
-        float massif = 0.58f + 0.42f * Mathf.Sin(angle * 2f + massifPhase);
-        float crest = 0.5f
-            + 0.22f * Mathf.Sin(angle * 3f + phases[0])
-            + 0.14f * Mathf.Sin(angle * 7f + phases[1])
-            + 0.10f * Mathf.Sin(angle * 11f + phases[2])
-            + 0.07f * Mathf.Sin(angle * 19f + phases[3])
-            + 0.05f * Mathf.Sin(angle * 31f + phases[4])
-            + 0.035f * Mathf.Sin(angle * 47f + phases[5])
-            + 0.025f * Mathf.Sin(angle * 71f + phases[6]);
-        crest = Mathf.Clamp01(crest);
-        crest = Mathf.Pow(crest, 1.3f);
-        return Mathf.Clamp01(0.16f + crest * massif);
+        CreateDistantForestRow(parent, profile, center, radius, baseHeight, random, 220, 1f);
+        CreateDistantForestRow(parent, profile, center, radius + 42f, baseHeight + 1f, random, 180, 0.82f);
     }
 
-    private static float RidgePeak(float crest, float baseHeight, float height)
+    private static void CreateDistantForestRow(Transform parent, TrackEnvironmentProfile profile, Vector3 center,
+        float radius, float baseHeight, System.Random random, int count, float shade)
     {
-        return baseHeight + height * (0.30f + 0.92f * crest);
-    }
-
-    // Each ridge is a vertical unlit band whose base fades into the fog colour, so the skyline
-    // dissolves into haze instead of ending in a hard cut-out.
-    private static Mesh CreateRidgeMesh(string name, Vector3 center, float radius, float baseHeight, float height, int layer, float[] phases, float massifPhase)
-    {
-        const int segments = 192;
-        List<Vector3> vertices = new List<Vector3>(segments * 2 + 2);
-        List<Vector2> uvs = new List<Vector2>(segments * 2 + 2);
-        List<int> triangles = new List<int>(segments * 6);
+        // A continuous, irregular forest wall plus a scattering of rounded crowns. Separate cones
+        // in neat rows read as a picket fence of teeth; a soft mass reads as a real treeline.
+        Color forest = Color.Lerp(new Color(0.12f, 0.18f, 0.10f), profile.fogColor, 0.26f + (1f - shade) * 0.22f);
+        forest.a = 1f;
+        Material bandMaterial = CreateRidgeMaterial("DistantForestBand", forest, profile.fogColor, false);
+        const int segments = 256;
+        List<Vector3> bandVertices = new List<Vector3>(segments * 2 + 2);
+        List<Vector2> bandUvs = new List<Vector2>(segments * 2 + 2);
+        List<int> bandTriangles = new List<int>(segments * 6);
+        float phaseA = (float)random.NextDouble() * 6f;
+        float phaseB = (float)random.NextDouble() * 6f;
+        float baseTop = 9f + 22f * shade;
         for (int i = 0; i <= segments; i++)
         {
             float angle = i / (float)segments * Mathf.PI * 2f;
-            float crest = RidgeCrest(angle, phases, massifPhase);
-            float peak = RidgePeak(crest, baseHeight, height);
+            float crest = 0.5f
+                + 0.26f * Mathf.Sin(angle * 5f + phaseA)
+                + 0.17f * Mathf.Sin(angle * 13f + phaseB)
+                + 0.1f * Mathf.Sin(angle * 29f + phaseA * 1.7f)
+                + 0.06f * Mathf.Sin(angle * 61f + phaseB * 0.6f);
+            float top = baseHeight + 2f + baseTop * Mathf.Clamp01(crest);
             Vector3 direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
-            Vector3 bottom = center + direction * radius + Vector3.up * baseHeight;
-            Vector3 top = center + direction * radius + Vector3.up * peak;
-            vertices.Add(bottom);
-            vertices.Add(top);
+            bandVertices.Add(center + direction * radius + Vector3.up * (baseHeight - 3f));
+            bandVertices.Add(center + direction * radius + Vector3.up * top);
+            bandUvs.Add(new Vector2(i / (float)segments, 0f));
+            bandUvs.Add(new Vector2(i / (float)segments, 1f));
+            if (i < segments)
+            {
+                int a = i * 2;
+                bandTriangles.AddRange(new[] { a, a + 1, a + 2, a + 1, a + 3, a + 2 });
+            }
+        }
+        Mesh bandMesh = TrackMeshBuilder.Create("DistantForestBand", bandVertices, bandUvs, new[] { bandTriangles }, new[] { bandMaterial });
+        TrackMeshBuilder.CreateObject("DistantForestBand", bandMesh, new[] { bandMaterial }, parent, false, false);
+
+        // Rounded crowns in front of the wall break its silhouette into separate trees.
+        Material crownMaterial = RaceMaterialFactory.CreateLit("DistantForestCrowns", forest, 0.04f, 0f);
+        List<Vector3> crownVertices = new List<Vector3>();
+        List<Vector2> crownUvs = new List<Vector2>();
+        List<int> crownTriangles = new List<int>();
+        for (int i = 0; i < count / 2; i++)
+        {
+            float angle = (i + (float)random.NextDouble() * 0.9f) / (count * 0.5f) * Mathf.PI * 2f;
+            float jitter = ((float)random.NextDouble() - 0.5f) * 44f;
+            Vector3 position = center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (radius - 12f + jitter);
+            position.y = baseHeight;
+            float crownHeight = TrackMeshBuilder.RandomRange(random, 8f, 18f) * Mathf.Lerp(0.8f, 1.15f, shade);
+            float crownWidth = crownHeight * TrackMeshBuilder.RandomRange(random, 0.75f, 1.2f);
+            TrackMeshBuilder.AddRock(crownVertices, crownUvs, crownTriangles,
+                position + Vector3.up * crownHeight * 0.45f,
+                new Vector3(crownWidth, crownHeight * 0.6f, crownWidth), random.Next());
+        }
+        Mesh crownMesh = TrackMeshBuilder.Create("DistantForestCrowns", crownVertices, crownUvs, new[] { crownTriangles }, new[] { crownMaterial });
+        TrackMeshBuilder.CreateObject("DistantForestCrowns", crownMesh, new[] { crownMaterial }, parent, false, false);
+    }
+
+    // A nearly fog-coloured band closes the gap between the playable ground and the sky. It has no
+    // crest, so it reads as haze rather than as a mountain range.
+    private static void CreateHorizonHaze(Transform parent, TrackEnvironmentProfile profile, Vector3 center,
+        float radius, float baseHeight)
+    {
+        Color haze = Color.Lerp(profile.fogColor, profile.horizonFar, 0.16f);
+        haze.a = 1f;
+        Material material = CreateRidgeMaterial("HorizonHaze", Color.Lerp(haze, Color.black, 0.16f), haze, false);
+        const int segments = 96;
+        List<Vector3> vertices = new List<Vector3>(segments * 2 + 2);
+        List<Vector2> uvs = new List<Vector2>(segments * 2 + 2);
+        List<int> triangles = new List<int>(segments * 6);
+        float height = 14f;
+        for (int i = 0; i <= segments; i++)
+        {
+            float angle = i / (float)segments * Mathf.PI * 2f;
+            Vector3 direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+            vertices.Add(center + direction * radius + Vector3.up * baseHeight);
+            vertices.Add(center + direction * radius + Vector3.up * (baseHeight + height));
             uvs.Add(new Vector2(i / (float)segments, 0f));
             uvs.Add(new Vector2(i / (float)segments, 1f));
             if (i < segments)
@@ -454,7 +577,71 @@ public static class TrackSceneryBuilder
                 triangles.AddRange(new[] { a, a + 1, a + 2, a + 1, a + 3, a + 2 });
             }
         }
-        return TrackMeshBuilder.Create(name, vertices, uvs, new[] { triangles }, new[] { (Material)null });
+        Mesh mesh = TrackMeshBuilder.Create("HorizonHaze", vertices, uvs, new[] { triangles }, new[] { material });
+        TrackMeshBuilder.CreateObject("HorizonHaze", mesh, new[] { material }, parent, false, false);
+    }
+
+    // Village silhouettes: a few clusters of houses, a church tower and a windmill in the far
+    // fields. They are merged into two meshes with no colliders, so they cost almost nothing but
+    // make the horizon feel inhabited.
+    private static void CreateDistantVillages(Transform parent, TrackEnvironmentProfile profile, Vector3 center,
+        float radius, float baseHeight, System.Random random)
+    {
+        Color tint = Color.Lerp(profile.horizonNear, profile.fogColor, 0.5f);
+        tint.a = 1f;
+        Material material = RaceMaterialFactory.CreateUnlit("DistantVillage", tint);
+        List<Vector3> vertices = new List<Vector3>();
+        List<Vector2> uvs = new List<Vector2>();
+        List<int> triangles = new List<int>();
+        List<Vector3> towerVertices = new List<Vector3>();
+        List<Vector2> towerUvs = new List<Vector2>();
+        List<int> towerTriangles = new List<int>();
+        float villageRadius = radius - 55f;
+        int villageCount = 4;
+        for (int village = 0; village < villageCount; village++)
+        {
+            float angle = village / (float)villageCount * Mathf.PI * 2f + 0.55f;
+            Vector3 direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+            Vector3 origin = center + direction * villageRadius;
+            int houses = 4 + random.Next(4);
+            for (int i = 0; i < houses; i++)
+            {
+                float spread = 34f;
+                Vector3 position = origin + new Vector3(
+                    (float)random.NextDouble() * spread - spread * 0.5f, baseHeight,
+                    (float)random.NextDouble() * spread - spread * 0.5f);
+                float width = TrackMeshBuilder.RandomRange(random, 5f, 9f);
+                float depth = TrackMeshBuilder.RandomRange(random, 5f, 8f);
+                float height = TrackMeshBuilder.RandomRange(random, 4.5f, 7.5f);
+                Quaternion rotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f);
+                TrackMeshBuilder.AddBox(vertices, uvs, triangles, position + Vector3.up * height * 0.5f, rotation,
+                    new Vector3(width, height, depth));
+                // A pitched roof: two slanted slabs read as a gable even at this distance.
+                TrackMeshBuilder.AddBox(vertices, uvs, triangles, position + Vector3.up * (height + 1.1f), rotation,
+                    new Vector3(width * 0.62f, 2.4f, depth * 1.05f));
+            }
+            if (village % 2 == 0)
+            {
+                Vector3 tower = origin + new Vector3(10f, baseHeight, 6f);
+                TrackMeshBuilder.AddBox(towerVertices, towerUvs, towerTriangles, tower + Vector3.up * 7f,
+                    Quaternion.identity, new Vector3(3.2f, 14f, 3.2f));
+                TrackMeshBuilder.AddBox(towerVertices, towerUvs, towerTriangles, tower + Vector3.up * 15.2f,
+                    Quaternion.identity, new Vector3(1.4f, 3.2f, 1.4f));
+            }
+            else
+            {
+                Vector3 mill = origin + new Vector3(-14f, baseHeight, -8f);
+                TrackMeshBuilder.AddCylinder(vertices, uvs, triangles, mill + Vector3.up * 6f, 2.6f, 1.5f, 12f, 8, Quaternion.identity);
+                TrackMeshBuilder.AddBox(towerVertices, towerUvs, towerTriangles, mill + new Vector3(0f, 12.5f, 0f),
+                    Quaternion.Euler(0f, 0f, 24f), new Vector3(1.1f, 9f, 0.5f));
+                TrackMeshBuilder.AddBox(towerVertices, towerUvs, towerTriangles, mill + new Vector3(0f, 12.5f, 0f),
+                    Quaternion.Euler(0f, 0f, -24f), new Vector3(1.1f, 9f, 0.5f));
+            }
+        }
+        Mesh villageHouses = TrackMeshBuilder.Create("DistantVillageHouses", vertices, uvs, new[] { triangles }, new[] { material });
+        TrackMeshBuilder.CreateObject("DistantVillages", villageHouses, new[] { material }, parent, false, false);
+        Mesh towers = TrackMeshBuilder.Create("DistantVillageTowers", towerVertices, towerUvs, new[] { towerTriangles }, new[] { material });
+        TrackMeshBuilder.CreateObject("DistantVillageTowers", towers, new[] { material }, parent, false, false);
     }
 
     private static Material CreateRidgeMaterial(string name, Color ridge, Color fog, bool snow)
@@ -498,56 +685,6 @@ public static class TrackSceneryBuilder
         }
         texture.Apply();
         return texture;
-    }
-
-    // A jagged band of treetops just beyond the terrain edge hides the point where the playable
-    // ground fades out and makes the countryside feel like it keeps going.
-    private static void CreateHorizonTreeline(Transform parent, TrackEnvironmentProfile profile, TrackTerrainBuilder terrain, Vector3 center, float baseRadius, float spacing, float baseHeight, System.Random random)
-    {
-        float terrainHalf = terrain != null ? terrain.Size * 0.5f : 0f;
-        float radius = Mathf.Min(baseRadius - spacing * 0.22f, 1680f);
-        if (radius < terrainHalf + 18f) radius = Mathf.Min(terrainHalf + 26f, 1690f);
-        if (radius >= baseRadius - 4f) radius = baseRadius - 8f;
-        float height = Mathf.Clamp(profile.horizonHeight * 0.16f, 6f, 20f);
-        Color nearTint = Color.Lerp(profile.horizonNear, profile.fogColor, 0.22f);
-        nearTint.a = 1f;
-        CreateTreelineRow(parent, "HorizonTreeline", center, radius, baseHeight, height, nearTint, random, 0f);
-        // A second, lighter row behind the first one gives the forest real depth instead of a
-        // single flat sawtooth.
-        Color farTint = Color.Lerp(profile.horizonMiddle, profile.fogColor, 0.34f);
-        farTint.a = 1f;
-        CreateTreelineRow(parent, "HorizonTreelineFar", center, radius + 26f, baseHeight + 1.5f, height * 1.25f, farTint, random, 1.7f);
-    }
-
-    private static void CreateTreelineRow(Transform parent, string name, Vector3 center, float radius, float baseHeight, float height, Color tint, System.Random random, float phaseOffset)
-    {
-        Material material = CreateRidgeMaterial(name, tint, tint, false);
-        const int segments = 256;
-        List<Vector3> vertices = new List<Vector3>(segments * 2 + 2);
-        List<Vector2> uvs = new List<Vector2>(segments * 2 + 2);
-        List<int> triangles = new List<int>(segments * 6);
-        float phase = (float)random.NextDouble() * 6f + phaseOffset;
-        for (int i = 0; i <= segments; i++)
-        {
-            float angle = i / (float)segments * Mathf.PI * 2f;
-            float jagged = 0.42f
-                + 0.30f * Mathf.Abs(Mathf.Sin(angle * 53f + phase))
-                + 0.18f * Mathf.Abs(Mathf.Sin(angle * 29f - phase * 1.7f))
-                + 0.10f * Mathf.Abs(Mathf.Sin(angle * 97f + phase * 0.6f));
-            float peak = baseHeight + 3f + height * Mathf.Clamp01(jagged);
-            Vector3 direction = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
-            vertices.Add(center + direction * radius + Vector3.up * baseHeight);
-            vertices.Add(center + direction * radius + Vector3.up * peak);
-            uvs.Add(new Vector2(i / (float)segments, 0f));
-            uvs.Add(new Vector2(i / (float)segments, 1f));
-            if (i < segments)
-            {
-                int a = i * 2;
-                triangles.AddRange(new[] { a, a + 1, a + 2, a + 1, a + 3, a + 2 });
-            }
-        }
-        Mesh mesh = TrackMeshBuilder.Create(name, vertices, uvs, new[] { triangles }, new[] { material });
-        TrackMeshBuilder.CreateObject(name, mesh, new[] { material }, parent, false, false);
     }
 
     private static void CreateDistantGround(Transform parent, Vector3 center, Material groundMaterial)

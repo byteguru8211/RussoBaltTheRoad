@@ -98,7 +98,9 @@ public class EngineRepairStance : MonoBehaviour
         // too low and the driver's shoes ended up under it.
         float roadY = vehicle.transform.position.y;
         float stepY = roadY + BoardTop;
-        float boardSide = DriverSide(vehicle.transform);
+        // The authored running board is on the vehicle's -X side. Deriving the side from the seat
+        // pivot moved the driver to the opposite fender, so the original side is kept here.
+        const float boardSide = -1f;
         Vector3 center = vehicle.transform.position;
         Vector3 standWorld = center
             + vehicle.transform.right * (BoardCentre * boardSide)
@@ -285,30 +287,6 @@ public class EngineRepairStance : MonoBehaviour
         if (!float.IsInfinity(ankle))
             return ankle - 0.075f;
         return seatPosition.y;
-    }
-
-    private static float DriverSide(Transform vehicle)
-    {
-        Transform seat = FindDeep(vehicle, "RB_DriverSeat") ?? FindDeep(vehicle, "DriverSeat");
-        if (seat == null)
-            return 1f;
-        float x = vehicle.InverseTransformPoint(seat.position).x;
-        return x < 0f ? -1f : 1f;
-    }
-
-    private static Transform FindDeep(Transform root, string name)
-    {
-        if (root == null)
-            return null;
-        if (root.name == name)
-            return root;
-        foreach (Transform child in root)
-        {
-            Transform match = FindDeep(child, name);
-            if (match != null)
-                return match;
-        }
-        return null;
     }
 
     private static Bounds WorldBounds(Transform root)

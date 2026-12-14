@@ -33,7 +33,9 @@ public class OriginsCinematicController : MonoBehaviour
     private LineRenderer hoistChain;
     private readonly List<Light> lampLights = new List<Light>();
     private readonly List<Light> headlamps = new List<Light>();
+    private readonly List<Light> forgeLights = new List<Light>();
     private ParticleSystem sparks;
+    private ParticleSystem grinderSparks;
     private ParticleSystem dust;
     private float cinematicTime;
     private bool isLeaving;
@@ -208,6 +210,13 @@ public class OriginsCinematicController : MonoBehaviour
                 renderer.enabled = false;
                 continue;
             }
+            if (name.StartsWith("Foreman_") || name.StartsWith("Worker_")
+                || name.StartsWith("Mechanic_Figure") || name.StartsWith("Mechanic_Coat"))
+            {
+                // These authored figures are flat cut-out cards. The scene uses real 3D mechanics.
+                renderer.enabled = false;
+                continue;
+            }
             if (name == "EngineStand_EngineBlock")
             {
                 engineBlock = renderer.transform;
@@ -252,6 +261,7 @@ public class OriginsCinematicController : MonoBehaviour
         }
 
         BuildWorkshopProps(stageInstance.transform, woodMaterial, ironMaterial, steelMaterial);
+        DressWorkshopExtras(stageInstance.transform, woodMaterial, ironMaterial, steelMaterial, glassMaterial, lampMaterial);
         if (engineBlock != null)
         {
             // The authored block is a plain box. A head, four valve caps and a sump turn it into
@@ -285,6 +295,9 @@ public class OriginsCinematicController : MonoBehaviour
         SpawnMechanic(new Vector3(4.6f, 0f, -3.2f), 156f);
         SpawnMechanic(new Vector3(-3.2f, 0f, 3.8f), 168f);
         SpawnMechanic(new Vector3(3.4f, 0f, 3.6f), 196f);
+        SpawnMechanic(new Vector3(10.2f, 0f, -3.5f), 96f);
+        SpawnMechanic(new Vector3(-9.8f, 0f, -5.2f), 8f);
+        SpawnMechanic(new Vector3(-8.4f, 0f, 4.9f), 212f);
 
         SpawnHeroCar();
         CreateSparks();
@@ -347,6 +360,210 @@ public class OriginsCinematicController : MonoBehaviour
             wheel.GetComponent<MeshRenderer>().sharedMaterial = wood;
             Object.Destroy(wheel.GetComponent<Collider>());
         }
+    }
+
+    // Everything that turns the empty hall into a working assembly shop: the crane gantry over the
+    // engine, a second chassis under construction, a forge, benches with tools, wall boards and
+    // the reveal between rope stanchions around the finished car.
+    private void DressWorkshopExtras(Transform parent, Material wood, Material iron, Material steel, Material glass, Material lamp)
+    {
+        Material brass = RaceMaterialFactory.CreateLit("OriginsBrass", new Color(0.62f, 0.48f, 0.22f), 0.82f, 0.28f);
+        Material brick = RaceMaterialFactory.CreateLit("OriginsBrick", new Color(0.38f, 0.24f, 0.19f), 0.86f, 0.05f);
+        Material paper = RaceMaterialFactory.CreateLit("OriginsPaper", new Color(0.86f, 0.82f, 0.68f), 0.9f, 0.02f);
+        Material fire = RaceMaterialFactory.CreateUnlit("OriginsFire", new Color(1f, 0.45f, 0.12f));
+
+        // Crane beam hangs from the roof truss. Floor posts stood right in the camera path and
+        // blocked the chassis, so the beam is carried by two short ceiling hangers instead. The
+        // beam must stay below the 7 m ceiling, or the trolley reads as a box floating in the air.
+        for (int side = -1; side <= 1; side += 2)
+            AddBox(parent, "GantryHanger_" + side, new Vector3(side * 2.3f, 6.88f, 0.4f), new Vector3(0.14f, 0.5f, 0.14f), iron);
+        AddBox(parent, "GantryBeam", new Vector3(0f, 6.55f, 0.4f), new Vector3(5.0f, 0.3f, 0.32f), iron);
+        AddBox(parent, "GantryTrolley", new Vector3(0f, 6.32f, 0.4f), new Vector3(0.66f, 0.24f, 0.46f), steel);
+        AddBox(parent, "GantryHook", new Vector3(0f, 6.05f, 0.4f), new Vector3(0.14f, 0.46f, 0.14f), steel);
+
+        // A second chassis on trestles fills the right bay and shows the line of assembly.
+        for (int side = -1; side <= 1; side += 2)
+        {
+            AddBox(parent, "SecondChassisRail_" + side, new Vector3(8.4f + side * 0.62f, 0.82f, 3.4f), new Vector3(0.16f, 0.2f, 4.6f), steel);
+            AddBox(parent, "SecondChassisCross_A" + side, new Vector3(8.4f, 0.82f, 3.4f + side * 1.6f), new Vector3(1.4f, 0.14f, 0.14f), steel);
+            AddBox(parent, "SecondAxle_" + side, new Vector3(8.4f, 0.55f, 3.4f + side * 1.7f), new Vector3(2.05f, 0.16f, 0.16f), iron);
+            AddBox(parent, "SecondTrestle_A" + side, new Vector3(7.7f, 0.36f, 3.4f + side * 1.5f), new Vector3(0.18f, 0.72f, 0.18f), wood);
+            AddBox(parent, "SecondTrestle_B" + side, new Vector3(9.1f, 0.36f, 3.4f + side * 1.5f), new Vector3(0.18f, 0.72f, 0.18f), wood);
+        }
+        AddBox(parent, "SecondBodyShell", new Vector3(8.4f, 1.55f, 3.0f), new Vector3(1.75f, 0.9f, 3.6f), steel);
+        AddCylinder(parent, "SecondSpareEngine", new Vector3(10.9f, 0.72f, 1.2f), 0.62f, 0.55f, Quaternion.identity, iron);
+
+        // Bench along the back wall with a vise and loose tools.
+        AddBox(parent, "BackBench", new Vector3(6.4f, 0.45f, -7.35f), new Vector3(3.6f, 0.12f, 0.9f), wood);
+        for (int leg = -1; leg <= 1; leg += 2)
+            AddBox(parent, "BackBenchLeg_" + leg, new Vector3(6.4f + leg * 1.5f, 0.22f, -7.35f), new Vector3(0.14f, 0.44f, 0.7f), wood);
+        AddBox(parent, "Vise", new Vector3(5.4f, 0.62f, -7.5f), new Vector3(0.35f, 0.24f, 0.28f), iron);
+        for (int tool = 0; tool < 5; tool++)
+            AddBox(parent, "BenchTool_" + tool, new Vector3(6.0f + tool * 0.42f, 0.55f, -7.4f), new Vector3(0.06f, 0.05f, 0.42f), steel);
+
+        // Blueprint table with paper sheets and a desk lamp.
+        AddBox(parent, "DraftTable", new Vector3(-8.9f, 0.82f, 5.4f), new Vector3(2.6f, 0.1f, 1.4f), wood);
+        for (int leg = -1; leg <= 1; leg += 2)
+            for (int side = -1; side <= 1; side += 2)
+                AddBox(parent, "DraftLeg_" + leg + side, new Vector3(-8.9f + leg * 1.15f, 0.4f, 5.4f + side * 0.55f), new Vector3(0.1f, 0.8f, 0.1f), wood);
+        for (int sheet = 0; sheet < 3; sheet++)
+            AddBox(parent, "Blueprint_" + sheet, new Vector3(-9.3f + sheet * 0.42f, 0.9f, 5.25f), new Vector3(0.5f, 0.012f, 0.72f), paper);
+        AddCylinder(parent, "DraftLamp", new Vector3(-7.98f, 1.02f, 5.05f), 0.12f, 0.22f, Quaternion.identity, brass);
+
+        // Forge corner: brick body, chimney, glowing coals and an anvil.
+        AddBox(parent, "ForgeBody", new Vector3(-11.6f, 0.62f, -5.6f), new Vector3(1.5f, 1.24f, 1.2f), brick);
+        AddBox(parent, "ForgeHood", new Vector3(-11.6f, 1.5f, -5.6f), new Vector3(1.7f, 0.5f, 1.4f), iron);
+        AddBox(parent, "ForgeCoals", new Vector3(-11.6f, 1.1f, -5.35f), new Vector3(0.9f, 0.12f, 0.5f), fire);
+        AddCylinder(parent, "ForgeChimney", new Vector3(-11.6f, 3.4f, -5.9f), 0.22f, 3.6f, Quaternion.identity, iron);
+        AddBox(parent, "AnvilBase", new Vector3(-9.4f, 0.3f, -5.9f), new Vector3(0.5f, 0.6f, 0.5f), wood);
+        AddBox(parent, "Anvil", new Vector3(-9.4f, 0.72f, -5.9f), new Vector3(1.1f, 0.24f, 0.42f), iron);
+        AddBox(parent, "AnvilHorn", new Vector3(-8.86f, 0.72f, -5.9f), new Vector3(0.28f, 0.16f, 0.2f), iron);
+        AddBox(parent, "ForgeHammer", new Vector3(-9.4f, 0.92f, -5.75f), new Vector3(0.06f, 0.06f, 0.42f), wood);
+
+        // Grinder stand by the side wall, where a mechanic throws sparks.
+        AddCylinder(parent, "GrinderPedestal", new Vector3(11.0f, 0.55f, -3.6f), 0.18f, 1.1f, Quaternion.identity, iron);
+        AddCylinder(parent, "GrinderWheel", new Vector3(11.0f, 1.2f, -3.6f), 0.34f, 0.14f, Quaternion.Euler(90f, 0f, 0f), steel);
+        AddBox(parent, "GrinderGuard", new Vector3(11.0f, 1.32f, -3.6f), new Vector3(0.5f, 0.1f, 0.5f), iron);
+        CreateGrinderSparks(new Vector3(11.0f, 1.2f, -3.6f));
+
+        // Stacks of wheels, barrels, buckets and a leaning ladder give the floor real depth.
+        for (int i = 0; i < 4; i++)
+            AddCylinder(parent, "StoredWheel_" + i, new Vector3(-10.2f + i * 0.12f, 0.28f + i * 0.26f, 0.4f), 0.62f, 0.18f, Quaternion.identity, wood);
+        AddBox(parent, "SpareRim", new Vector3(-10.2f, 1.2f, 0.4f), new Vector3(1.1f, 0.1f, 1.1f), steel);
+        for (int i = 0; i < 3; i++)
+        {
+            AddCylinder(parent, "Bucket_" + i, new Vector3(-12.2f + i * 0.6f, 0.24f, 2.2f), 0.24f, 0.44f, Quaternion.identity, steel);
+            AddCylinder(parent, "OilCan_" + i, new Vector3(-7.7f + i * 0.5f, 0.16f, -1.4f), 0.12f, 0.3f, Quaternion.identity, brass);
+        }
+        AddBox(parent, "LadderRail_A", new Vector3(-12.55f, 1.5f, -1.2f), new Vector3(0.1f, 3f, 0.1f), wood);
+        AddBox(parent, "LadderRail_B", new Vector3(-12.55f, 1.5f, -0.6f), new Vector3(0.1f, 3f, 0.1f), wood);
+        for (int rung = 0; rung < 7; rung++)
+            AddBox(parent, "LadderRung_" + rung, new Vector3(-12.55f, 0.4f + rung * 0.42f, -0.9f), new Vector3(0.08f, 0.06f, 0.62f), wood);
+        AddBox(parent, "FloorJack", new Vector3(-4.4f, 0.16f, 2.3f), new Vector3(0.7f, 0.24f, 0.24f), iron);
+        AddBox(parent, "ToolTray", new Vector3(-3.6f, 0.08f, 2.1f), new Vector3(0.9f, 0.12f, 0.5f), steel);
+
+        // Hanging shaft belts and steam pipes across the ceiling.
+        for (int i = 0; i < 5; i++)
+        {
+            float x = 6.2f + i * 1.35f;
+            AddBox(parent, "ShaftBelt_" + i, new Vector3(x, 5.3f, 0.9f), new Vector3(0.25f, 3.4f, 0.05f), wood);
+            AddCylinder(parent, "ShaftPulley_" + i, new Vector3(x, 7.0f, 0.9f), 0.3f, 0.14f, Quaternion.Euler(90f, 0f, 0f), iron);
+        }
+        // The belts must drive something: a line shaft along the ceiling ties the pulleys together.
+        AddCylinder(parent, "ShaftDrive", new Vector3(8.9f, 7.06f, 0.9f), 0.11f, 7.4f, Quaternion.Euler(0f, 0f, 90f), steel);
+        AddCylinder(parent, "SteamPipe_A", new Vector3(0f, 7.15f, -4.4f), 0.13f, 24f, Quaternion.Euler(0f, 0f, 90f), steel);
+        AddCylinder(parent, "SteamPipe_B", new Vector3(0f, 7.0f, 5.2f), 0.1f, 24f, Quaternion.Euler(0f, 0f, 90f), steel);
+
+        // Tool boards on the side walls: they sit in frame during the opening approach.
+        AddBox(parent, "SideToolBoard_A", new Vector3(-12.82f, 2.3f, -1.0f), new Vector3(0.1f, 1.7f, 3.4f), wood);
+        AddBox(parent, "SideToolBoard_B", new Vector3(12.82f, 2.3f, -1.0f), new Vector3(0.1f, 1.7f, 3.4f), wood);
+        for (int i = 0; i < 6; i++)
+        {
+            AddBox(parent, "WallTool_A" + i, new Vector3(-12.74f, 2.5f, -2.4f + i * 0.56f), new Vector3(0.06f, 0.62f, 0.1f), steel);
+            AddBox(parent, "WallTool_B" + i, new Vector3(12.74f, 2.5f, -2.4f + i * 0.56f), new Vector3(0.06f, 0.62f, 0.1f), steel);
+        }
+        // Notice board and a wall clock beside the back tool board.
+        AddBox(parent, "NoticeBoard", new Vector3(3.0f, 3.1f, -8.2f), new Vector3(2.2f, 1.3f, 0.08f), wood);
+        for (int note = 0; note < 4; note++)
+            AddBox(parent, "Notice_" + note, new Vector3(2.2f + (note % 3) * 0.65f, 3.28f, -8.13f), new Vector3(0.5f, 0.62f, 0.01f), paper);
+        AddCylinder(parent, "WallClock", new Vector3(10.0f, 4.1f, -8.2f), 0.34f, 0.08f, Quaternion.Euler(90f, 0f, 0f), brass);
+
+        // Rope stanchions and a runner frame the finished car for the final reveal.
+        AddBox(parent, "RevealRunner", new Vector3(-6f, 0.005f, 4.5f), new Vector3(2.2f, 0.01f, 5.6f), RaceMaterialFactory.CreateLit("OriginsRunner", new Color(0.28f, 0.08f, 0.07f), 0.3f, 0.05f));
+        for (int side = -1; side <= 1; side += 2)
+        {
+            for (int end = -1; end <= 1; end += 2)
+            {
+                Vector3 post = new Vector3(-6f + side * 2.1f, 0f, 4.5f + end * 3.0f);
+                AddCylinder(parent, "StanchionBase" + side + end, post + Vector3.up * 0.03f, 0.22f, 0.06f, Quaternion.identity, brass);
+                AddCylinder(parent, "StanchionPost" + side + end, post + Vector3.up * 0.55f, 0.045f, 1.1f, Quaternion.identity, brass);
+                AddCylinder(parent, "StanchionHead" + side + end, post + Vector3.up * 1.12f, 0.07f, 0.1f, Quaternion.identity, brass);
+            }
+        }
+        // A chassis being assembled on the trestles: engine, gearbox, radiator and controls.
+        // The rail height is read from the authored frame, so the parts sit on it exactly.
+        float railY = 1.0f;
+        foreach (MeshRenderer railRenderer in parent.GetComponentsInChildren<MeshRenderer>(true))
+        {
+            if (railRenderer != null && railRenderer.name == "Chassis_Rail_L")
+            {
+                railY = railRenderer.bounds.max.y;
+                break;
+            }
+        }
+        AddBox(parent, "ChassisEngine", new Vector3(0f, railY + 0.22f, 0.9f), new Vector3(0.62f, 0.55f, 1.15f), iron);
+        for (int cylinder = 0; cylinder < 4; cylinder++)
+            AddCylinder(parent, "ChassisCylinder_" + cylinder, new Vector3(-0.24f + cylinder * 0.16f, railY + 0.55f, 0.75f), 0.075f, 0.35f, Quaternion.identity, steel);
+        AddBox(parent, "ChassisGearbox", new Vector3(0f, railY + 0.12f, -0.35f), new Vector3(0.5f, 0.42f, 0.8f), iron);
+        AddBox(parent, "ChassisRadiator", new Vector3(0f, railY + 0.3f, 1.85f), new Vector3(0.72f, 0.62f, 0.16f), brass);
+        AddBox(parent, "ChassisSeat", new Vector3(0f, railY + 0.42f, -1.25f), new Vector3(1.1f, 0.12f, 0.5f), wood);
+        AddBox(parent, "ChassisSeatBack", new Vector3(0f, railY + 0.68f, -1.5f), new Vector3(1.1f, 0.55f, 0.1f), wood);
+        AddBox(parent, "ChassisDash", new Vector3(0f, railY + 0.58f, 1.15f), new Vector3(1.1f, 0.3f, 0.12f), wood);
+        AddCylinder(parent, "ChassisSteeringColumn", new Vector3(0f, railY + 0.5f, 1.25f), 0.04f, 0.55f, Quaternion.Euler(62f, 0f, 0f), steel);
+        AddCylinder(parent, "ChassisSteeringWheel", new Vector3(0f, railY + 0.72f, 1.05f), 0.24f, 0.05f, Quaternion.Euler(28f, 0f, 0f), wood);
+        AddBox(parent, "ChassisDriveshaft", new Vector3(0f, railY - 0.1f, -1.25f), new Vector3(0.1f, 0.1f, 1.7f), steel);
+
+        CreateForgeLight(parent, new Vector3(-11.6f, 1.5f, -5.2f));
+    }
+
+    private static void AddCylinder(Transform parent, string name, Vector3 position, float radius, float height, Quaternion rotation, Material material)
+    {
+        GameObject cylinder = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        cylinder.name = name;
+        cylinder.transform.SetParent(parent, false);
+        cylinder.transform.localPosition = position;
+        cylinder.transform.localRotation = rotation;
+        cylinder.transform.localScale = new Vector3(radius * 2f, height * 0.5f, radius * 2f);
+        cylinder.GetComponent<MeshRenderer>().sharedMaterial = material;
+        Object.Destroy(cylinder.GetComponent<Collider>());
+    }
+
+    private void CreateForgeLight(Transform parent, Vector3 position)
+    {
+        GameObject lightObject = new GameObject("ForgeGlow", typeof(Light));
+        lightObject.transform.SetParent(parent, false);
+        lightObject.transform.position = position;
+        Light forgeLight = lightObject.GetComponent<Light>();
+        forgeLight.type = LightType.Point;
+        forgeLight.color = new Color(1f, 0.5f, 0.2f);
+        forgeLight.intensity = 3.4f;
+        forgeLight.range = 6f;
+        forgeLight.shadows = LightShadows.None;
+        forgeLights.Add(forgeLight);
+    }
+
+    private void CreateGrinderSparks(Vector3 position)
+    {
+        Texture2D texture = new Texture2D(4, 4, TextureFormat.RGBA32, false);
+        Color[] pixels = new Color[16];
+        for (int i = 0; i < pixels.Length; i++) pixels[i] = Color.white;
+        texture.SetPixels(pixels);
+        texture.Apply();
+        Material material = RaceMaterialFactory.CreateParticle("OriginsGrinderSparks", new Color(1f, 0.72f, 0.32f, 1f), texture);
+        GameObject sparkObject = new GameObject("OriginsGrinderSparks", typeof(ParticleSystem));
+        sparkObject.transform.position = position;
+        grinderSparks = sparkObject.GetComponent<ParticleSystem>();
+        ParticleSystem.MainModule main = grinderSparks.main;
+        main.loop = true;
+        main.playOnAwake = true;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 60;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.25f, 0.6f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(2.4f, 5.2f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.01f, 0.024f);
+        main.startColor = new Color(1f, 0.68f, 0.26f, 1f);
+        main.gravityModifier = 1.4f;
+        ParticleSystem.ShapeModule shape = grinderSparks.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = 42f;
+        shape.radius = 0.08f;
+        shape.rotation = new Vector3(0f, 0f, 28f);
+        ParticleSystem.EmissionModule emission = grinderSparks.emission;
+        emission.rateOverTime = 22f;
+        ParticleSystemRenderer renderer = sparkObject.GetComponent<ParticleSystemRenderer>();
+        renderer.sharedMaterial = material;
+        renderer.renderMode = ParticleSystemRenderMode.Billboard;
+        renderer.shadowCastingMode = ShadowCastingMode.Off;
     }
 
     private static void AddBox(Transform parent, string name, Vector3 position, Vector3 size, Material material)
@@ -682,7 +899,7 @@ public class OriginsCinematicController : MonoBehaviour
             engineBlock.position = Vector3.Lerp(engineBlockStart, engineBlockEnd, lower);
             if (hoistChain != null)
             {
-                hoistChain.SetPosition(0, new Vector3(engineBlock.position.x, 7.8f, engineBlock.position.z));
+                hoistChain.SetPosition(0, new Vector3(engineBlock.position.x, 6.28f, engineBlock.position.z));
                 hoistChain.SetPosition(1, engineBlock.position + Vector3.up * 0.25f);
             }
         }
@@ -691,6 +908,14 @@ public class OriginsCinematicController : MonoBehaviour
             ParticleSystem.EmissionModule emission = sparks.emission;
             emission.rateOverTime = t > EngineLowerStart && t < EngineLowerEnd + 2f ? 18f : 5f;
         }
+        if (grinderSparks != null)
+        {
+            ParticleSystem.EmissionModule emission = grinderSparks.emission;
+            emission.rateOverTime = Mathf.Lerp(10f, 26f, Mathf.Clamp01(1f - t / 34f));
+        }
+        foreach (Light forge in forgeLights)
+            forge.intensity = 3.1f + Mathf.Sin(Time.unscaledTime * 5.3f + forge.transform.position.x) * 0.5f
+                + Mathf.Sin(Time.unscaledTime * 11.7f) * 0.25f;
         if (!headlampsOn && t >= 38f)
         {
             headlampsOn = true;

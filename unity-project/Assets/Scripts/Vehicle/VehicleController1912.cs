@@ -80,6 +80,13 @@ public class VehicleController1912 : MonoBehaviour
     public float speedSensitiveRollStability = 1.8f;
     public float speedSensitiveYawStability = 0.65f;
 
+    [Header("Drift")]
+    [Tooltip("Drift setup lowers the rear grip and lets the car rotate, so a real slide is possible.")]
+    public bool driftSetup;
+    public float driftRearGripMultiplier = 0.78f;
+    public float driftYawAssist = 0.7f;
+    public float driftHandbrakeShare = 0.28f;
+
     [Header("State")]
     public int gear = 1;
     public bool engineRunning;
@@ -140,6 +147,27 @@ public class VehicleController1912 : MonoBehaviour
     private readonly List<Transform> rearRightSpinVisuals = new List<Transform>();
 
     public float SteeringVisualAngle => steeringVisualAngle;
+
+    /// <summary>Signed angle between the car's nose and its direction of travel. Positive is a left-hand slide.</summary>
+    public float DriftAngleDegrees
+    {
+        get
+        {
+            if (body == null)
+                return 0f;
+            Vector3 velocity = body.linearVelocity;
+            velocity.y = 0f;
+            if (velocity.magnitude < 3f)
+                return 0f;
+            return Vector3.SignedAngle(transform.forward, velocity, Vector3.up);
+        }
+    }
+
+    public void SetDriftSetup(bool enabled)
+    {
+        driftSetup = enabled;
+        ConfigureWheels();
+    }
     public float SpeedKmh => body != null ? ForwardSpeedMps * 3.6f : 0f;
     public float ForwardSpeedMps => body != null ? Vector3.Dot(body.linearVelocity, transform.forward) : 0f;
     public float PlanarSpeedMps
@@ -329,13 +357,13 @@ public class VehicleController1912 : MonoBehaviour
 
     private void ConfigureWheels()
     {
-        ConfigureWheel(frontLeft, FrontForwardStiffness, FrontSideStiffness);
-        ConfigureWheel(frontRight, FrontForwardStiffness, FrontSideStiffness);
-        ConfigureWheel(rearLeft, RearForwardStiffness, RearSideStiffness);
-        ConfigureWheel(rearRight, RearForwardStiffness, RearSideStiffness);
+        ConfigureWheel(frontLeft, FrontForwardStiffness, FrontSideStiffness, false);
+        ConfigureWheel(frontRight, FrontForwardStiffness, FrontSideStiffness, false);
+        ConfigureWheel(rearLeft, RearForwardStiffness, RearSideStiffness, true);
+        ConfigureWheel(rearRight, RearForwardStiffness, RearSideStiffness, true);
     }
 
-    private void ConfigureWheel(WheelCollider wheel, float forwardStiffness, float sideStiffness)
+    private void ConfigureWheel(WheelCollider wheel, float forwardStiffness, float sideStiffness, bool rear)
     {
         if (wheel == null)
             return;
@@ -353,10 +381,24 @@ public class VehicleController1912 : MonoBehaviour
             TrackSurface1912.SurfaceKind.Asphalt => 1f,
             _ => 1f
         };
+        float grip = Mathf.Clamp(surfaceGrip * wheelHandlingMultiplier * surfaceFactor, 0.12f, 1.6f);
         WheelFrictionCurve forward = wheel.forwardFriction;
-        forward.stiffness = forwardStiffness * Mathf.Clamp(surfaceGrip * wheelHandlingMultiplier * surfaceFactor, 0.12f, 1.6f);
+        forward.stiffness = forwardStiffness * grip;
         WheelFrictionCurve sideways = wheel.sidewaysFriction;
-        sideways.stiffness = sideStiffness * Mathf.Clamp(surfaceGrip * wheelHandlingMultiplier * surfaceFactor, 0.12f, 1.6f);
+        float sideGrip = grip * (rear && driftSetup ? driftRearGripMultiplier : 1f);
+        sideways.stiffness = sideStiffness * sideGrip;
+        // A slide needs a wide, forgiving friction curve at the limit, not a hard snap.
+        if (rear && driftSetup)
+        {
+            forward.extremumSlip = 0.5f;
+            forward.extremumValue = 1f;
+            forward.asymptoteSlip = 1.4f;
+            forward.asymptoteValue = 0.75f;
+            sideways.extremumSlip = 0.34f;
+            sideways.extremumValue = 0.9f;
+            sideways.asymptoteSlip = 1.35f;
+            sideways.asymptoteValue = 0.62f;
+        }
         wheel.forwardFriction = forward;
         wheel.sidewaysFriction = sideways;
     }
@@ -639,7 +681,16 @@ public class VehicleController1912 : MonoBehaviour
         float forwardSpeed = ForwardSpeedMps;
         float planarSpeed = PlanarSpeedMps;
         UpdateSurfaceFromWheels();
-        float steerTarget = input.steer * maxSteerAngle / (1f + planarSpeed * 0.028f);
+        float steerFalloff = driftSetup ? 0.03f : 0.028f;
+        float steerTarget = input.steer * maxSteerAngle / (1f + planarSpeed * steerFalloff);
+        if (driftSetup)
+        {
+            // The front wheels unwind as the slide grows, which is the counter-steer a driver adds.
+            // Without it a held key spun the car all the way round.
+            float slipAngle = Mathf.Abs(DriftAngleDegrees);
+            if (slipAngle > 20f)
+                steerTarget *= Mathf.Clamp01(1f - (slipAngle - 20f) / 26f);
+        }
         steerTarget = Mathf.Clamp(steerTarget, -maxSteerAngle, maxSteerAngle);
         if (frontLeft != null)
             frontLeft.steerAngle = Mathf.Lerp(frontLeft.steerAngle, steerTarget, dt * 6f);
@@ -691,13 +742,15 @@ public class VehicleController1912 : MonoBehaviour
 
         float serviceBrake = input.brake * maxBrakeTorque;
         float frontBrake = serviceBrake * frontBrakeShare + input.handbrake * maxBrakeTorque * 0.15f;
-        float rearBrake = serviceBrake * (1f - frontBrakeShare) + input.handbrake * maxBrakeTorque * 0.85f;
+        float rearBrake = serviceBrake * (1f - frontBrakeShare) + input.handbrake * maxBrakeTorque * (driftSetup ? driftHandbrakeShare : 0.85f);
         if (frontLeft != null) frontLeft.brakeTorque = frontBrake;
         if (frontRight != null) frontRight.brakeTorque = frontBrake;
         if (rearLeft != null) rearLeft.brakeTorque = rearBrake;
         if (rearRight != null) rearRight.brakeTorque = rearBrake;
 
         ApplyAeroAndStability(planarSpeed);
+        if (driftSetup)
+            ApplyDriftAssist(dt, planarSpeed);
 
         if (engineRunning)
         {
@@ -923,7 +976,35 @@ public class VehicleController1912 : MonoBehaviour
         float speedFactor = Mathf.Clamp01(planarSpeed / 35f);
         Vector3 localAngularVelocity = Quaternion.Inverse(body.rotation) * body.angularVelocity;
         body.AddTorque(-transform.forward * localAngularVelocity.x * planarSpeed * speedSensitiveRollStability * speedFactor);
-        body.AddTorque(-transform.up * localAngularVelocity.y * planarSpeed * speedSensitiveYawStability * speedFactor);
+        // Yaw damping would straighten a drift before the rear can swing out, so drift mode
+        // keeps only enough of it to stop an uncontrolled spin.
+        float yawStability = driftSetup ? speedSensitiveYawStability * 0.7f : speedSensitiveYawStability;
+        body.AddTorque(-transform.up * localAngularVelocity.y * planarSpeed * yawStability * speedFactor);
+    }
+
+    private void ApplyDriftAssist(float dt, float planarSpeed)
+    {
+        if (body == null || planarSpeed < 4f || !engineRunning)
+            return;
+        float speedFactor = Mathf.Clamp01((planarSpeed - 4f) / 14f);
+        float intent = input.steer * Mathf.Clamp01(input.throttle) * speedFactor;
+        // The rear axle swings around the front one: throttle plus steering rotates the car,
+        // then the slide itself is held by counter-steer instead of a hidden stabiliser.
+        float angle = DriftAngleDegrees;
+        float slip = Mathf.Clamp(angle / 55f, -1f, 1f);
+        float yaw = intent * driftYawAssist + slip * speedFactor * 0.25f;
+        // Past 34 degrees the slide is recovered instead of allowed to become a spin: the torque
+        // grows with the excess angle, which is what a driver's counter-steer does with the wheel.
+        float excess = Mathf.Max(0f, Mathf.Abs(angle) - 28f);
+        yaw -= Mathf.Sign(angle) * excess * 0.45f * speedFactor;
+        body.AddTorque(transform.up * yaw, ForceMode.Acceleration);
+        // Hard ceiling on yaw rate: a period car cannot spin like a top, and a runaway spin ends
+        // every drift with the car facing backwards.
+        Vector3 localAngular = Quaternion.Inverse(body.rotation) * body.angularVelocity;
+        float yawRate = localAngular.y;
+        float yawLimit = Mathf.Lerp(0.7f, 1.2f, speedFactor);
+        if (Mathf.Abs(yawRate) > yawLimit)
+            body.angularVelocity -= transform.up * (yawRate - Mathf.Sign(yawRate) * yawLimit);
     }
 
     private int GroundedWheelCount

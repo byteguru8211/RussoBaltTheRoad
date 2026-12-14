@@ -13,9 +13,9 @@ public static class RegionalLandmarks
         switch (track.id)
         {
             case "alps_pass":
+                // The huge authored cliffs read as white sails at the end of the world, so the pass
+                // keeps its chalet and stone bridge and lets the forest close the horizon instead.
                 Place("Building_Alpine_Chalet_01", 0.16f, -1f, 10f, track, route, parent);
-                Place("Prop_Alpine_Cliff_01", 0.38f, 1f, 9f, track, route, parent);
-                Place("Prop_Alpine_Cliff_01", 0.66f, -1f, 11f, track, route, parent);
                 Place("Prop_Stone_Bridge_01", 0.84f, 1f, 8f, track, route, parent);
                 break;
             case "monaco_finish":
