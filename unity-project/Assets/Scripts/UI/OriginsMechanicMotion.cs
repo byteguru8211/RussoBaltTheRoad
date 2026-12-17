@@ -52,15 +52,37 @@ public sealed class OriginsMechanicMotion : MonoBehaviour
 
     private void LateUpdate()
     {
-        float time = Time.time * (activity % 3 == 0 ? 1.25f : 0.78f) + phase;
-        float reach = activity % 3 == 0 ? 1f : 0.58f;
-        float work = Mathf.Sin(time) * reach;
-        float counter = Mathf.Sin(time * 0.63f + 0.9f) * reach;
-        Apply(upperArmLeft, upperArmLeftRest, new Vector3(0f, work * 2.8f, -work * 4.2f));
-        Apply(upperArmRight, upperArmRightRest, new Vector3(0f, counter * 2.2f, counter * 3.4f));
-        Apply(forearmLeft, forearmLeftRest, new Vector3(work * 3.5f, 0f, work * 1.8f));
-        Apply(forearmRight, forearmRightRest, new Vector3(counter * 2.8f, 0f, -counter * 1.8f));
-        Apply(spine, spineRest, new Vector3(0.6f + counter * 0.55f, 0f, Mathf.Sin(time * 0.5f) * 0.7f));
+        int workStyle = activity % 3;
+        float time = Time.time * (workStyle == 0 ? 1.15f : workStyle == 1 ? 0.78f : 0.52f) + phase;
+        float work = Mathf.Sin(time);
+        float counter = Mathf.Sin(time * 0.63f + 0.9f);
+        if (workStyle == 0)
+        {
+            // Alternating, measured wrench strokes at waist height.
+            Apply(upperArmLeft, upperArmLeftRest, new Vector3(-7f + work * 8f, -4f, -8f - work * 9f));
+            Apply(upperArmRight, upperArmRightRest, new Vector3(-12f + counter * 7f, 5f, 9f + counter * 8f));
+            Apply(forearmLeft, forearmLeftRest, new Vector3(-13f - work * 12f, 0f, 2f));
+            Apply(forearmRight, forearmRightRest, new Vector3(-18f + counter * 10f, 0f, -2f));
+            Apply(spine, spineRest, new Vector3(4f + counter * 2f, 0f, Mathf.Sin(time * 0.5f) * 1.5f));
+        }
+        else if (workStyle == 1)
+        {
+            // A mechanic holds a part with one hand and reaches with the other.
+            Apply(upperArmLeft, upperArmLeftRest, new Vector3(-2f + counter * 4f, -2f, -16f + counter * 5f));
+            Apply(upperArmRight, upperArmRightRest, new Vector3(-13f + work * 5f, 4f, 12f + work * 5f));
+            Apply(forearmLeft, forearmLeftRest, new Vector3(-10f + work * 8f, 0f, 3f));
+            Apply(forearmRight, forearmRightRest, new Vector3(-23f + counter * 8f, 0f, -2f));
+            Apply(spine, spineRest, new Vector3(5f + counter * 1.5f, 0f, 1f));
+        }
+        else
+        {
+            // An inspecting mechanic leans in, then straightens and gestures toward the chassis.
+            Apply(upperArmLeft, upperArmLeftRest, new Vector3(-5f + work * 3f, -5f, -12f - work * 8f));
+            Apply(upperArmRight, upperArmRightRest, new Vector3(-6f + counter * 3f, 4f, 11f + counter * 6f));
+            Apply(forearmLeft, forearmLeftRest, new Vector3(-9f + work * 5f, 0f, 2f));
+            Apply(forearmRight, forearmRightRest, new Vector3(-8f + counter * 5f, 0f, -2f));
+            Apply(spine, spineRest, new Vector3(2f + Mathf.Sin(time * 0.5f) * 3.5f, 0f, 0f));
+        }
     }
 
     private static void Apply(Transform bone, Quaternion rest, Vector3 degrees)

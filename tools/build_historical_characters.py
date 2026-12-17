@@ -395,6 +395,8 @@ def driver(prefix, rig_name, root_name):
         for lace in range(4):
             parts.append(tube(prefix + "_BootLace_" + side + "_" + str(lace), (sx * 0.075, -0.065, 0.16 + lace * 0.022), (sx * 0.145, -0.065, 0.16 + lace * 0.022), [(0.0025, 0.0025), (0.0025, 0.0025)], mats["sole"], 8))
     parts.extend(head_parts(prefix, mats))
+    parts.append(sphere(prefix + "_Moustache_L", (-0.018, -0.095, 1.641), (0.020, 0.010, 0.009), mats["hair"], 24, 12))
+    parts.append(sphere(prefix + "_Moustache_R", (0.018, -0.095, 1.641), (0.020, 0.010, 0.009), mats["hair"], 24, 12))
     parts.append(box(prefix + "_CollarLeft", (-0.045, -0.075, 1.48), (0.055, 0.03, 0.075), mats["shirt"], 0.01, (0.15, 0.1, -0.32)))
     parts.append(box(prefix + "_CollarRight", (0.045, -0.075, 1.48), (0.055, 0.03, 0.075), mats["shirt"], 0.01, (0.15, -0.1, 0.32)))
     parts.append(tube(prefix + "_Scarf", (-0.045, -0.09, 1.475), (0.045, -0.09, 1.475), [(0.018, 0.012), (0.020, 0.012), (0.018, 0.012)], mats["waistcoat"], 16))
@@ -416,8 +418,8 @@ def driver(prefix, rig_name, root_name):
 def mechanic(prefix, rig_name):
     mats = {
         "skin": material(prefix + "_Skin_HD", (0.56, 0.35, 0.22), 0.66),
-        "shirt": material("CHR_Shirt_HD", (0.55, 0.50, 0.38), 0.86),
-        "overalls": material("CHR_Overalls_HD", (0.055, 0.10, 0.12), 0.86),
+        "shirt": material("CHR_Mechanic_WorkShirt_HD", (0.42, 0.40, 0.35), 0.90),
+        "overalls": material("CHR_Overalls_HD", (0.12, 0.15, 0.16), 0.90),
         "leather": material("CHR_BootLeather_HD", (0.045, 0.022, 0.012), 0.5),
         "sole": material("CHR_Sole_HD", (0.018, 0.014, 0.011), 0.9),
         "brass": material("CHR_Brass_HD", (0.55, 0.32, 0.09), 0.3, 0.88),
@@ -444,6 +446,11 @@ def mechanic(prefix, rig_name):
         parts.append(sphere(prefix + "_Foot_" + side, (sx * 0.11, -0.09, 0.105), (0.075, 0.14, 0.09), mats["leather"]))
         parts.append(sphere(prefix + "_Sole_" + side, (sx * 0.11, -0.095, 0.038), (0.08, 0.145, 0.024), mats["sole"]))
     parts.extend(head_parts(prefix, mats))
+    # Most working men in the factory era wore practical moustaches; these short,
+    # tapered forms break up the identical clean-shaven faces without turning them into props.
+    z = 1.69
+    parts.append(sphere(prefix + "_Moustache_L", (-0.018, -0.095, z - 0.049), (0.020, 0.010, 0.009), mats["hair"], 24, 12))
+    parts.append(sphere(prefix + "_Moustache_R", (0.018, -0.095, z - 0.049), (0.020, 0.010, 0.009), mats["hair"], 24, 12))
     parts.append(sphere(prefix + "_Cap", (0, 0.01, 1.79), (0.094, 0.09, 0.036), mats["cap"]))
     parts.append(sphere(prefix + "_Visor", (0, -0.08, 1.78), (0.09, 0.06, 0.012), mats["cap"]))
     parts.append(box(prefix + "_Wrench", (0.24, -0.07, 0.91), (0.018, 0.025, 0.22), mats["brass"], 0.004, (0.15, 0, -0.12)))

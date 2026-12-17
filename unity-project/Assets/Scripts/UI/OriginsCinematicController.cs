@@ -263,6 +263,7 @@ public class OriginsCinematicController : MonoBehaviour
 
         BuildWorkshopProps(stageInstance.transform, woodMaterial, ironMaterial, steelMaterial);
         DressWorkshopExtras(stageInstance.transform, woodMaterial, ironMaterial, steelMaterial, glassMaterial, lampMaterial);
+        DressFactoryHall(stageInstance.transform, woodMaterial, ironMaterial, steelMaterial, glassMaterial, lampMaterial);
         if (engineBlock != null)
         {
             // The authored block is a plain box. A head, four valve caps and a sump turn it into
@@ -292,13 +293,13 @@ public class OriginsCinematicController : MonoBehaviour
         hoistChain.sharedMaterial = RaceMaterialFactory.CreateUnlit("OriginsChain", new Color(0.22f, 0.21f, 0.19f));
         hoistChain.shadowCastingMode = ShadowCastingMode.Off;
 
-        SpawnMechanic(new Vector3(-4.6f, 0f, -3.4f), 24f);
-        SpawnMechanic(new Vector3(4.6f, 0f, -3.2f), 156f);
-        SpawnMechanic(new Vector3(-3.2f, 0f, 3.8f), 168f);
-        SpawnMechanic(new Vector3(3.4f, 0f, 3.6f), 196f);
-        SpawnMechanic(new Vector3(10.2f, 0f, -3.5f), 96f);
-        SpawnMechanic(new Vector3(-9.8f, 0f, -5.2f), 8f);
-        SpawnMechanic(new Vector3(-8.4f, 0f, 4.9f), 212f);
+        SpawnMechanic(new Vector3(-4.6f, 0f, -3.4f));
+        SpawnMechanic(new Vector3(4.6f, 0f, -3.2f));
+        SpawnMechanic(new Vector3(-3.2f, 0f, 3.8f));
+        SpawnMechanic(new Vector3(3.4f, 0f, 3.6f));
+        SpawnMechanic(new Vector3(10.2f, 0f, -3.5f));
+        SpawnMechanic(new Vector3(-9.8f, 0f, -5.2f));
+        SpawnMechanic(new Vector3(-8.4f, 0f, 4.9f));
 
         SpawnHeroCar();
         CreateSparks();
@@ -507,6 +508,70 @@ public class OriginsCinematicController : MonoBehaviour
         CreateForgeLight(parent, new Vector3(-11.6f, 1.5f, -5.2f));
     }
 
+    private void DressFactoryHall(Transform parent, Material wood, Material iron, Material steel, Material glass, Material lamp)
+    {
+        // The large, empty wall planes in the imported shell get an early-20th-century
+        // industrial rhythm: steel-framed clerestory windows, brick piers and a factory sign.
+        Material brick = RaceMaterialFactory.CreateLit("OriginsHallBrick", new Color(0.38f, 0.25f, 0.20f), 0.88f, 0.02f);
+        Material darkSteel = RaceMaterialFactory.CreateLit("OriginsWindowIron", new Color(0.09f, 0.105f, 0.11f), 0.58f, 0.42f);
+        Material lettering = RaceMaterialFactory.CreateUnlit("OriginsSignLettering", new Color(0.88f, 0.74f, 0.48f));
+
+        for (int side = -1; side <= 1; side += 2)
+        {
+            float wallX = side * 13.35f;
+            for (int bay = -2; bay <= 2; bay++)
+            {
+                float z = bay * 3.35f;
+                AddBox(parent, "FactoryBrickPier_" + side + "_" + bay, new Vector3(wallX, 3.1f, z), new Vector3(0.34f, 6.2f, 0.48f), brick);
+                AddBox(parent, "FactoryPierBase_" + side + "_" + bay, new Vector3(wallX, 0.34f, z), new Vector3(0.48f, 0.68f, 0.72f), darkSteel);
+                AddBox(parent, "FactoryPierCap_" + side + "_" + bay, new Vector3(wallX, 6.05f, z), new Vector3(0.52f, 0.24f, 0.72f), darkSteel);
+            }
+
+            for (int bay = -1; bay <= 1; bay++)
+            {
+                float z = bay * 6.7f;
+                AddBox(parent, "Sconce_" + side + "_" + bay,
+                    new Vector3(wallX - side * 0.55f, 2.8f, z), new Vector3(0.34f, 0.22f, 0.32f), lamp);
+            }
+        }
+
+        // Frame the four existing panes on the gable wall, putting ironwork just in front of the
+        // glass rather than floating window planes through the solid side walls.
+        foreach (float x in new[] { -5.3f, -1.8f, 1.8f, 5.3f })
+        {
+            float z = -7.61f;
+            AddBox(parent, "GableWindowSideA_" + x, new Vector3(x - 1.06f, 3.7f, z), new Vector3(0.10f, 2.78f, 0.11f), darkSteel);
+            AddBox(parent, "GableWindowSideB_" + x, new Vector3(x + 1.06f, 3.7f, z), new Vector3(0.10f, 2.78f, 0.11f), darkSteel);
+            AddBox(parent, "GableWindowLintel_" + x, new Vector3(x, 5.05f, z), new Vector3(2.22f, 0.10f, 0.11f), darkSteel);
+            AddBox(parent, "GableWindowSill_" + x, new Vector3(x, 2.34f, z), new Vector3(2.22f, 0.16f, 0.16f), wood);
+            for (int mullion = -1; mullion <= 1; mullion++)
+                AddBox(parent, "GableWindowMullion_" + x + "_" + mullion,
+                    new Vector3(x + mullion * 0.5f, 3.7f, z), new Vector3(0.07f, 2.58f, 0.12f), darkSteel);
+            AddBox(parent, "GableWindowCrossbar_" + x, new Vector3(x, 3.7f, z), new Vector3(2.0f, 0.07f, 0.12f), darkSteel);
+        }
+
+        AddBox(parent, "FactorySignBoard", new Vector3(0f, 6.35f, -7.61f), new Vector3(9.2f, 0.82f, 0.18f), wood);
+        AddBox(parent, "FactorySignTrimTop", new Vector3(0f, 6.79f, -7.53f), new Vector3(9.4f, 0.08f, 0.12f), darkSteel);
+        AddBox(parent, "FactorySignTrimBottom", new Vector3(0f, 5.91f, -7.53f), new Vector3(9.4f, 0.08f, 0.12f), darkSteel);
+        GameObject signText = new GameObject("FactorySignText");
+        signText.transform.SetParent(parent, false);
+        signText.transform.localPosition = new Vector3(0f, 6.35f, -7.50f);
+        TextMesh textMesh = signText.AddComponent<TextMesh>();
+        textMesh.text = "РУССКО-БАЛТИЙСКИЙ ВАГОННЫЙ ЗАВОД";
+        textMesh.anchor = TextAnchor.MiddleCenter;
+        textMesh.alignment = TextAlignment.Center;
+        textMesh.characterSize = 0.075f;
+        textMesh.fontSize = 42;
+        textMesh.color = lettering.color;
+        textMesh.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        MeshRenderer signRenderer = signText.GetComponent<MeshRenderer>();
+        if (signRenderer != null)
+        {
+            signRenderer.sharedMaterial = lettering;
+            signRenderer.shadowCastingMode = ShadowCastingMode.Off;
+        }
+    }
+
     private static void AddCylinder(Transform parent, string name, Vector3 position, float radius, float height, Quaternion rotation, Material material)
     {
         GameObject cylinder = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -578,11 +643,14 @@ public class OriginsCinematicController : MonoBehaviour
         Object.Destroy(box.GetComponent<Collider>());
     }
 
-    private void SpawnMechanic(Vector3 position, float yaw)
+    private void SpawnMechanic(Vector3 position)
     {
         GameObject prefab = Resources.Load<GameObject>("Characters/Mechanic_1912");
         if (prefab == null) return;
-        GameObject mechanic = Instantiate(prefab, position, Quaternion.Euler(0f, yaw, 0f));
+        Vector3 focus = position.x > 7f ? new Vector3(-6f, 0f, 4.5f) : new Vector3(0f, 1.25f, 0f);
+        Vector3 direction = focus - position;
+        direction.y = 0f;
+        GameObject mechanic = Instantiate(prefab, position, Quaternion.LookRotation(direction.normalized, Vector3.up));
         mechanic.name = "Origins_Mechanic";
         foreach (Collider collider in mechanic.GetComponentsInChildren<Collider>(true))
             collider.enabled = false;
