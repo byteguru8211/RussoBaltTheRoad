@@ -322,7 +322,10 @@ public class CameraController1912 : MonoBehaviour
         if (driver == null || driver.head == null || seat == null) return;
         Vector3 headLocal = vehicle.transform.InverseTransformPoint(driver.head.position);
         Vector3 seatLocal = vehicle.transform.InverseTransformPoint(seat.position);
-        Vector3 offset = headLocal - seatLocal + Vector3.forward * 0.45f;
+        // The steering rim sits directly ahead of the seated driver's face. Keep the
+        // viewpoint slightly forward of the head so the rim frames the lower dashboard
+        // instead of filling the center of the road view.
+        Vector3 offset = headLocal - seatLocal + Vector3.up * 0.35f + Vector3.forward * 0.95f;
         if (offset.y > 0.65f && offset.y < 1.8f && offset.magnitude < 2.2f)
         {
             cockpitSeatOffset = offset;

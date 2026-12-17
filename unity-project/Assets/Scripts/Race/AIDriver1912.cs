@@ -719,7 +719,7 @@ public class AIDriver1912 : MonoBehaviour
         float trackLength = track != null ? Mathf.Max(1f, track.TrackLength) : 1f;
         float gapMeters = (leader - continuousProgress) * trackLength;
         float targetBias = gapMeters > 0f
-            ? Mathf.Lerp(1f, 1.10f, Mathf.Clamp01(gapMeters / 80f))
+            ? Mathf.Lerp(1f, 1.12f, Mathf.Clamp01(gapMeters / 80f))
             : Mathf.Lerp(1f, 0.94f, Mathf.Clamp01(-gapMeters / 150f));
         paceBias = Mathf.MoveTowards(paceBias, targetBias, dt * 0.18f);
     }
@@ -733,7 +733,9 @@ public class AIDriver1912 : MonoBehaviour
         float lookaheadMeters = Mathf.Clamp(12f + speedMps * 0.6f, 12f, 50f);
         float powerToMass = vehicle.engineTorque / Mathf.Max(100f, vehicle.mass);
         float capability = Mathf.Clamp(powerToMass / 0.25f, 0.7f, 1.25f);
-        float targetSpeedMps = Mathf.Lerp(78f, 126f, skill) * capability / 3.6f;
+        // Period cars stay in a believable range, but trained rivals should use more of their
+        // available pace so a clean flat-out run is not enough to leave the field behind.
+        float targetSpeedMps = Mathf.Lerp(82f, 132f, skill) * capability / 3.6f;
         targetSpeedMps = Mathf.Min(targetSpeedMps, laneChangeSpeedLimitKmh / 3.6f);
 
         for (int i = 0; i <= 4; i++)
@@ -746,7 +748,10 @@ public class AIDriver1912 : MonoBehaviour
             float effectiveMaxSteerRadians = Mathf.Max(1f, vehicle.maxSteerAngle / (1f + speedMps * 0.028f)) * Mathf.Deg2Rad;
             float requiredSteer = Mathf.Atan(wheelbase * curvatureForSpeed);
             if (requiredSteer >= effectiveMaxSteerRadians)
-                cornerSpeed = 0f;
+                // A short spline kink can exceed the steering angle available at the car's
+                // current speed. Asking for zero speed leaves rivals parked on the racing line;
+                // let them crawl through the turn so steering authority recovers at low speed.
+                cornerSpeed = 2.4f;
             else
                 cornerSpeed = Mathf.Min(cornerSpeed, Mathf.Max(0f, (effectiveMaxSteerRadians / requiredSteer - 1f) / 0.028f));
 
