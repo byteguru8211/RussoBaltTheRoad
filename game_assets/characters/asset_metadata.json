@@ -16,10 +16,10 @@
       ],
       "height_m": 1.8344,
       "stats": {
-        "meshes": 1,
-        "vertices": 95280,
-        "polygons": 95384,
-        "triangles": 190332,
+        "meshes": 3,
+        "vertices": 93166,
+        "polygons": 93346,
+        "triangles": 186096,
         "dimensions_m": [
           0.66,
           0.3813,
@@ -48,10 +48,10 @@
       ],
       "height_m": 1.8121,
       "stats": {
-        "meshes": 1,
-        "vertices": 76464,
-        "polygons": 76548,
-        "triangles": 152776,
+        "meshes": 3,
+        "vertices": 76996,
+        "polygons": 77124,
+        "triangles": 153832,
         "dimensions_m": [
           0.6435,
           0.35,
