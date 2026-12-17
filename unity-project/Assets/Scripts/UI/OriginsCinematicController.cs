@@ -27,6 +27,7 @@ public class OriginsCinematicController : MonoBehaviour
     private Button skipButton;
     private GameObject stage;
     private GameObject heroCar;
+    private int spawnedMechanicCount;
     private Transform engineBlock;
     private Vector3 engineBlockStart;
     private Vector3 engineBlockEnd;
@@ -590,6 +591,7 @@ public class OriginsCinematicController : MonoBehaviour
         Animator animator = mechanic.GetComponentInChildren<Animator>(true);
         if (animator != null)
             animator.enabled = false;
+        mechanic.AddComponent<OriginsMechanicMotion>().SetActivity(spawnedMechanicCount++);
     }
 
     private void SpawnHeroCar()

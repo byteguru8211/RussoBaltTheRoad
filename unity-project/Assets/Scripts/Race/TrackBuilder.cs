@@ -1147,7 +1147,7 @@ public class TrackBuilder : MonoBehaviour
         int row = Mathf.Max(0, slot) / 2;
         int column = Mathf.Max(0, slot) % 2;
         float lateral = column == 0 ? -1f : 1f;
-        lateral *= Mathf.Clamp(track.roadWidth * 0.24f, 1.65f, track.roadWidth * 0.5f - 1.25f);
+        lateral *= Mathf.Clamp(track.roadWidth * 0.27f, 1.65f, track.roadWidth * 0.5f - 1.25f);
         float distance = Mathf.Repeat(-6.5f - row * 9f, TrackLength);
         FrameAtDistance(distance, out Vector3 point, out Vector3 tangent, out Vector3 right, out Vector3 normal);
         position = point + right * lateral + normal * RoadHeightOffsetAtDistance(distance);

@@ -127,6 +127,10 @@ public static class VehicleReleaseFixup
             controller.rpm = controller.idleRpm;
             controller.temperature = 72f;
 
+            if (path.IndexOf("russo_balt_c24_55", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || path.IndexOf("network_russo_balt", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                GiveRussoBaltRearWheelsSillClearance(root.transform, controller);
+
             Transform primarySteering = null;
             foreach (Transform steering in root.GetComponentsInChildren<Transform>(true))
             {
@@ -269,17 +273,55 @@ public static class VehicleReleaseFixup
     private static void EnsureGearControl(Transform root, DriverRigController driver)
     {
         Transform lever = FindContains(root, "GearLever_Pivot");
+        Transform seat = driver != null && driver.seatAnchor != null
+            ? driver.seatAnchor
+            : FindContains(root, "DriverSeat");
         if (lever == null)
         {
-            Transform seat = FindContains(root, "RB_DriverSeat");
             Vector3 basePosition = seat != null
-                ? seat.localPosition + new Vector3(-0.16f, 0.50f, 0.20f)
+                ? seat.localPosition + new Vector3(-Mathf.Sign(seat.localPosition.x) * 0.16f, 0.50f, 0.20f)
                 : new Vector3(0f, 0.95f, 0.20f);
             GameObject pivot = new GameObject("GearLever_Pivot");
             pivot.transform.SetParent(root, false);
             pivot.transform.localPosition = basePosition;
             pivot.transform.localRotation = Quaternion.identity;
             lever = pivot.transform;
+        }
+
+        // Keep a floor shifter in the transmission tunnel between the seats. The previous
+        // shoulder reach correction pulled it toward the nearest arm, sometimes onto the
+        // passenger side; the seated hand pose can handle the remaining reach naturally.
+        bool wheelMounted = false;
+        for (Transform ancestor = lever.parent; ancestor != null && ancestor != root; ancestor = ancestor.parent)
+            if (ancestor.name.IndexOf("SteeringWheel", System.StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                wheelMounted = true;
+                break;
+            }
+        if (!wheelMounted && seat != null)
+        {
+            float driverSide = Mathf.Sign(seat.localPosition.x);
+            if (Mathf.Abs(driverSide) < 0.1f && driver != null && driver.steeringWheel != null)
+                driverSide = Mathf.Sign(driver.steeringWheel.localPosition.x);
+            if (Mathf.Abs(driverSide) < 0.1f) driverSide = 1f;
+            Vector3 tunnelPosition = seat.localPosition + new Vector3(-driverSide * 0.16f, 0.50f, 0.20f);
+            foreach (Transform candidate in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (candidate.name.IndexOf("GearLever_Pivot", System.StringComparison.OrdinalIgnoreCase) < 0)
+                    continue;
+                bool candidateOnWheel = false;
+                for (Transform ancestor = candidate.parent; ancestor != null && ancestor != root; ancestor = ancestor.parent)
+                    if (ancestor.name.IndexOf("SteeringWheel", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        candidateOnWheel = true;
+                        break;
+                    }
+                if (!candidateOnWheel)
+                {
+                    Transform parent = candidate.parent != null ? candidate.parent : root;
+                    candidate.localPosition = parent.InverseTransformPoint(root.TransformPoint(tunnelPosition));
+                }
+            }
         }
 
         bool hasGrip = false;
@@ -300,34 +342,36 @@ public static class VehicleReleaseFixup
             grip.transform.localRotation = Quaternion.identity;
         }
 
-        bool wheelMounted = false;
-        for (Transform ancestor = lever.parent; ancestor != null && ancestor != root; ancestor = ancestor.parent)
+    }
+
+    private static void GiveRussoBaltRearWheelsSillClearance(Transform root, VehicleController1912 controller)
+    {
+        // The narrow rear running board sits close to the tire shoulder. Move both rear
+        // wheel centers outward by 5 cm in every rendered LOD and keep the physics wheels aligned.
+        foreach (Transform wheel in root.GetComponentsInChildren<Transform>(true))
         {
-            if (ancestor.name.IndexOf("SteeringWheel", System.StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                wheelMounted = true;
-                break;
-            }
+            string name = wheel.name;
+            if (name.IndexOf("wheel_", System.StringComparison.OrdinalIgnoreCase) < 0
+                || name.IndexOf("spare", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || !name.EndsWith("_spin", System.StringComparison.OrdinalIgnoreCase))
+                continue;
+            Vector3 local = root.InverseTransformPoint(wheel.position);
+            if (local.z >= 0f) continue;
+            float sign = Mathf.Sign(local.x);
+            if (Mathf.Abs(sign) < 0.1f) continue;
+            local.x = sign * Mathf.Max(Mathf.Abs(local.x), 0.7325f);
+            Transform parent = wheel.parent != null ? wheel.parent : root;
+            wheel.localPosition = parent.InverseTransformPoint(root.TransformPoint(local));
         }
-        if (driver != null && !wheelMounted)
+        foreach (WheelCollider collider in new[] { controller.rearLeft, controller.rearRight })
         {
-            driver.Rebind();
-            for (int attempt = 0; attempt < 4; attempt++)
-            {
-                if (driver.TryGetMaximumGearReachDistance(out float reach) && reach <= 0.355f)
-                    break;
-                if (driver.leftUpperArm == null || driver.rightUpperArm == null || driver.gearGrip == null)
-                    break;
-                Transform leftShoulder = driver.leftUpperArm;
-                Transform rightShoulder = driver.rightUpperArm;
-                bool useLeft = Vector3.Distance(leftShoulder.position, driver.gearGrip.position)
-                    <= Vector3.Distance(rightShoulder.position, driver.gearGrip.position);
-                Transform shoulder = useLeft ? leftShoulder : rightShoulder;
-                Vector3 inward = root.right * (useLeft ? 0.07f : -0.07f);
-                Vector3 targetGrip = shoulder.position + root.forward * 0.08f - root.up * 0.09f + inward;
-                lever.position += targetGrip - driver.gearGrip.position;
-            }
-            driver.Rebind();
+            if (collider == null) continue;
+            Vector3 local = root.InverseTransformPoint(collider.transform.position);
+            float sign = Mathf.Sign(local.x);
+            if (Mathf.Abs(sign) < 0.1f) continue;
+            local.x = sign * Mathf.Max(Mathf.Abs(local.x), 0.7325f);
+            Transform parent = collider.transform.parent != null ? collider.transform.parent : root;
+            collider.transform.localPosition = parent.InverseTransformPoint(root.TransformPoint(local));
         }
     }
 

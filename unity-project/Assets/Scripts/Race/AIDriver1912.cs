@@ -297,9 +297,10 @@ public class AIDriver1912 : MonoBehaviour
         Vector3 target = route.PointAt(targetProgress) + route.RightAt(targetProgress) * laneTarget;
         float steer = ComputePurePursuitSteer(target);
         float targetSpeed = ComputeTargetSpeed();
-        float releaseAge = race != null ? race.Elapsed : StartProtectionSeconds;
-        float ramp = Mathf.Clamp01(releaseAge / 1.25f);
-        float throttleCap = Mathf.Lerp(0.45f, 1f, ramp);
+        float releaseDelay = race != null ? RaceManager.GridReleaseDelay(gridSlot) : 0f;
+        float releaseAge = race != null ? race.Elapsed - releaseDelay : StartProtectionSeconds;
+        float ramp = Mathf.Clamp01(releaseAge / 0.9f);
+        float throttleCap = releaseAge <= 0f ? 0f : Mathf.Lerp(0.45f, 1f, ramp);
         ApplySpeedTarget(steer, targetSpeed, throttleCap,
             Mathf.Max(traffic.brake, checkpointFrame.brake),
             Mathf.Min(traffic.safeSpeedMps, checkpointFrame.safeSpeedMps));

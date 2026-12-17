@@ -54,13 +54,13 @@ public class VehicleController1912 : MonoBehaviour
 
     [Header("Race tuning")]
     [Tooltip("Period cars keep their modest engine torque, but the race build adds a consistent multiplier so every car feels alive without changing the historical power hierarchy.")]
-    public float racePowerMultiplier = 1.22f;
+    public float racePowerMultiplier = 1.34f;
     public float raceRpmLimiter = 3000f;
     public float raceShiftUpRpm = 2750f;
     public float raceShiftDownRpm = 900f;
     public float raceLaunchRpm = 1400f;
     [Range(0.5f, 1f)]
-    public float raceDragMultiplier = 0.9f;
+    public float raceDragMultiplier = 0.84f;
 
     [Header("Transmission")]
     public bool automaticTransmission = true;

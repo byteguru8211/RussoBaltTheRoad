@@ -1,9 +1,11 @@
 import bpy
 import math
+import random
 from pathlib import Path
 from mathutils import Vector, Matrix
 
 ASSET_DIR = Path(__file__).resolve().parents[1] / "game_assets" / "characters"
+TEXTURE_DIR = ASSET_DIR / "Textures"
 
 
 def material(name, color, roughness=0.7, metallic=0.0):
@@ -13,6 +15,9 @@ def material(name, color, roughness=0.7, metallic=0.0):
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
     bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+    # FBX has no portable representation for Blender's procedural node graph; set the
+    # material's real diffuse tint as well so Unity does not import featureless white cloth.
+    mat.diffuse_color = (*color, 1.0)
     bsdf.inputs["Roughness"].default_value = roughness
     bsdf.inputs["Metallic"].default_value = metallic
     if "Skin" in name and "Subsurface Weight" in bsdf.inputs:
@@ -135,6 +140,49 @@ def torus(name, location, major, minor, mat, rotation=(math.pi / 2, 0, 0), scale
 
 
 def join_parts(name, parts):
+    # Fuse overlapping large forms by fabric/skin material. This removes the toy-like
+    # seams left by intersecting primitive sleeves, torso and limbs, while tiny face and
+    # tailoring details remain separate high-frequency forms.
+    fine_tokens = ("eye", "iris", "pupil", "brow", "eyelid", "lip", "nostril", "button",
+                   "lace", "watch", "goggle", "scarf", "stitch", "ribbon", "wrench", "chain")
+    groups = {}
+    fine = []
+    for obj in parts:
+        if any(token in obj.name.lower() for token in fine_tokens):
+            fine.append(obj)
+            continue
+        key = obj.data.materials[0] if obj.type == "MESH" and obj.data.materials else None
+        groups.setdefault(key, []).append(obj)
+
+    fused = []
+    for index, (mat, items) in enumerate(groups.items()):
+        if len(items) == 1:
+            organic = items[0]
+        else:
+            bpy.ops.object.select_all(action="DESELECT")
+            for obj in items:
+                obj.select_set(True)
+            bpy.context.view_layer.objects.active = items[0]
+            bpy.ops.object.join()
+            organic = bpy.context.object
+        organic.name = name + "_Form_" + (mat.name if mat else str(index))
+        organic.data.remesh_mode = "VOXEL"
+        organic.data.remesh_voxel_size = 0.007
+        organic.data.use_remesh_preserve_volume = True
+        organic.data.use_remesh_preserve_attributes = False
+        bpy.ops.object.voxel_remesh()
+        organic.data.materials.clear()
+        if mat is not None:
+            organic.data.materials.append(mat)
+        soften = organic.modifiers.new("SculptedSurface", "SMOOTH")
+        soften.factor = 0.48
+        soften.iterations = 2
+        bpy.ops.object.modifier_apply(modifier=soften.name)
+        for poly in organic.data.polygons:
+            poly.use_smooth = True
+        fused.append(organic)
+
+    parts = fused + fine
     bpy.ops.object.select_all(action="DESELECT")
     for obj in parts:
         obj.select_set(True)
@@ -143,6 +191,84 @@ def join_parts(name, parts):
     body = bpy.context.object
     body.name = name
     return body
+
+
+def add_character_surface_textures(body):
+    # Give the sculpted surfaces real, portable UV albedos. Procedural Blender noise alone
+    # is not carried through FBX into Unity, so each fabric/skin material gets a subtle
+    # baked grain and weave pattern, with its period tint retained as the base colour.
+    bpy.ops.object.select_all(action="DESELECT")
+    body.select_set(True)
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.008)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    TEXTURE_DIR.mkdir(parents=True, exist_ok=True)
+    size = 256
+    grid_size = 32
+    for mat in body.data.materials:
+        if mat is None or not mat.use_nodes:
+            continue
+        bsdf = mat.node_tree.nodes.get("Principled BSDF")
+        if bsdf is None:
+            continue
+        name = mat.name
+        seed = sum((index + 1) * ord(char) for index, char in enumerate(name))
+        rng = random.Random(seed)
+        coarse = [[rng.random() for _ in range(grid_size + 1)] for _ in range(grid_size + 1)]
+        skin = "skin" in name.lower()
+        leather = "leather" in name.lower()
+        grid = "shirt" in name.lower() or "coat" in name.lower() or "dress" in name.lower() or "trouser" in name.lower() or "overall" in name.lower()
+        roughness = 0.045 if skin else 0.075 if leather else 0.065 if grid else 0.04
+        grain_strength = 0.055 if skin else 0.09 if leather else 0.12 if grid else 0.07
+        base = tuple(max(0.005, min(0.98, float(channel))) for channel in mat.diffuse_color[:3])
+        pixels = []
+        for y in range(size):
+            gy = y / size * grid_size
+            iy = int(gy)
+            fy = gy - iy
+            for x in range(size):
+                gx = x / size * grid_size
+                ix = int(gx)
+                fx = gx - ix
+                top = coarse[iy][ix] * (1.0 - fx) + coarse[iy][ix + 1] * fx
+                bottom = coarse[iy + 1][ix] * (1.0 - fx) + coarse[iy + 1][ix + 1] * fx
+                cloud = (top * (1.0 - fy) + bottom * fy - 0.5) * grain_strength
+                fine = (rng.random() - 0.5) * (0.025 if skin else 0.04)
+                weave = 0.0
+                if grid:
+                    weave = (0.012 if (x + (y // 2)) % 4 < 2 else -0.012)
+                elif leather:
+                    weave = (0.009 if (x + y * 2) % 7 < 2 else -0.004)
+                value = max(0.80, min(1.20, 1.0 + cloud + fine + weave))
+                pixels.extend((base[0] * value, base[1] * value, base[2] * value, 1.0))
+
+        image_name = "CHR_Albedo_" + name
+        old_image = bpy.data.images.get(image_name)
+        if old_image is not None:
+            bpy.data.images.remove(old_image)
+        image = bpy.data.images.new(image_name, width=size, height=size, alpha=False, float_buffer=False)
+        image.pixels.foreach_set(pixels)
+        image.filepath_raw = str(TEXTURE_DIR / (image_name + ".png"))
+        image.file_format = "PNG"
+        image.save()
+        image.pack()
+
+        nodes = mat.node_tree.nodes
+        for node in list(nodes):
+            if node.name == "CharacterAlbedo":
+                nodes.remove(node)
+        albedo = nodes.new("ShaderNodeTexImage")
+        albedo.name = "CharacterAlbedo"
+        albedo.label = "Baked fabric / skin grain"
+        albedo.image = image
+        albedo.interpolation = "Linear"
+        for link in list(mat.node_tree.links):
+            if link.to_node == bsdf and link.to_socket.name == "Base Color":
+                mat.node_tree.links.remove(link)
+        mat.node_tree.links.new(albedo.outputs["Color"], bsdf.inputs["Base Color"])
 
 
 def head_parts(prefix, mats, female=False):
@@ -221,7 +347,7 @@ def ensure_character_rig(prefix):
 
 def driver(prefix, rig_name, root_name):
     mats = {
-        "skin": material("CHR_Skin_HD", (0.58, 0.37, 0.24), 0.64),
+        "skin": material(prefix + "_Skin_HD", (0.58, 0.37, 0.24), 0.64),
         "coat": material("CHR_Driver_LeatherCoat_HD", (0.24, 0.095, 0.038), 0.64),
         "trousers": material("CHR_Driver_Trousers_HD", (0.105, 0.09, 0.07), 0.88),
         "shirt": material("CHR_Shirt_HD", (0.72, 0.67, 0.52), 0.82),
@@ -230,10 +356,10 @@ def driver(prefix, rig_name, root_name):
         "sole": material("CHR_Sole_HD", (0.018, 0.014, 0.011), 0.9),
         "glove": material("CHR_Gloves_HD", (0.12, 0.065, 0.032), 0.68),
         "brass": material("CHR_Brass_HD", (0.55, 0.32, 0.09), 0.28, 0.88),
-        "hair": material("CHR_Hair_HD", (0.035, 0.022, 0.014), 0.86),
+        "hair": material(prefix + "_Hair_HD", (0.035, 0.022, 0.014), 0.86),
         "eye": material("CHR_EyeWhite_HD", (0.78, 0.75, 0.67), 0.32),
         "iris": material("CHR_Iris_HD", (0.05, 0.08, 0.06), 0.24),
-        "lips": material("CHR_Lips_HD", (0.32, 0.12, 0.09), 0.55),
+        "lips": material(prefix + "_Lips_HD", (0.32, 0.12, 0.09), 0.55),
         "glass": material("CHR_GoggleGlass_HD", (0.45, 0.62, 0.64), 0.12, 0.12),
         "cap": material("CHR_Cap_HD", (0.09, 0.07, 0.045), 0.86),
     }
@@ -289,23 +415,26 @@ def driver(prefix, rig_name, root_name):
 
 def mechanic(prefix, rig_name):
     mats = {
-        "skin": material("CHR_Skin_HD", (0.56, 0.35, 0.22), 0.66),
+        "skin": material(prefix + "_Skin_HD", (0.56, 0.35, 0.22), 0.66),
         "shirt": material("CHR_Shirt_HD", (0.55, 0.50, 0.38), 0.86),
         "overalls": material("CHR_Overalls_HD", (0.055, 0.10, 0.12), 0.86),
         "leather": material("CHR_BootLeather_HD", (0.045, 0.022, 0.012), 0.5),
         "sole": material("CHR_Sole_HD", (0.018, 0.014, 0.011), 0.9),
         "brass": material("CHR_Brass_HD", (0.55, 0.32, 0.09), 0.3, 0.88),
-        "hair": material("CHR_Hair_HD", (0.035, 0.022, 0.014), 0.86),
+        "hair": material(prefix + "_Hair_HD", (0.035, 0.022, 0.014), 0.86),
         "eye": material("CHR_EyeWhite_HD", (0.78, 0.75, 0.67), 0.32),
         "iris": material("CHR_Iris_HD", (0.05, 0.08, 0.06), 0.24),
-        "lips": material("CHR_Lips_HD", (0.32, 0.12, 0.09), 0.55),
+        "lips": material(prefix + "_Lips_HD", (0.32, 0.12, 0.09), 0.55),
         "cap": material("CHR_Cap_HD", (0.09, 0.07, 0.045), 0.86),
     }
     parts = [loft(prefix + "_Torso", [(1.0, 0.15, 0.10, 0), (1.12, 0.16, 0.105, 0), (1.30, 0.19, 0.11, 0), (1.43, 0.205, 0.095, 0), (1.49, 0.07, 0.06, 0)], mats["shirt"])]
     parts.append(sphere(prefix + "_Hips", (0, 0, 1.0), (0.165, 0.11, 0.13), mats["overalls"]))
     parts.append(box(prefix + "_Bib", (0, -0.112, 1.24), (0.16, 0.02, 0.23), mats["overalls"], 0.015))
+    # Keep the workwear as a proper bib front. The old narrow shoulder bands read like
+    # accidental straps between the arms and hips in the cinematic's close shots.
     for side, sx in (("L", 1), ("R", -1)):
-        parts.append(tube(prefix + "_Strap_" + side, (sx * 0.08, -0.115, 1.37), (sx * 0.08, -0.11, 1.08), [(0.014, 0.01), (0.014, 0.01)], mats["overalls"], 12))
+        parts.append(tube(prefix + "_BibStitch_" + side, (sx * 0.115, -0.136, 1.37), (sx * 0.115, -0.136, 1.12), [(0.0025, 0.0015), (0.0025, 0.0015)], mats["brass"], 8))
+        parts.append(sphere(prefix + "_BibButton_" + side, (sx * 0.13, -0.139, 1.38), (0.009, 0.004, 0.009), mats["brass"], 16, 10))
         parts.append(tube(prefix + "_UpperArm_" + side, (sx * 0.20, 0, 1.40), (sx * 0.27, -0.015, 1.16), [(0.075, 0.072), (0.052, 0.052)], mats["shirt"], 24))
         parts.append(tube(prefix + "_Forearm_" + side, (sx * 0.27, -0.015, 1.16), (sx * 0.25, -0.07, 0.95), [(0.052, 0.052), (0.038, 0.038)], mats["skin"], 24))
         parts.append(sphere(prefix + "_Hand_" + side, (sx * 0.25, -0.075, 0.90), (0.038, 0.026, 0.055), mats["skin"]))
@@ -324,15 +453,15 @@ def mechanic(prefix, rig_name):
 
 def lady(prefix, rig_name):
     mats = {
-        "skin": material("CHR_Skin_HD", (0.64, 0.43, 0.30), 0.62),
+        "skin": material(prefix + "_Skin_HD", (0.64, 0.43, 0.30), 0.62),
         "dress": material("CHR_LadyDress_HD", (0.13, 0.16, 0.19), 0.82),
         "blouse": material("CHR_Shirt_HD", (0.72, 0.67, 0.52), 0.82),
         "leather": material("CHR_BootLeather_HD", (0.045, 0.022, 0.012), 0.5),
         "sole": material("CHR_Sole_HD", (0.018, 0.014, 0.011), 0.9),
-        "hair": material("CHR_Hair_HD", (0.07, 0.035, 0.018), 0.72),
+        "hair": material(prefix + "_Hair_HD", (0.07, 0.035, 0.018), 0.72),
         "eye": material("CHR_EyeWhite_HD", (0.78, 0.75, 0.67), 0.32),
         "iris": material("CHR_Iris_HD", (0.05, 0.08, 0.06), 0.24),
-        "lips": material("CHR_Lips_HD", (0.32, 0.12, 0.09), 0.55),
+        "lips": material(prefix + "_Lips_HD", (0.32, 0.12, 0.09), 0.55),
     }
     parts = [loft(prefix + "_Bodice", [(1.02, 0.14, 0.095, 0), (1.18, 0.16, 0.10, 0), (1.35, 0.19, 0.10, 0), (1.43, 0.17, 0.085, 0), (1.48, 0.065, 0.055, 0)], mats["dress"])]
     parts.append(loft(prefix + "_Skirt", [(0.20, 0.24, 0.17, 0.015), (0.45, 0.22, 0.15, 0.01), (0.75, 0.18, 0.125, 0), (1.02, 0.145, 0.10, 0)], mats["dress"], 40))
@@ -367,6 +496,7 @@ def attach_rig(body, rig_name, original_name):
     if legacy is not None:
         legacy.parent = rig
         legacy.matrix_parent_inverse = Matrix.Identity(4)
+    add_character_surface_textures(body)
     body.vertex_groups.clear()
     bones = list(rig.data.bones)
     groups = {bone.name: body.vertex_groups.new(name=bone.name) for bone in bones}
@@ -541,6 +671,12 @@ def export_character(root, filepath):
 
 
 def main():
+    # Rebuild in place instead of accumulating duplicate bodies on every artist iteration.
+    for obj in list(bpy.data.objects):
+        if obj.name.startswith("CHR_") and obj.type == "MESH":
+            bpy.data.objects.remove(obj, do_unlink=True)
+        elif obj.name in {"Cube", "Light", "Camera"}:
+            bpy.data.objects.remove(obj, do_unlink=True)
     characters = (
         ("CHR_Driver_1912", "Driver_1912"),
         ("CHR_Mechanic_1912", "Mechanic_1912"),

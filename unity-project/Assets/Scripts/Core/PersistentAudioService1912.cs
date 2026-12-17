@@ -195,14 +195,14 @@ public class PersistentAudioService1912 : MonoBehaviour
         GameObject sourceObject = new GameObject(sourceName);
         sourceObject.transform.SetParent(transform, false);
         AudioSource source = sourceObject.AddComponent<AudioSource>();
-        source.clip = Resources.Load<AudioClip>(resource);
+        source.clip = string.IsNullOrWhiteSpace(resource) ? null : Resources.Load<AudioClip>(resource);
         source.loop = loop;
         source.playOnAwake = false;
         source.spatialBlend = spatialBlend;
         source.volume = 0f;
         source.ignoreListenerPause = true;
         source.dopplerLevel = 0f;
-        if (source.clip == null)
+        if (source.clip == null && !string.IsNullOrWhiteSpace(resource))
         {
             Debug.LogWarning($"Audio resource '{resource}' is missing.", this);
             return source;

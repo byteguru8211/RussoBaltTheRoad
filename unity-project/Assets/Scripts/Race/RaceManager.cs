@@ -204,7 +204,11 @@ public class RaceManager : MonoBehaviour
 
     public static float GridReleaseDelay(int slot)
     {
-        return 0f;
+        // The first row gets a clean launch. The following pair starts a fraction later so
+        // the cars in the tightly packed grid do not surge into one another before sorting out.
+        int row = Mathf.Max(0, slot) / 2;
+        int column = Mathf.Max(0, slot) % 2;
+        return row == 0 ? 0f : 0.42f + column * 0.18f + (row - 1) * 0.12f;
     }
 
     private float LaneOffsetFromGridPose(int slot, Vector3 position)

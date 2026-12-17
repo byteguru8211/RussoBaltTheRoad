@@ -1,6 +1,6 @@
 {
   "asset_id": "historical_characters_1912",
-  "historical_status": "original_detailed_historical_game_art",
+  "historical_status": "refined_historical_organic_game_art",
   "coordinate_system": {
     "blender": "meters, Z up, front -Y",
     "unity_fbx": "meters, Y up, forward +Z"
@@ -17,9 +17,9 @@
       "height_m": 1.8344,
       "stats": {
         "meshes": 1,
-        "vertices": 27836,
-        "polygons": 28276,
-        "triangles": 55304,
+        "vertices": 95280,
+        "polygons": 95384,
+        "triangles": 190332,
         "dimensions_m": [
           0.66,
           0.3813,
@@ -36,7 +36,7 @@
           1.8444
         ]
       },
-      "notes": "Detailed historical driver with 20-bone rig, blended manual weights and Idle/Walk/Drive clips."
+      "notes": "Organic material-fused sculpt geometry with preserved facial and tailoring details, 20-bone rig, and Idle/Walk/Drive clips."
     },
     {
       "id": "chr_mechanic_1912",
@@ -49,9 +49,9 @@
       "height_m": 1.8121,
       "stats": {
         "meshes": 1,
-        "vertices": 14778,
-        "polygons": 15088,
-        "triangles": 29352,
+        "vertices": 76464,
+        "polygons": 76548,
+        "triangles": 152776,
         "dimensions_m": [
           0.6435,
           0.35,
@@ -68,7 +68,7 @@
           1.8261
         ]
       },
-      "notes": "Detailed period mechanic with 20-bone rig, blended manual weights and Idle/Walk/Drive clips."
+      "notes": "Organic material-fused sculpt geometry with preserved facial and tailoring details, 20-bone rig, and Idle/Walk/Drive clips."
     },
     {
       "id": "chr_lady_1912",
@@ -81,9 +81,9 @@
       "height_m": 1.8273,
       "stats": {
         "meshes": 1,
-        "vertices": 14402,
-        "polygons": 14828,
-        "triangles": 28632,
+        "vertices": 72212,
+        "polygons": 72270,
+        "triangles": 144292,
         "dimensions_m": [
           0.6288,
           0.395,
@@ -100,7 +100,7 @@
           1.8453
         ]
       },
-      "notes": "Detailed period lady with 20-bone rig, blended manual weights and Idle/Walk/Drive clips."
+      "notes": "Organic material-fused sculpt geometry with preserved facial and tailoring details, 20-bone rig, and Idle/Walk/Drive clips."
     }
   ],
   "notes": "Clips are baked into each FBX. Import with Rig > Humanoid and remap bones; use Drive clip for open-car seating."
